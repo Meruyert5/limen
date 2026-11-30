@@ -1,0 +1,2153 @@
+{
+  "schema": "limen.dataset/v1",
+  "generated": "2026-11-28T00:00:00Z",
+  "sensor_config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07",
+  "captures": [
+    {
+      "id": "ctu6-benign-user",
+      "title": "CTU-IDSEVAL-6 benign user traffic",
+      "source": "CTU-IDSEVAL-6 / Stratosphere Laboratory, Czech Technical University",
+      "publisher": "Stratosphere Laboratory, Czech Technical University",
+      "url": "https://zenodo.org/records/21027042",
+      "doi": "10.5281/zenodo.21027042",
+      "retrieved": "2026-11-28",
+      "raw_file": "ctu6-benign-user.pcap",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistribution": true
+      },
+      "sha256": "e09df1ac62d9753ed2360373915427432292192dc06e20572e45716a2932c8ce",
+      "bytes": 16753738,
+      "window": {
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-01T22:40:39.103Z"
+      },
+      "source_window": {
+        "from": "1970-01-01T00:00:07.128Z",
+        "to": "1970-01-01T22:40:46.231Z"
+      },
+      "time_basis": "relative-rebased",
+      "offset_seconds": 1793491192.872,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "benign-user"
+      ],
+      "labels": {
+        "benign": 42151
+      },
+      "techniques": [],
+      "notes": "200 hosts; web, TLS, mDNS, DHCPv6, and local discovery traffic. The source PCAP clock is relative; timestamps are rebased to the lab anchor with the intervals preserved.",
+      "focus_ip": "",
+      "events": 42151,
+      "events_sha256": "06310c7af2c9e0f34cdceba97be4eadf70d46ac037cf7fdcb77300cb0e0b7695",
+      "file_bytes": 2450224,
+      "kinds": {
+        "dns": 6236,
+        "flow": 35046,
+        "http": 149,
+        "ids": 115,
+        "tls": 605
+      },
+      "first_event": "2026-11-01T00:00:00.000Z",
+      "last_event": "2026-11-01T22:40:39.103Z"
+    },
+    {
+      "id": "ctu6-malware-1",
+      "title": "CTU-IDSEVAL-6 malware capture 1 (Botnet-230-1)",
+      "source": "CTU-IDSEVAL-6 / Stratosphere Laboratory, Czech Technical University",
+      "publisher": "Stratosphere Laboratory, Czech Technical University",
+      "url": "https://zenodo.org/records/21027042",
+      "doi": "10.5281/zenodo.21027042",
+      "retrieved": "2026-11-28",
+      "raw_file": "ctu6-malware-1.pcap",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistribution": true
+      },
+      "sha256": "ef51a29f19923e57ebb30cbe072e097c1136d940cf263a8e3ccb2deaf632f682",
+      "bytes": 15598906,
+      "window": {
+        "from": "2026-11-02T00:00:00.000Z",
+        "to": "2026-11-07T22:06:44.769Z"
+      },
+      "source_window": {
+        "from": "1970-01-01T00:00:00.000Z",
+        "to": "1970-01-06T22:06:44.769Z"
+      },
+      "time_basis": "relative-rebased",
+      "offset_seconds": 1793577600.0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "c2-beacon",
+        "dns-heartbeat"
+      ],
+      "labels": {
+        "malicious": 98096
+      },
+      "techniques": [
+        "T1071.001",
+        "T1568.002"
+      ],
+      "notes": "7,046 TCP connections to 41.108.179.197:1177 at a 9.02 s median; 7,378 DNS queries to ddns.net. The source PCAP clock is relative; timestamps are rebased to the lab anchor with the intervals preserved.",
+      "focus_ip": "fd2d:ab8c:225:0:81d3:fd3e:7f62:aec8",
+      "events": 98096,
+      "events_sha256": "6d3368c0a4c511cfd05026df47cb9ecd57dbf287bcaeaf77fcc67ccf7c4ec8d7",
+      "file_bytes": 5164234,
+      "kinds": {
+        "dns": 7849,
+        "flow": 90060,
+        "http": 90,
+        "ids": 90,
+        "tls": 7
+      },
+      "first_event": "2026-11-02T00:00:00.000Z",
+      "last_event": "2026-11-07T22:06:44.769Z"
+    },
+    {
+      "id": "ctu6-malware-2",
+      "title": "CTU-IDSEVAL-6 malware capture 2 (Botnet-327-2)",
+      "source": "CTU-IDSEVAL-6 / Stratosphere Laboratory, Czech Technical University",
+      "publisher": "Stratosphere Laboratory, Czech Technical University",
+      "url": "https://zenodo.org/records/21027042",
+      "doi": "10.5281/zenodo.21027042",
+      "retrieved": "2026-11-28",
+      "raw_file": "ctu6-malware-2.pcap",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistribution": true
+      },
+      "sha256": "ce9d45d2b5c0be8be56481cbd4d98a094a96e453328e9d88f88e882d94a79884",
+      "bytes": 69890363,
+      "window": {
+        "from": "2026-11-03T00:00:00.000Z",
+        "to": "2026-12-07T19:11:09.742Z"
+      },
+      "source_window": {
+        "from": "1970-01-01T00:00:15.001Z",
+        "to": "1970-02-04T19:11:24.744Z"
+      },
+      "time_basis": "relative-rebased",
+      "offset_seconds": 1793663984.998,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "tls-c2",
+        "remote-service-probe"
+      ],
+      "labels": {
+        "malicious": 188155
+      },
+      "techniques": [
+        "T1071.001",
+        "T1573.002",
+        "T1046"
+      ],
+      "notes": "2,570 TLS 1.0 flows with a single JA3 and no SNI; four rejected internal remote-service probes. The source PCAP clock is relative; timestamps are rebased to the lab anchor with the intervals preserved.",
+      "focus_ip": "",
+      "events": 188155,
+      "events_sha256": "46e4c4b068bd0e22eaaca568b91fe4ff6730a71e8bef5430ea8850cae4681941",
+      "file_bytes": 10964658,
+      "kinds": {
+        "dns": 70,
+        "flow": 185506,
+        "http": 8,
+        "ids": 1,
+        "tls": 2570
+      },
+      "first_event": "2026-11-02T23:59:59.999Z",
+      "last_event": "2026-12-07T19:11:09.742Z"
+    },
+    {
+      "id": "ctu6-portscan-1",
+      "title": "CTU-IDSEVAL-6 port scan 1",
+      "source": "CTU-IDSEVAL-6 / Stratosphere Laboratory, Czech Technical University",
+      "publisher": "Stratosphere Laboratory, Czech Technical University",
+      "url": "https://zenodo.org/records/21027042",
+      "doi": "10.5281/zenodo.21027042",
+      "retrieved": "2026-11-28",
+      "raw_file": "ctu6-portscan-1.pcap",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistribution": true
+      },
+      "sha256": "a73fe9b1301c87432e7e614e98877ea3261c1741f9aa588826441b924c5cd549",
+      "bytes": 148670,
+      "window": {
+        "from": "2026-11-04T00:00:00.000Z",
+        "to": "2026-11-04T00:00:04.153Z"
+      },
+      "source_window": {
+        "from": "2026-01-13T09:37:39.662Z",
+        "to": "2026-01-13T09:37:43.816Z"
+      },
+      "time_basis": "relative-rebased",
+      "offset_seconds": 25453340.337,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "portscan"
+      ],
+      "labels": {
+        "malicious": 2001
+      },
+      "techniques": [
+        "T1046"
+      ],
+      "notes": "2,001 flows; one source, one target, many destination ports including 445 and 3389. The source PCAP clock is relative; timestamps are rebased to the lab anchor with the intervals preserved.",
+      "focus_ip": "",
+      "events": 2001,
+      "events_sha256": "41e5497d1f11f2fcd47937c00a96eecbe17066248ae734412afbc07c092c1e65",
+      "file_bytes": 89968,
+      "kinds": {
+        "flow": 2001
+      },
+      "first_event": "2026-11-03T23:59:59.999Z",
+      "last_event": "2026-11-04T00:00:04.153Z"
+    },
+    {
+      "id": "ctu6-portscan-2",
+      "title": "CTU-IDSEVAL-6 port scan 2",
+      "source": "CTU-IDSEVAL-6 / Stratosphere Laboratory, Czech Technical University",
+      "publisher": "Stratosphere Laboratory, Czech Technical University",
+      "url": "https://zenodo.org/records/21027042",
+      "doi": "10.5281/zenodo.21027042",
+      "retrieved": "2026-11-28",
+      "raw_file": "ctu6-portscan-2.pcap",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistribution": true
+      },
+      "sha256": "4651dde5b4402d397dba83004dd77fccd68dbf12fb2d67fb18bb0a4ef443d927",
+      "bytes": 15246,
+      "window": {
+        "from": "2026-11-04T01:00:00.000Z",
+        "to": "2026-11-04T01:00:01.741Z"
+      },
+      "source_window": {
+        "from": "2026-01-13T09:38:25.068Z",
+        "to": "2026-01-13T09:38:26.809Z"
+      },
+      "time_basis": "relative-rebased",
+      "offset_seconds": 25456894.932,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "portscan"
+      ],
+      "labels": {
+        "malicious": 202
+      },
+      "techniques": [
+        "T1046"
+      ],
+      "notes": "202 flows; one source, one target, service-port sweep. The source PCAP clock is relative; timestamps are rebased to the lab anchor with the intervals preserved.",
+      "focus_ip": "",
+      "events": 202,
+      "events_sha256": "febe8e1d44ebceafd0a26b6cf943421d1547ebe52e844637e017d0ce3625aeee",
+      "file_bytes": 9454,
+      "kinds": {
+        "flow": 202
+      },
+      "first_event": "2026-11-04T01:00:00.000Z",
+      "last_event": "2026-11-04T01:00:01.741Z"
+    },
+    {
+      "id": "ctu6-portscan-3",
+      "title": "CTU-IDSEVAL-6 port scan 3",
+      "source": "CTU-IDSEVAL-6 / Stratosphere Laboratory, Czech Technical University",
+      "publisher": "Stratosphere Laboratory, Czech Technical University",
+      "url": "https://zenodo.org/records/21027042",
+      "doi": "10.5281/zenodo.21027042",
+      "retrieved": "2026-11-28",
+      "raw_file": "ctu6-portscan-3.pcap",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistribution": true
+      },
+      "sha256": "1d080fd632eca28138b1d101486688bbe7a6bd272ab5103a6a50caf900e4ebe4",
+      "bytes": 9711700,
+      "window": {
+        "from": "2026-11-04T02:00:00.000Z",
+        "to": "2026-11-04T02:01:44.365Z"
+      },
+      "source_window": {
+        "from": "2026-01-13T09:39:08.275Z",
+        "to": "2026-01-13T09:40:52.640Z"
+      },
+      "time_basis": "relative-rebased",
+      "offset_seconds": 25460451.724,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "portscan"
+      ],
+      "labels": {
+        "malicious": 131150
+      },
+      "techniques": [
+        "T1046"
+      ],
+      "notes": "131,150 flows in 104 seconds; high-rate port sweep. The source PCAP clock is relative; timestamps are rebased to the lab anchor with the intervals preserved.",
+      "focus_ip": "",
+      "events": 131150,
+      "events_sha256": "41289a0385bc0a9438404bfabead333490fe49f9b17a9b72fce46fbc3be5c150",
+      "file_bytes": 6066764,
+      "kinds": {
+        "flow": 131150
+      },
+      "first_event": "2026-11-04T01:59:59.999Z",
+      "last_event": "2026-11-04T02:01:44.364Z"
+    },
+    {
+      "id": "iot23-torii-20",
+      "title": "IoT-23 Torii C&C (capture 20-1)",
+      "source": "IoT-23 / Stratosphere Laboratory, Czech Technical University",
+      "publisher": "Stratosphere Laboratory, Czech Technical University",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/",
+      "doi": "10.5281/zenodo.4743746",
+      "retrieved": "2026-11-28",
+      "raw_file": "iot23-torii-20.pcap",
+      "license": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistribution": true
+      },
+      "sha256": "4d0a00c33a4bf11228158baddd47c38f702731ea8d75ef1201061fc8bbd878b9",
+      "bytes": 4057401,
+      "window": {
+        "from": "2018-10-02T11:12:49.600Z",
+        "to": "2018-10-03T11:12:27.243Z"
+      },
+      "source_window": {
+        "from": "2018-10-02T11:12:49.600Z",
+        "to": "2018-10-03T11:12:27.243Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "iot-c2"
+      ],
+      "labels": {
+        "malicious": 4021
+      },
+      "techniques": [
+        "T1071.001"
+      ],
+      "notes": "3,209 connections from the Torii-infected IoT device.",
+      "focus_ip": "",
+      "events": 4021,
+      "events_sha256": "5732b049a8ee8d5e98fa34ef555b85e2a75957dfecab6b4885c6f202b6e063b2",
+      "file_bytes": 192527,
+      "kinds": {
+        "dns": 808,
+        "flow": 3209,
+        "ids": 4
+      },
+      "first_event": "2018-10-02T11:12:49.600Z",
+      "last_event": "2018-10-03T11:11:49.550Z"
+    },
+    {
+      "id": "dns2tcp-c2-a",
+      "title": "DNS2TCP C2, KEY record, uncompressed",
+      "source": "Korving-F DNS Tunneling Dataset",
+      "publisher": "Tallinn University of Technology (TalTech)",
+      "url": "https://github.com/Korving-F/dns-tunnel-dataset",
+      "commit": "bdc4486751f5e87fa6100b17dd57fc001743b43c",
+      "retrieved": "2026-11-28",
+      "raw_file": "dns2tcp-c2-a.pcap",
+      "license": {
+        "name": "MIT License",
+        "spdx": "MIT",
+        "url": "https://github.com/Korving-F/dns-tunnel-dataset",
+        "redistribution": true,
+        "note": "The README states MIT. The repository has no standalone LICENSE file at the pinned commit."
+      },
+      "sha256": "5dd5cb2314877a27bcb3f3b8544610107eec372de5d070f53e82a6cb162d84c7",
+      "bytes": 65507,
+      "window": {
+        "from": "2022-04-01T13:27:12.139Z",
+        "to": "2022-04-01T13:28:00.283Z"
+      },
+      "source_window": {
+        "from": "2022-04-01T13:27:12.139Z",
+        "to": "2022-04-01T13:28:00.283Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "dns-tunnel",
+        "dns-exfil"
+      ],
+      "labels": {
+        "malicious": 525
+      },
+      "techniques": [
+        "T1071.004",
+        "T1048.003"
+      ],
+      "notes": "208 KEY queries under example.attack; 104 unique names; max label 63.",
+      "focus_ip": "192.168.0.30",
+      "events": 525,
+      "events_sha256": "cbd580168f9b3ecd8b6e191102306efea22061825a8ea38677a772c366562284",
+      "file_bytes": 24495,
+      "kinds": {
+        "dns": 208,
+        "flow": 105,
+        "ids": 212
+      },
+      "first_event": "2022-04-01T13:27:12.139Z",
+      "last_event": "2022-04-01T13:28:00.283Z"
+    },
+    {
+      "id": "dns2tcp-c2-b",
+      "title": "DNS2TCP C2, KEY record, compressed",
+      "source": "Korving-F DNS Tunneling Dataset",
+      "publisher": "Tallinn University of Technology (TalTech)",
+      "url": "https://github.com/Korving-F/dns-tunnel-dataset",
+      "commit": "bdc4486751f5e87fa6100b17dd57fc001743b43c",
+      "retrieved": "2026-11-28",
+      "raw_file": "dns2tcp-c2-b.pcap",
+      "license": {
+        "name": "MIT License",
+        "spdx": "MIT",
+        "url": "https://github.com/Korving-F/dns-tunnel-dataset",
+        "redistribution": true,
+        "note": "The README states MIT. The repository has no standalone LICENSE file at the pinned commit."
+      },
+      "sha256": "bc85f2a3831974a9e6cb616da2bd66574f4443af05d42a7ff0b1c2f433e6af8a",
+      "bytes": 69171,
+      "window": {
+        "from": "2022-04-01T13:23:00.498Z",
+        "to": "2022-04-01T13:24:06.852Z"
+      },
+      "source_window": {
+        "from": "2022-04-01T13:23:00.498Z",
+        "to": "2022-04-01T13:24:06.852Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "dns-tunnel",
+        "dns-exfil"
+      ],
+      "labels": {
+        "malicious": 566
+      },
+      "techniques": [
+        "T1071.004",
+        "T1048.003"
+      ],
+      "notes": "224 KEY queries under example.attack; 112 unique names; max label 63.",
+      "focus_ip": "192.168.0.30",
+      "events": 566,
+      "events_sha256": "433efe3ba618ca8e0bc72d5423dacd7d50352e108102b18476036a9b892fcc1e",
+      "file_bytes": 26285,
+      "kinds": {
+        "dns": 224,
+        "flow": 114,
+        "ids": 228
+      },
+      "first_event": "2022-04-01T13:23:00.498Z",
+      "last_event": "2022-04-01T13:24:06.852Z"
+    },
+    {
+      "id": "dnscat2-file-a",
+      "title": "DNSCat2 file transfer over CoreDNS",
+      "source": "Korving-F DNS Tunneling Dataset",
+      "publisher": "Tallinn University of Technology (TalTech)",
+      "url": "https://github.com/Korving-F/dns-tunnel-dataset",
+      "commit": "bdc4486751f5e87fa6100b17dd57fc001743b43c",
+      "retrieved": "2026-11-28",
+      "raw_file": "dnscat2-file-a.pcap",
+      "license": {
+        "name": "MIT License",
+        "spdx": "MIT",
+        "url": "https://github.com/Korving-F/dns-tunnel-dataset",
+        "redistribution": true,
+        "note": "The README states MIT. The repository has no standalone LICENSE file at the pinned commit."
+      },
+      "sha256": "0fa0d5e4a9fbc5c18c46945349cee973e128ea8763046981fb8ad89992714c49",
+      "bytes": 2312108,
+      "window": {
+        "from": "2022-04-01T11:24:42.777Z",
+        "to": "2022-04-01T11:28:57.385Z"
+      },
+      "source_window": {
+        "from": "2022-04-01T11:24:42.777Z",
+        "to": "2022-04-01T11:28:57.385Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "dns-tunnel",
+        "dns-exfil"
+      ],
+      "labels": {
+        "malicious": 9228
+      },
+      "techniques": [
+        "T1071.004",
+        "T1048.003"
+      ],
+      "notes": "4,545 queries; 2,205 unique names under example.attack; TXT, CNAME, and MX.",
+      "focus_ip": "192.168.0.30",
+      "events": 9228,
+      "events_sha256": "d92eb3eb455896ce162799bfaa25f126d25baa5f6d4cd20bbed2c74935e410ea",
+      "file_bytes": 373137,
+      "kinds": {
+        "dns": 4545,
+        "flow": 134,
+        "ids": 4549
+      },
+      "first_event": "2022-04-01T11:24:42.777Z",
+      "last_event": "2022-04-01T11:28:57.385Z"
+    },
+    {
+      "id": "dnscat2-file-b",
+      "title": "DNSCat2 file transfer over BIND9",
+      "source": "Korving-F DNS Tunneling Dataset",
+      "publisher": "Tallinn University of Technology (TalTech)",
+      "url": "https://github.com/Korving-F/dns-tunnel-dataset",
+      "commit": "bdc4486751f5e87fa6100b17dd57fc001743b43c",
+      "retrieved": "2026-11-28",
+      "raw_file": "dnscat2-file-b.pcap",
+      "license": {
+        "name": "MIT License",
+        "spdx": "MIT",
+        "url": "https://github.com/Korving-F/dns-tunnel-dataset",
+        "redistribution": true,
+        "note": "The README states MIT. The repository has no standalone LICENSE file at the pinned commit."
+      },
+      "sha256": "44311ace1af349987408af9ba9a59e7869bf7c4866b904c8e36f9e02a4e24919",
+      "bytes": 2199208,
+      "window": {
+        "from": "2022-04-01T09:39:06.048Z",
+        "to": "2022-04-01T09:41:43.629Z"
+      },
+      "source_window": {
+        "from": "2022-04-01T09:39:06.048Z",
+        "to": "2022-04-01T09:41:43.629Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "dns-tunnel",
+        "dns-exfil"
+      ],
+      "labels": {
+        "malicious": 11062
+      },
+      "techniques": [
+        "T1071.004",
+        "T1048.003"
+      ],
+      "notes": "4,434 queries; 2,217 unique names under example.attack; TXT, CNAME, and MX.",
+      "focus_ip": "192.168.0.30",
+      "events": 11062,
+      "events_sha256": "dda19cc3adea52d855867927e2dde18b68162771ae6933e579fa5f4b360a6b08",
+      "file_bytes": 491805,
+      "kinds": {
+        "dns": 4434,
+        "flow": 2194,
+        "ids": 4434
+      },
+      "first_event": "2022-04-01T09:39:06.048Z",
+      "last_event": "2022-04-01T09:41:43.629Z"
+    },
+    {
+      "id": "chr-cryptowall4-c2",
+      "title": "Cryptowall 4 HTTP C2",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-cryptowall4-c2.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "386ceb73fd31ecb97661a7e914841d1f1a0949705f33a7f9d84555aa6c8a3030",
+      "bytes": 140592,
+      "window": {
+        "from": "2016-01-04T16:26:35.521Z",
+        "to": "2016-01-04T16:27:20.716Z"
+      },
+      "source_window": {
+        "from": "2016-01-04T16:26:35.521Z",
+        "to": "2016-01-04T16:27:20.716Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "http-c2"
+      ],
+      "labels": {
+        "malicious": 6
+      },
+      "techniques": [
+        "T1071.001",
+        "T1041"
+      ],
+      "notes": "Three POSTs to homealldaylong.com with rotating URI tokens and a 123 KB response.",
+      "focus_ip": "",
+      "events": 6,
+      "events_sha256": "5540a00814a47fea2676c423fad6dba8ea0e95bdfbb1221617aca066c0b68d70",
+      "file_bytes": 1084,
+      "kinds": {
+        "flow": 3,
+        "http": 3
+      },
+      "first_event": "2016-01-04T16:26:35.521Z",
+      "last_event": "2016-01-04T16:27:17.407Z"
+    },
+    {
+      "id": "chr-ek-cryptowall4",
+      "title": "Exploit kit to Cryptowall 4",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-ek-cryptowall4.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "6350d8bf4537d57b9ef78f45d86c1eeb56a68867318f5474e842e90e80fce72e",
+      "bytes": 652332,
+      "window": {
+        "from": "2016-01-04T16:25:54.239Z",
+        "to": "2016-01-04T16:28:48.212Z"
+      },
+      "source_window": {
+        "from": "2016-01-04T16:25:54.239Z",
+        "to": "2016-01-04T16:28:48.212Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "exploit-kit",
+        "http-c2"
+      ],
+      "labels": {
+        "malicious": 30
+      },
+      "techniques": [
+        "T1189",
+        "T1071.001"
+      ],
+      "notes": "Exploit-kit redirect chain ending in the same Cryptowall C2 host.",
+      "focus_ip": "",
+      "events": 30,
+      "events_sha256": "f66a582629474285d89411817307cbb253a35accc7a3a2b85005a98e028eb230",
+      "file_bytes": 3499,
+      "kinds": {
+        "flow": 14,
+        "http": 11,
+        "ids": 5
+      },
+      "first_event": "2016-01-04T16:25:54.239Z",
+      "last_event": "2016-01-04T16:28:48.212Z"
+    },
+    {
+      "id": "chr-ratinfected",
+      "title": "RAT-infected host traffic",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-ratinfected.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "afa59870b971e72d7df5a42e5d7e1b86cb72ade8ab602482a2495b56bd74e5c6",
+      "bytes": 585032,
+      "window": {
+        "from": "2010-07-18T17:45:04.655Z",
+        "to": "2010-07-18T17:47:16.785Z"
+      },
+      "source_window": {
+        "from": "2010-07-18T17:45:04.655Z",
+        "to": "2010-07-18T17:47:16.785Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "rat"
+      ],
+      "labels": {
+        "malicious": 1124
+      },
+      "techniques": [
+        "T1071.001"
+      ],
+      "notes": "Small RAT infection capture; HTTP and DNS only, no TLS handshake.",
+      "focus_ip": "",
+      "events": 1124,
+      "events_sha256": "451aff7309443be8407c92dfea6ddb883ba90ab0ce12cf70567955e8bcccc6d1",
+      "file_bytes": 32195,
+      "kinds": {
+        "flow": 8,
+        "ids": 1116
+      },
+      "first_event": "2010-07-18T17:45:04.655Z",
+      "last_event": "2010-07-18T17:47:16.785Z"
+    },
+    {
+      "id": "chr-synscan",
+      "title": "SYN scan",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-synscan.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "3ef7a9011bcc2901080d3800d52fd5bb5cbcc1aeb8b5943bed3810868400aa58",
+      "bytes": 185072,
+      "window": {
+        "from": "2010-07-04T20:24:16.274Z",
+        "to": "2010-07-04T20:24:39.360Z"
+      },
+      "source_window": {
+        "from": "2010-07-04T20:24:16.274Z",
+        "to": "2010-07-04T20:24:39.360Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "portscan"
+      ],
+      "labels": {
+        "malicious": 1994
+      },
+      "techniques": [
+        "T1046"
+      ],
+      "notes": "1,994 connections; SYN sweep.",
+      "focus_ip": "",
+      "events": 1994,
+      "events_sha256": "34431ddd05c578b090ff492566d1b71c9e9691b1d1c0b4133a6aae41dd5f2247",
+      "file_bytes": 88906,
+      "kinds": {
+        "flow": 1994
+      },
+      "first_event": "2010-07-04T20:24:16.274Z",
+      "last_event": "2010-07-04T20:24:21.416Z"
+    },
+    {
+      "id": "chr-tcp-ports",
+      "title": "TCP port teaching capture",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-tcp-ports.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "4fe2db8e3051493a7b62f463817bac15495ad353cfca49f551e2816e67c5b6a2",
+      "bytes": 437180,
+      "window": {
+        "from": "2010-01-07T19:38:34.341Z",
+        "to": "2010-01-07T19:38:43.475Z"
+      },
+      "source_window": {
+        "from": "2010-01-07T19:38:34.341Z",
+        "to": "2010-01-07T19:38:43.475Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "tcp-ports"
+      ],
+      "labels": {
+        "benign": 49
+      },
+      "techniques": [],
+      "notes": "Teaching capture of TCP port behaviour, including a Wireshark HTTP session.",
+      "focus_ip": "",
+      "events": 49,
+      "events_sha256": "f8ba0161ef64c93b79a12f0d6b84ca542b1833ac58ee345791d3781a6ab64a01",
+      "file_bytes": 3800,
+      "kinds": {
+        "flow": 8,
+        "http": 41
+      },
+      "first_event": "2010-01-07T19:38:34.341Z",
+      "last_event": "2010-01-07T19:38:43.210Z"
+    },
+    {
+      "id": "chr-dns",
+      "title": "DNS query and response",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-dns.pcap",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "1cf3fcc6f6863f138408d85bf13ff1ff2501b5174324e3872e0e9f9698724b7b",
+      "bytes": 1404,
+      "window": {
+        "from": "2016-01-08T20:59:15.346Z",
+        "to": "2016-01-08T20:59:15.983Z"
+      },
+      "source_window": {
+        "from": "2016-01-08T20:59:15.346Z",
+        "to": "2016-01-08T20:59:15.983Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "benign-dns"
+      ],
+      "labels": {
+        "benign": 14
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 14,
+      "events_sha256": "8278e192b1df1189190072d852b7d9cb89a7b456deaad6c8ee4f5e10e159e160",
+      "file_bytes": 1007,
+      "kinds": {
+        "dns": 7,
+        "flow": 7
+      },
+      "first_event": "2016-01-08T20:59:15.346Z",
+      "last_event": "2016-01-08T20:59:15.983Z"
+    },
+    {
+      "id": "chr-http-post",
+      "title": "Benign HTTP POST",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-http-post.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "df4a81c60e5a989aa08ac60e97f40232a6ee0567d65e2bdb4c5e0483a5d344c5",
+      "bytes": 13744,
+      "window": {
+        "from": "2010-02-09T02:32:53.045Z",
+        "to": "2010-02-09T02:32:57.558Z"
+      },
+      "source_window": {
+        "from": "2010-02-09T02:32:53.045Z",
+        "to": "2010-02-09T02:32:57.558Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "benign-http"
+      ],
+      "labels": {
+        "benign": 4
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 4,
+      "events_sha256": "e970a99357d5dc7bbba0bd13475f6fb2d936927e090c51e6470ba0dfdd54a090",
+      "file_bytes": 1055,
+      "kinds": {
+        "flow": 1,
+        "http": 2,
+        "ids": 1
+      },
+      "first_event": "2010-02-09T02:32:53.045Z",
+      "last_event": "2010-02-09T02:32:54.569Z"
+    },
+    {
+      "id": "chr-lotsofweb",
+      "title": "Benign web browsing",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-lotsofweb.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "92e06382a4f2e12bd569a104ceeecf908b89ccdb801f3dc4ae430b0f1a967f9b",
+      "bytes": 10357348,
+      "window": {
+        "from": "2009-11-22T20:03:18.461Z",
+        "to": "2009-11-22T20:04:52.209Z"
+      },
+      "source_window": {
+        "from": "2009-11-22T20:03:18.461Z",
+        "to": "2009-11-22T20:04:52.209Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "benign-web"
+      ],
+      "labels": {
+        "benign": 1346
+      },
+      "techniques": [],
+      "notes": "385 flows across CDN, news, and advertising hosts.",
+      "focus_ip": "",
+      "events": 1346,
+      "events_sha256": "696314835b29053ab6fbc33574b91a80fc003898f175d59b4adafc55cd724bb5",
+      "file_bytes": 108987,
+      "kinds": {
+        "dns": 158,
+        "flow": 385,
+        "http": 784,
+        "ids": 19
+      },
+      "first_event": "2009-11-22T20:03:18.461Z",
+      "last_event": "2009-11-22T20:04:49.722Z"
+    },
+    {
+      "id": "chr-download-fast",
+      "title": "Benign large download",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-download-fast.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "a9d08b46f0ffafe6671407910184aa521db200568da3e844d92636c0feab0588",
+      "bytes": 90036940,
+      "window": {
+        "from": "2009-12-13T21:12:17.012Z",
+        "to": "2009-12-13T21:15:05.174Z"
+      },
+      "source_window": {
+        "from": "2009-12-13T21:12:17.012Z",
+        "to": "2009-12-13T21:15:05.174Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "benign-download"
+      ],
+      "labels": {
+        "benign": 2
+      },
+      "techniques": [],
+      "notes": "One inbound bulk transfer from mirror.rackspace.com; false-positive control for exfiltration volume.",
+      "focus_ip": "",
+      "events": 2,
+      "events_sha256": "fb0777bba55a6c1470e2ea035540755a123c355193ddc29d21e5d0fc2715811e",
+      "file_bytes": 754,
+      "kinds": {
+        "flow": 1,
+        "http": 1
+      },
+      "first_event": "2009-12-13T21:12:17.012Z",
+      "last_event": "2009-12-13T21:12:17.055Z"
+    },
+    {
+      "id": "chr-dns-isp-hijack",
+      "title": "DNS hijack response",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-dns-isp-hijack.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "e75fbe72994d0823b0d3022ed17d830957e6c4dcb75a51098c041d6573465790",
+      "bytes": 86560,
+      "window": {
+        "from": "2017-04-03T12:40:51.286Z",
+        "to": "2017-04-03T12:40:53.485Z"
+      },
+      "source_window": {
+        "from": "2017-04-03T12:40:51.286Z",
+        "to": "2017-04-03T12:40:53.485Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "dns-hijack"
+      ],
+      "labels": {
+        "malicious": 12
+      },
+      "techniques": [
+        "T1557"
+      ],
+      "notes": "Search traffic redirected through a hijack domain.",
+      "focus_ip": "",
+      "events": 12,
+      "events_sha256": "103cdf87cc273ae7724f1c49abb95d1c9062d41c12e2564e14e4995255f65bb3",
+      "file_bytes": 1500,
+      "kinds": {
+        "dns": 2,
+        "flow": 5,
+        "http": 5
+      },
+      "first_event": "2017-04-03T12:40:51.286Z",
+      "last_event": "2017-04-03T12:40:53.425Z"
+    },
+    {
+      "id": "chr-arppoison",
+      "title": "ARP poisoning",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-arppoison.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "dca79a2a9a454ba03c979ba8c778afa316979471450c448761ec626dc94cf40a",
+      "bytes": 67860,
+      "window": {
+        "from": "2010-07-16T03:39:32.730Z",
+        "to": "2010-07-16T03:39:43.653Z"
+      },
+      "source_window": {
+        "from": "2010-07-16T03:39:32.730Z",
+        "to": "2010-07-16T03:39:43.653Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "arp-poisoning"
+      ],
+      "labels": {
+        "malicious": 128
+      },
+      "techniques": [
+        "T1557.002"
+      ],
+      "notes": "LAN ARP poisoning with HTTP traffic to a search page.",
+      "focus_ip": "",
+      "events": 128,
+      "events_sha256": "5419c39c010358b3f658db5e69c4bab771f1e83e96a111c976c785df9b1eacd6",
+      "file_bytes": 7503,
+      "kinds": {
+        "dns": 27,
+        "flow": 29,
+        "http": 15,
+        "ids": 57
+      },
+      "first_event": "2010-07-16T03:39:32.730Z",
+      "last_event": "2010-07-16T03:39:43.652Z"
+    },
+    {
+      "id": "chr-http-google",
+      "title": "Benign HTTP to Google",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-http-google.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "3dd3ba2b3521398759d02f81adee0d3fc283f3d00debf33df24d2a017e289204",
+      "bytes": 6608,
+      "window": {
+        "from": "2010-02-09T01:18:39.618Z",
+        "to": "2010-02-09T01:18:39.752Z"
+      },
+      "source_window": {
+        "from": "2010-02-09T01:18:39.618Z",
+        "to": "2010-02-09T01:18:39.752Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "benign-http"
+      ],
+      "labels": {
+        "benign": 2
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 2,
+      "events_sha256": "866b3e5eaf9407be5411bf33b1efc22a3b15d6569d779436133ecf722967cc3e",
+      "file_bytes": 701,
+      "kinds": {
+        "flow": 1,
+        "http": 1
+      },
+      "first_event": "2010-02-09T01:18:39.618Z",
+      "last_event": "2010-02-09T01:18:39.648Z"
+    },
+    {
+      "id": "chr-icmp-echo",
+      "title": "Benign ICMP echo",
+      "source": "chrissanders/packets",
+      "publisher": "Chris Sanders",
+      "url": "https://github.com/chrissanders/packets",
+      "commit": "0412fb1dc0aa671128f9da6689e0dbd4459c0b51",
+      "retrieved": "2026-11-28",
+      "raw_file": "chr-icmp-echo.pcapng",
+      "license": {
+        "name": "Free to use with citation",
+        "spdx": "NOASSERTION",
+        "url": "https://github.com/chrissanders/packets",
+        "redistribution": false,
+        "note": "The README permits use with citation. Raw PCAPs are not redistributed in this repository."
+      },
+      "sha256": "132accec4fc83a373ab15e7bb525dd8fb1f7935a105710d43a0b53a9a018b385",
+      "bytes": 912,
+      "window": {
+        "from": "2009-07-02T19:41:58.226Z",
+        "to": "2009-07-02T19:42:01.230Z"
+      },
+      "source_window": {
+        "from": "2009-07-02T19:41:58.226Z",
+        "to": "2009-07-02T19:42:01.230Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": false,
+      "scenarios": [
+        "benign-icmp"
+      ],
+      "labels": {
+        "benign": 1
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 1,
+      "events_sha256": "5563ce0929f0599f81f44803d77591706be4535ed2a07057c218040b98032911",
+      "file_bytes": 458,
+      "kinds": {
+        "flow": 1
+      },
+      "first_event": "2009-07-02T19:41:58.226Z",
+      "last_event": "2009-07-02T19:41:58.226Z"
+    },
+    {
+      "id": "zeek-smb-at-schedule",
+      "title": "SMB scheduled-task (atsvc) access",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-smb-at-schedule.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "81a9a85c521d1f9d897c3722c2071bf374be174994f03ef1e9097b8b0a225c37",
+      "bytes": 3616,
+      "window": {
+        "from": "2017-10-20T18:43:22.992Z",
+        "to": "2017-10-20T18:43:35.389Z"
+      },
+      "source_window": {
+        "from": "2017-10-20T18:43:22.992Z",
+        "to": "2017-10-20T18:43:35.389Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "lateral-smb"
+      ],
+      "labels": {
+        "malicious": 24
+      },
+      "techniques": [
+        "T1021.002",
+        "T1053.005"
+      ],
+      "notes": "One SMB session opens atsvc on 192.168.10.30:445; the remote scheduled-task interface used for lateral execution.",
+      "focus_ip": "",
+      "events": 24,
+      "events_sha256": "f39d51d52e5cfa7493a8301caa11eb49be18fa4e41c82450df780cb8433a27f8",
+      "file_bytes": 1439,
+      "kinds": {
+        "flow": 1,
+        "ids": 22,
+        "smb": 1
+      },
+      "first_event": "2017-10-20T18:43:22.992Z",
+      "last_event": "2017-10-20T18:43:35.389Z"
+    },
+    {
+      "id": "zeek-smb2-readwrite",
+      "title": "SMB2 read/write baseline",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-smb2-readwrite.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "5a6f5dda41a9af217f22660ed64343607a0dd8902a2f1dc65f51765361124b33",
+      "bytes": 20770,
+      "window": {
+        "from": "2019-02-08T16:43:06.686Z",
+        "to": "2019-02-08T16:43:09.709Z"
+      },
+      "source_window": {
+        "from": "2019-02-08T16:43:06.686Z",
+        "to": "2019-02-08T16:43:09.709Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "smb-baseline"
+      ],
+      "labels": {
+        "benign": 31
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 31,
+      "events_sha256": "4741d95672ef3b1eabcf6da8e919cd23181c508781129c157e25a7ab161100c7",
+      "file_bytes": 1925,
+      "kinds": {
+        "flow": 1,
+        "ids": 27,
+        "smb": 3
+      },
+      "first_event": "2019-02-08T16:43:06.686Z",
+      "last_event": "2019-02-08T16:43:09.709Z"
+    },
+    {
+      "id": "zeek-smb2-100-files",
+      "title": "SMB2 100 small files",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-smb2-100-files.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "af5928da2ec416066b303cec414d38d6bfeddb75214c0eb44b11836ff98f7ac6",
+      "bytes": 238734,
+      "window": {
+        "from": "2023-04-26T10:25:31.439Z",
+        "to": "2023-04-26T10:25:49.259Z"
+      },
+      "source_window": {
+        "from": "2023-04-26T10:25:31.439Z",
+        "to": "2023-04-26T10:25:49.259Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "smb-baseline"
+      ],
+      "labels": {
+        "benign": 1084
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 1084,
+      "events_sha256": "9ff1e27cbf4bb8eaeb6045da96435251c90f08f05a82f7c39338ab82187090ba",
+      "file_bytes": 37568,
+      "kinds": {
+        "flow": 1,
+        "ids": 979,
+        "smb": 104
+      },
+      "first_event": "2023-04-26T10:25:31.439Z",
+      "last_event": "2023-04-26T10:25:49.259Z"
+    },
+    {
+      "id": "zeek-smb2-krb",
+      "title": "SMB2 with Kerberos",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-smb2-krb.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "ce63a561c70ef74df41dd90f63f93e75f8b4006bc65511d779112fa93efcbc0d",
+      "bytes": 44485,
+      "window": {
+        "from": "2017-03-29T14:19:51.686Z",
+        "to": "2017-03-29T14:19:52.801Z"
+      },
+      "source_window": {
+        "from": "2017-03-29T14:19:51.686Z",
+        "to": "2017-03-29T14:19:52.801Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "smb-baseline"
+      ],
+      "labels": {
+        "benign": 62
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 62,
+      "events_sha256": "f980c616d791acfedb5261fd27884c52db1a18be4a6b9d277dbb1cc9b8bdd341",
+      "file_bytes": 3198,
+      "kinds": {
+        "flow": 1,
+        "ids": 50,
+        "smb": 11
+      },
+      "first_event": "2017-03-29T14:19:51.686Z",
+      "last_event": "2017-03-29T14:19:52.801Z"
+    },
+    {
+      "id": "zeek-tls-chrome34",
+      "title": "Chrome 34 TLS handshake",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-tls-chrome34.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "706d75a08f7db96cb0877815c9b682df3eab475012606ca074d3a5b47229ab4f",
+      "bytes": 11582,
+      "window": {
+        "from": "2014-04-24T18:08:22.697Z",
+        "to": "2014-04-24T18:08:22.971Z"
+      },
+      "source_window": {
+        "from": "2014-04-24T18:08:22.697Z",
+        "to": "2014-04-24T18:08:22.971Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "tls-baseline"
+      ],
+      "labels": {
+        "benign": 48
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 48,
+      "events_sha256": "63328deae25d7a02dca21d2a8cd0471e0946f103d8e0c80e04a6cf4c0060fd52",
+      "file_bytes": 2317,
+      "kinds": {
+        "flow": 1,
+        "ids": 46,
+        "tls": 1
+      },
+      "first_event": "2014-04-24T18:08:22.697Z",
+      "last_event": "2014-04-24T18:08:22.922Z"
+    },
+    {
+      "id": "zeek-tls-chrome125",
+      "title": "Chrome 125 TLS 1.3 with Kyber",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-tls-chrome125.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "3b974fc05a5c59d103b1a24bb66e50d423cfe77d8dda2dad838a581203eeedb1",
+      "bytes": 11949,
+      "window": {
+        "from": "2024-05-21T16:49:15.395Z",
+        "to": "2024-05-21T16:49:15.468Z"
+      },
+      "source_window": {
+        "from": "2024-05-21T16:49:15.395Z",
+        "to": "2024-05-21T16:49:15.468Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "tls-baseline"
+      ],
+      "labels": {
+        "benign": 17
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 17,
+      "events_sha256": "467af8e8e4f64d8777ed21bedb9574ec31fc126b24973bf529c00226b2a09327",
+      "file_bytes": 1474,
+      "kinds": {
+        "flow": 1,
+        "ids": 15,
+        "tls": 1
+      },
+      "first_event": "2024-05-21T16:49:15.395Z",
+      "last_event": "2024-05-21T16:49:15.468Z"
+    },
+    {
+      "id": "zeek-tls-openjdk",
+      "title": "OpenJDK TLS 1.3 handshake",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-tls-openjdk.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "9c90fbd772cef17eb4e720b94d6ead61d9b7a5d96c7df7cdb5edf20b85487492",
+      "bytes": 3889,
+      "window": {
+        "from": "2026-04-15T08:52:08.835Z",
+        "to": "2026-04-15T08:52:08.913Z"
+      },
+      "source_window": {
+        "from": "2026-04-15T08:52:08.835Z",
+        "to": "2026-04-15T08:52:08.913Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "tls-baseline"
+      ],
+      "labels": {
+        "benign": 3
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 3,
+      "events_sha256": "e239e1cfbbb834be9c08ab6ab4a500b23066173c72b5c6dd63edd361ca2c6a86",
+      "file_bytes": 916,
+      "kinds": {
+        "flow": 1,
+        "ids": 1,
+        "tls": 1
+      },
+      "first_event": "2026-04-15T08:52:08.835Z",
+      "last_event": "2026-04-15T08:52:08.913Z"
+    },
+    {
+      "id": "zeek-tls12",
+      "title": "Legacy TLS 1.2 with RC4",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-tls12.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "a43616d8dce8a7ee33386dc8fade003db6ada298cc36bdd63e23b24f6ec0914d",
+      "bytes": 8601,
+      "window": {
+        "from": "2013-01-04T19:47:28.512Z",
+        "to": "2013-01-04T19:47:31.769Z"
+      },
+      "source_window": {
+        "from": "2013-01-04T19:47:28.512Z",
+        "to": "2013-01-04T19:47:31.769Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "weak-tls"
+      ],
+      "labels": {
+        "benign": 2
+      },
+      "techniques": [],
+      "notes": "Policy anomaly: RC4 cipher and no SNI, but a benign test client.",
+      "focus_ip": "",
+      "events": 2,
+      "events_sha256": "a07678955843148af4eb48b42b6d7d4035262f921d5323bf6053149fd9624714",
+      "file_bytes": 797,
+      "kinds": {
+        "flow": 1,
+        "tls": 1
+      },
+      "first_event": "2013-01-04T19:47:28.512Z",
+      "last_event": "2013-01-04T19:47:28.549Z"
+    },
+    {
+      "id": "zeek-tls13-ech",
+      "title": "TLS 1.3 with Encrypted ClientHello",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-tls13-ech.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "42055b572933e185e918267711e85a1c1cecf723b202da5ba704ad76fc03f7f1",
+      "bytes": 16446,
+      "window": {
+        "from": "2023-10-16T12:18:16.259Z",
+        "to": "2023-10-16T12:18:23.252Z"
+      },
+      "source_window": {
+        "from": "2023-10-16T12:18:16.259Z",
+        "to": "2023-10-16T12:18:23.252Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "tls-baseline"
+      ],
+      "labels": {
+        "benign": 5
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 5,
+      "events_sha256": "3d88bdd42cf4afb6141361f730845db172b5cbaddd768dd03e1e3f8a859db42d",
+      "file_bytes": 929,
+      "kinds": {
+        "flow": 3,
+        "tls": 2
+      },
+      "first_event": "2023-10-16T12:18:16.259Z",
+      "last_event": "2023-10-16T12:18:20.930Z"
+    },
+    {
+      "id": "zeek-tls-expired",
+      "title": "Expired certificate TLS handshake",
+      "source": "Zeek test traces",
+      "publisher": "Zeek project",
+      "url": "https://github.com/zeek/zeek",
+      "commit": "d57e0fed9d4543749da41ac668a11fb8c34ac4f5",
+      "retrieved": "2026-11-28",
+      "raw_file": "zeek-tls-expired.pcap",
+      "license": {
+        "name": "BSD 3-Clause",
+        "spdx": "BSD-3-Clause",
+        "url": "https://github.com/zeek/zeek/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "d446936d074fe216f7de982e63a5262f6ceb78ec50eb34f32880432c4a5c8ccd",
+      "bytes": 14054,
+      "window": {
+        "from": "2014-03-13T21:20:02.791Z",
+        "to": "2014-03-13T21:20:22.766Z"
+      },
+      "source_window": {
+        "from": "2014-03-13T21:20:02.791Z",
+        "to": "2014-03-13T21:20:22.766Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "weak-tls"
+      ],
+      "labels": {
+        "benign": 4
+      },
+      "techniques": [],
+      "notes": "Policy anomaly: TLS 1.0 and an expired certificate, but a benign test client.",
+      "focus_ip": "",
+      "events": 4,
+      "events_sha256": "a9658b50695748b128a5969e499dac223d3d21a5bf9c92c0513df7b574d65b97",
+      "file_bytes": 1085,
+      "kinds": {
+        "flow": 2,
+        "tls": 2
+      },
+      "first_event": "2014-03-13T21:20:02.791Z",
+      "last_event": "2014-03-13T21:20:18.791Z"
+    },
+    {
+      "id": "wireshark-dns-mdns",
+      "title": "mDNS service discovery",
+      "source": "Wireshark test captures",
+      "publisher": "Wireshark Foundation",
+      "url": "https://github.com/wireshark/wireshark",
+      "commit": "2cd559ff6312755d59b7ca4d9b67c5c79fecd244",
+      "retrieved": "2026-11-28",
+      "raw_file": "wireshark-dns-mdns.pcap",
+      "license": {
+        "name": "GNU General Public License v2.0",
+        "spdx": "GPL-2.0",
+        "url": "https://github.com/wireshark/wireshark/blob/master/COPYING",
+        "redistribution": true
+      },
+      "sha256": "4627bc7d6b0ae25c5d2f97ad317f1b53a7b050dd13d4c1d8e4a7b2b47f508f32",
+      "bytes": 72858,
+      "window": {
+        "from": "2023-01-12T19:33:00.411Z",
+        "to": "2023-01-12T19:34:20.227Z"
+      },
+      "source_window": {
+        "from": "2023-01-12T19:33:00.411Z",
+        "to": "2023-01-12T19:34:20.227Z"
+      },
+      "time_basis": "absolute",
+      "offset_seconds": 0,
+      "sensor": {
+        "zeek": "9.0.1",
+        "suricata": "8.0.8",
+        "config_sha256": "2cc384c4bb70cfadd1f6676e25d88220b5588153dd30ff02384fd56056081c07"
+      },
+      "parser": {
+        "name": "limen-parse",
+        "version": "0.1.0"
+      },
+      "retention": "Derived metadata only. The raw PCAP is not committed; capture/fetch.py reproduces and verifies it. Events retain the parser version and the capture hash, not payloads, credentials, or personal data.",
+      "redistribution": true,
+      "scenarios": [
+        "benign-dns"
+      ],
+      "labels": {
+        "benign": 471
+      },
+      "techniques": [],
+      "notes": "",
+      "focus_ip": "",
+      "events": 471,
+      "events_sha256": "1f07684ccc857a7ac9903e923469b29eadd32598132266cc746f6768c5c8039f",
+      "file_bytes": 20809,
+      "kinds": {
+        "dns": 158,
+        "flow": 169,
+        "ids": 143,
+        "tls": 1
+      },
+      "first_event": "2023-01-12T19:33:00.411Z",
+      "last_event": "2023-01-12T19:34:20.227Z"
+    }
+  ],
+  "totals": {
+    "captures": 35,
+    "events": 493620,
+    "kinds": {
+      "dns": 24726,
+      "flow": 452360,
+      "http": 1110,
+      "ids": 12114,
+      "smb": 119,
+      "tls": 3191
+    },
+    "labels": {
+      "benign": 45296,
+      "malicious": 448324
+    },
+    "scenarios": [
+      "arp-poisoning",
+      "benign-dns",
+      "benign-download",
+      "benign-http",
+      "benign-icmp",
+      "benign-user",
+      "benign-web",
+      "c2-beacon",
+      "dns-exfil",
+      "dns-heartbeat",
+      "dns-hijack",
+      "dns-tunnel",
+      "exploit-kit",
+      "http-c2",
+      "iot-c2",
+      "lateral-smb",
+      "portscan",
+      "rat",
+      "remote-service-probe",
+      "smb-baseline",
+      "tcp-ports",
+      "tls-baseline",
+      "tls-c2",
+      "weak-tls"
+    ],
+    "techniques": [
+      "T1021.002",
+      "T1041",
+      "T1046",
+      "T1048.003",
+      "T1053.005",
+      "T1071.001",
+      "T1071.004",
+      "T1189",
+      "T1557",
+      "T1557.002",
+      "T1568.002",
+      "T1573.002"
+    ],
+    "raw_bytes": 223840586,
+    "event_bytes": 26177457
+  }
+}

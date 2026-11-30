@@ -1,0 +1,2298 @@
+{
+  "schema": "limen.detections/v1",
+  "generated": "2026-11-28T00:00:00Z",
+  "rules": [
+    {
+      "id": "C2-001",
+      "family": "c2",
+      "title": "Periodic TCP beacon",
+      "technique": "T1071.001",
+      "severity": "high",
+      "logic": "periodic_flow",
+      "params": {
+        "min_flows": 20,
+        "cv_max": 0.35,
+        "min_mean_interval": 5,
+        "max_mean_interval": 600,
+        "discovery_ports": [
+          0,
+          53,
+          67,
+          68,
+          123,
+          137,
+          138,
+          1900,
+          5353,
+          5355,
+          546,
+          547
+        ]
+      },
+      "query": "flow\n  where proto = \"tcp\"\n    and public(dst_ip)\n    and dst_port not in (0,53,67,68,123,137,138,1900,5353,5355,546,547)\n  group by capture, src_ip, dst_ip, dst_port\n  window 10m\n  having count >= 20\n     and 5 <= mean_interval <= 600\n     and cv(interval) <= 0.35\n",
+      "description": "A host that returns to the same public endpoint at a near-constant interval.",
+      "false_positives": "NTP, OCSP, telemetry, update checks, push notifications, and local discovery. Excluded by public unicast destination, TCP, non-discovery port, and destination rarity.",
+      "benign_control": "No benign capture produced a group that survived the filters."
+    },
+    {
+      "id": "C2-002",
+      "family": "c2",
+      "title": "Repeated HTTP POST to a rare host",
+      "technique": "T1071.001",
+      "severity": "high",
+      "logic": "http_post_cluster",
+      "params": {
+        "min_posts": 3,
+        "min_unique_uris": 2,
+        "min_request_bytes": 100,
+        "max_host_sources": 2,
+        "require_status": 200
+      },
+      "query": "http\n  where method = \"POST\" and status = 200\n  group by capture, src_ip, host\n  having count >= 3\n     and unique(uri) >= 2\n     and sum(request_bytes) >= 100\n     and host_sources <= 2\n",
+      "description": "A host sends several successful POSTs with rotating URI tokens to a host seen from at most two sources.",
+      "false_positives": "Search telemetry, comment forms, and application APIs. Benign search POSTs in this corpus use a single URI and status 204, so they do not pass.",
+      "benign_control": "ctu6-benign-user (13 Bing POSTs, one URI, status 204) and chr-http-post (one comment POST, status 302) are negative."
+    },
+    {
+      "id": "C2-003",
+      "family": "c2",
+      "title": "Long-window DNS heartbeat to one parent",
+      "technique": "T1568.002",
+      "severity": "high",
+      "logic": "dns_heartbeat",
+      "params": {
+        "min_queries": 100,
+        "max_unique": 2,
+        "max_label_mean": 20,
+        "qtypes": [
+          "A",
+          "AAAA"
+        ],
+        "exclude_suffixes": [
+          ".local",
+          ".arpa"
+        ],
+        "window_seconds": 86400
+      },
+      "query": "dns\n  where qtype in (\"A\",\"AAAA\")\n    and not ends_with(parent, \".local\")\n    and not ends_with(parent, \".arpa\")\n  group by capture, src_ip, parent\n  window 24h\n  having count >= 100\n     and unique(dns_query) <= 2\n     and mean(label_length) <= 20\n",
+      "description": "One internal host resolves the same dynamic-DNS parent hundreds of times with almost no name diversity.",
+      "false_positives": "CDN, search, and social hosts can be resolved often. They normally have more than two unique names and a higher label length; .local and .arpa are excluded.",
+      "benign_control": "ctu6-benign-user resolves facebook.com and bing.com but with more than two unique names; no benign parent passes."
+    },
+    {
+      "id": "DNS-001",
+      "family": "dns",
+      "title": "Long high-entropy DNS labels",
+      "technique": "T1071.004",
+      "severity": "high",
+      "logic": "dns_tunnel_labels",
+      "params": {
+        "min_queries": 10,
+        "min_unique": 10,
+        "min_label_mean": 20,
+        "min_label_max": 50,
+        "min_entropy": 3.0,
+        "qtypes": [
+          "TXT",
+          "CNAME",
+          "MX",
+          "KEY"
+        ],
+        "exclude_suffixes": [
+          ".local",
+          ".arpa"
+        ]
+      },
+      "query": "dns\n  where qtype in (\"TXT\",\"CNAME\",\"MX\",\"KEY\")\n  group by capture, src_ip, parent\n  window 10m\n  having count >= 10\n     and unique(dns_query) >= 10\n     and (mean(label_length) >= 20 or max(label_length) >= 50)\n     and mean(label_entropy) >= 3.0\n",
+      "description": "Encoded data in DNS labels carried by record types that ordinary clients rarely use at volume.",
+      "false_positives": "mDNS service discovery, antivirus lookups, and CDN CNAME chains. .local is excluded and the entropy and length floors keep the benign mDNS capture below the line.",
+      "benign_control": "wireshark-dns-mdns and ctu6-benign-user are negative."
+    },
+    {
+      "id": "DNS-002",
+      "family": "dns",
+      "title": "TXT or KEY DNS burst",
+      "technique": "T1071.004",
+      "severity": "high",
+      "logic": "dns_record_burst",
+      "params": {
+        "min_count": 20,
+        "qtypes": [
+          "TXT",
+          "NULL",
+          "KEY"
+        ],
+        "window_seconds": 600
+      },
+      "query": "dns\n  where qtype in (\"TXT\",\"NULL\",\"KEY\")\n  group by capture, src_ip, parent, qtype\n  window 10m\n  having count >= 20\n",
+      "description": "A burst of TXT, NULL, or KEY queries to one parent, the record types DNS tunnels use for payloads.",
+      "false_positives": "SPF, DKIM, antivirus, and service discovery. The benign baseline has 19 TXT queries in total, below the burst floor.",
+      "benign_control": "ctu6-benign-user (19 TXT) and wireshark-dns-mdns are negative."
+    },
+    {
+      "id": "DNS-003",
+      "family": "dns",
+      "title": "Unique-subdomain fan-out",
+      "technique": "T1071.004",
+      "severity": "high",
+      "logic": "dns_subdomain_fanout",
+      "params": {
+        "min_unique": 30,
+        "window_seconds": 600,
+        "exclude_suffixes": [
+          ".local",
+          ".arpa"
+        ]
+      },
+      "query": "dns\n  where not ends_with(parent, \".local\")\n    and not ends_with(parent, \".arpa\")\n  group by capture, src_ip, parent\n  window 10m\n  having unique(dns_query) >= 30\n",
+      "description": "Dozens of unique names under one parent in a short window, the shape of a DNS tunnel session table.",
+      "false_positives": "CDN sharding, analytics, and antivirus. The benign mDNS parent has 17 unique names, below the floor.",
+      "benign_control": "ctu6-benign-user (_tcp.local, 17 unique) and wireshark-dns-mdns are negative."
+    },
+    {
+      "id": "LAT-001",
+      "family": "lateral",
+      "title": "SMB remote-service pipe access",
+      "technique": "T1021.002",
+      "severity": "high",
+      "logic": "smb_remote_pipe",
+      "params": {
+        "pipes": [
+          "atsvc",
+          "svcctl",
+          "psexesvc",
+          "winreg",
+          "spoolss",
+          "lsarpc",
+          "samr",
+          "drsuapi"
+        ]
+      },
+      "query": "smb\n  where smb_action = \"SMB::FILE_OPEN\"\n    and path in (\"atsvc\",\"svcctl\",\"psexesvc\",\"winreg\",\"spoolss\",\"lsarpc\",\"samr\",\"drsuapi\")\n",
+      "description": "An SMB file open on a remote service pipe used for scheduled tasks, service creation, or credential access.",
+      "false_positives": "Administrative tooling and backup software can open these pipes. The finding is a lateral-movement precursor, not proof of execution.",
+      "benign_control": "zeek-smb2-readwrite, zeek-smb2-100-files, and zeek-smb2-krb open ordinary files and shares, not these pipes."
+    },
+    {
+      "id": "LAT-002",
+      "family": "lateral",
+      "title": "Remote-service probe and port fan-out",
+      "technique": "T1046",
+      "severity": "medium",
+      "logic": "remote_service_probe",
+      "params": {
+        "remote_ports": [
+          22,
+          139,
+          445,
+          3389,
+          5985,
+          5986
+        ],
+        "min_ports": 3
+      },
+      "query": "flow\n  where dst_port in (22,139,445,3389,5985,5986)\n  group by capture, src_ip, dst_ip\n  window 10m\n  having unique(dst_port) >= 3\n",
+      "description": "One host touches at least three remote-service ports on the same target, internal or external.",
+      "false_positives": "Vulnerability scanners, inventory tools, admin scripts, and internet-wide scans. The finding is a precursor; a completed session needs a follow-on flow.",
+      "benign_control": "ctu6-benign-user has zero remote-service pairs; the SMB baselines use one port and one target."
+    },
+    {
+      "id": "EXFIL-001",
+      "family": "exfil",
+      "title": "DNSCat2-style data transfer",
+      "technique": "T1048.003",
+      "severity": "high",
+      "logic": "dns_exfil_bulk",
+      "params": {
+        "min_unique": 100,
+        "min_data_chars": 2000,
+        "qtypes": [
+          "TXT",
+          "CNAME",
+          "MX"
+        ],
+        "exclude_suffixes": [
+          ".local",
+          ".arpa"
+        ]
+      },
+      "query": "dns\n  where qtype in (\"TXT\",\"CNAME\",\"MX\")\n  group by capture, src_ip, parent\n  window 10m\n  having unique(dns_query) >= 100\n     and sum(length(dns_query)) >= 2000\n",
+      "description": "A sustained outbound data channel encoded in TXT, CNAME, and MX names.",
+      "false_positives": "Large DNS-based service discovery or telemetry. The unique-name and total-name-length floors keep ordinary browsing out.",
+      "benign_control": "ctu6-benign-user and wireshark-dns-mdns are far below both floors."
+    },
+    {
+      "id": "EXFIL-002",
+      "family": "exfil",
+      "title": "DNS2TCP KEY-record transfer",
+      "technique": "T1048.003",
+      "severity": "high",
+      "logic": "dns_key_transfer",
+      "params": {
+        "min_count": 100,
+        "min_unique": 50,
+        "qtype": "KEY"
+      },
+      "query": "dns\n  where qtype = \"KEY\"\n  group by capture, src_ip, parent\n  window 10m\n  having count >= 100 and unique(dns_query) >= 50\n",
+      "description": "A high-volume KEY-record tunnel, the DNS2TCP file-transfer shape.",
+      "false_positives": "KEY records are rare in ordinary client traffic; the benign corpus has none.",
+      "benign_control": "No benign capture contains a KEY query."
+    },
+    {
+      "id": "TLS-001",
+      "family": "tls",
+      "title": "Rare JA3 with no SNI on legacy TLS",
+      "technique": "T1573.002",
+      "severity": "high",
+      "logic": "tls_fingerprint",
+      "params": {
+        "min_flows": 10,
+        "legacy_versions": [
+          "TLSv10",
+          "TLSv11"
+        ],
+        "max_ja3_hosts": 1,
+        "require_no_sni": true
+      },
+      "query": "tls\n  where version in (\"TLSv10\",\"TLSv11\")\n    and ja3 is not null\n    and server_name is null\n  group by capture, src_ip, ja3\n  having count >= 10 and ja3_hosts <= 1\n",
+      "description": "A rare client fingerprint that speaks legacy TLS and never presents a server name.",
+      "false_positives": "Old embedded clients and appliances. The fingerprint must also be rare across the corpus, which removes the common browser stacks.",
+      "benign_control": "Facebook, Chrome 34, Chrome 125, and OpenJDK all present SNI and modern TLS; none pass."
+    },
+    {
+      "id": "TLS-002",
+      "family": "tls",
+      "title": "Legacy TLS or weak cipher with a certificate",
+      "technique": "T1573.002",
+      "severity": "medium",
+      "logic": "tls_policy",
+      "params": {
+        "legacy_versions": [
+          "TLSv10",
+          "TLSv11"
+        ],
+        "weak_ciphers": [
+          "RC4",
+          "3DES",
+          "NULL",
+          "EXPORT"
+        ],
+        "require_cert": true,
+        "require_no_sni": true
+      },
+      "query": "tls\n  where (version in (\"TLSv10\",\"TLSv11\") or cipher contains any (\"RC4\",\"3DES\",\"NULL\",\"EXPORT\"))\n    and cert_chain_fps is not null\n    and server_name is null\n",
+      "description": "A legacy or weak TLS configuration that still presents a certificate but no server name. This is a policy finding, not an intrusion claim.",
+      "false_positives": "Old test clients and appliances. This rule is expected to fire on benign legacy traffic; that is its false-positive boundary, and it is labelled benign-policy.",
+      "benign_control": "zeek-tls-expired and zeek-tls12 are the benign-policy positives; the malware TLS C2 has no certificate and is handled by TLS-001."
+    }
+  ],
+  "controls": [
+    {
+      "rule_id": "C2-001",
+      "family": "c2",
+      "findings": 3,
+      "positive_captures": [
+        "ctu6-malware-1"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "C2-002",
+      "family": "c2",
+      "findings": 2,
+      "positive_captures": [
+        "chr-cryptowall4-c2",
+        "chr-ek-cryptowall4"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "C2-003",
+      "family": "c2",
+      "findings": 1,
+      "positive_captures": [
+        "ctu6-malware-1"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "DNS-001",
+      "family": "dns",
+      "findings": 2,
+      "positive_captures": [
+        "dnscat2-file-a",
+        "dnscat2-file-b"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "DNS-002",
+      "family": "dns",
+      "findings": 4,
+      "positive_captures": [
+        "dns2tcp-c2-a",
+        "dns2tcp-c2-b",
+        "dnscat2-file-a",
+        "dnscat2-file-b"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "DNS-003",
+      "family": "dns",
+      "findings": 4,
+      "positive_captures": [
+        "dns2tcp-c2-a",
+        "dns2tcp-c2-b",
+        "dnscat2-file-a",
+        "dnscat2-file-b"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "LAT-001",
+      "family": "lateral",
+      "findings": 1,
+      "positive_captures": [
+        "zeek-smb-at-schedule"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "LAT-002",
+      "family": "lateral",
+      "findings": 5,
+      "positive_captures": [
+        "chr-synscan",
+        "ctu6-malware-2",
+        "ctu6-portscan-1",
+        "ctu6-portscan-2",
+        "ctu6-portscan-3"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "EXFIL-001",
+      "family": "exfil",
+      "findings": 2,
+      "positive_captures": [
+        "dnscat2-file-a",
+        "dnscat2-file-b"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "EXFIL-002",
+      "family": "exfil",
+      "findings": 2,
+      "positive_captures": [
+        "dns2tcp-c2-a",
+        "dns2tcp-c2-b"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "TLS-001",
+      "family": "tls",
+      "findings": 1,
+      "positive_captures": [
+        "ctu6-malware-2"
+      ],
+      "benign_captures_tested": 18,
+      "benign_findings": 0,
+      "status": "validated"
+    },
+    {
+      "rule_id": "TLS-002",
+      "family": "tls",
+      "findings": 2,
+      "positive_captures": [],
+      "benign_captures_tested": 18,
+      "benign_findings": 2,
+      "status": "policy"
+    }
+  ],
+  "findings": [
+    {
+      "id": "det_c2_001_ctu6-malware-1_a67940d6",
+      "rule_id": "C2-001",
+      "family": "c2",
+      "title": "Periodic TCP beacon",
+      "technique": "T1071.001",
+      "severity": "high",
+      "capture": "ctu6-malware-1",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.1.115",
+      "target": "41.108.179.197:1177",
+      "window": {
+        "from": "2026-11-02T00:04:53.774Z",
+        "to": "2026-11-02T22:41:09.852Z"
+      },
+      "summary": "7,046 TCP connections to 41.108.179.197:1177 at a 9.02 s median interval (CV 0.221).",
+      "metrics": {
+        "flows": 7046,
+        "mean_interval": 11.55,
+        "median_interval": 9.02,
+        "cv": 0.221,
+        "bytes_out": 0,
+        "bytes_in": 0,
+        "dst_sources": 1,
+        "conn_states": {
+          "S0": 7046
+        }
+      },
+      "event_ids": [
+        "evt_562865adf01594b0",
+        "evt_0516309a9ccade09",
+        "evt_50a8bd120b0dcc5b",
+        "evt_6458f3584c04a580",
+        "evt_031c0678d6f431b2",
+        "evt_0d0caaca5c4e6009",
+        "evt_4d71da521c1a9090",
+        "evt_a6ea7d2f52c90bf1",
+        "evt_bf41b478352d5d01",
+        "evt_54df00c650d30d49",
+        "evt_ee1ef9641dc34b76",
+        "evt_cb52b8e92332c5d6",
+        "evt_e39530532d94642b",
+        "evt_e1fd1c7f7c523e8e",
+        "evt_7a0842864c692061",
+        "evt_ff63d443c887fa17",
+        "evt_5bd72332b3799c20",
+        "evt_eeea84c662a21e80",
+        "evt_848c67825764029e",
+        "evt_5d289fae7ea7692c"
+      ],
+      "event_count": 7046,
+      "query": "flow\n  where proto = \"tcp\"\n    and public(dst_ip)\n    and dst_port not in (0,53,67,68,123,137,138,1900,5353,5355,546,547)\n  group by capture, src_ip, dst_ip, dst_port\n  window 10m\n  having count >= 20\n     and 5 <= mean_interval <= 600\n     and cv(interval) <= 0.35",
+      "false_positive_note": "NTP, OCSP, telemetry, update checks, push notifications, and local discovery. Excluded by public unicast destination, TCP, non-discovery port, and destination rarity.",
+      "benign_control": "No benign capture produced a group that survived the filters.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_c2_001_ctu6-malware-1_a59851f2",
+      "rule_id": "C2-001",
+      "family": "c2",
+      "title": "Periodic TCP beacon",
+      "technique": "T1071.001",
+      "severity": "high",
+      "capture": "ctu6-malware-1",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "medium",
+      "actor": "192.168.1.115",
+      "target": "41.108.189.58:1177",
+      "window": {
+        "from": "2026-11-02T22:41:24.025Z",
+        "to": "2026-11-02T22:54:18.044Z"
+      },
+      "summary": "68 TCP connections to 41.108.189.58:1177 at a 9.02 s median interval (CV 0.225).",
+      "metrics": {
+        "flows": 68,
+        "mean_interval": 11.55,
+        "median_interval": 9.02,
+        "cv": 0.225,
+        "bytes_out": 0,
+        "bytes_in": 0,
+        "dst_sources": 1,
+        "conn_states": {
+          "S0": 68
+        }
+      },
+      "event_ids": [
+        "evt_ab209d48f218feef",
+        "evt_bbbbd34290321a40",
+        "evt_678fe239579871ae",
+        "evt_f21bf4d6c605fd1a",
+        "evt_7466eeeb9ec12402",
+        "evt_a7ad1d75cad4beac",
+        "evt_e1f128121e01f0f2",
+        "evt_ef27b6b38850f6c6",
+        "evt_93e0f46704fba53d",
+        "evt_5b899f6b45742763",
+        "evt_b065423c2639e72f",
+        "evt_2da7335c897aafbc",
+        "evt_167b84cad2bd4319",
+        "evt_acf8300ed7568dfd",
+        "evt_8ab8738c47231de0",
+        "evt_a41b821222fa41fb",
+        "evt_d1cc2861deda3c05",
+        "evt_7a22a0826870c7af",
+        "evt_6e6c88fcc394a3af",
+        "evt_91b910dc156b2127"
+      ],
+      "event_count": 68,
+      "query": "flow\n  where proto = \"tcp\"\n    and public(dst_ip)\n    and dst_port not in (0,53,67,68,123,137,138,1900,5353,5355,546,547)\n  group by capture, src_ip, dst_ip, dst_port\n  window 10m\n  having count >= 20\n     and 5 <= mean_interval <= 600\n     and cv(interval) <= 0.35",
+      "false_positive_note": "NTP, OCSP, telemetry, update checks, push notifications, and local discovery. Excluded by public unicast destination, TCP, non-discovery port, and destination rarity.",
+      "benign_control": "No benign capture produced a group that survived the filters.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_c2_001_ctu6-malware-1_f90f605b",
+      "rule_id": "C2-001",
+      "family": "c2",
+      "title": "Periodic TCP beacon",
+      "technique": "T1071.001",
+      "severity": "high",
+      "capture": "ctu6-malware-1",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.1.115",
+      "target": "41.104.122.61:1177",
+      "window": {
+        "from": "2026-11-02T23:04:41.995Z",
+        "to": "2026-11-02T23:29:51.743Z"
+      },
+      "summary": "132 TCP connections to 41.104.122.61:1177 at a 9.02 s median interval (CV 0.221).",
+      "metrics": {
+        "flows": 132,
+        "mean_interval": 11.52,
+        "median_interval": 9.02,
+        "cv": 0.221,
+        "bytes_out": 0,
+        "bytes_in": 0,
+        "dst_sources": 1,
+        "conn_states": {
+          "S0": 132
+        }
+      },
+      "event_ids": [
+        "evt_3f4ca6fa0ef574de",
+        "evt_5d394ee1a4a0229e",
+        "evt_9315a7ff997b123d",
+        "evt_39da9ab469cb008e",
+        "evt_312bad46809f6cdf",
+        "evt_fd0838c285554fef",
+        "evt_69350eae1d663dcb",
+        "evt_47fb225b7ec016cb",
+        "evt_dcc6c7d67bcaad37",
+        "evt_0e7e9536c2e00976",
+        "evt_dd744f0a9dc01200",
+        "evt_0f6e456b7cb20660",
+        "evt_7c8a3997c9e630de",
+        "evt_918f83ce805fbd6f",
+        "evt_09da9c35d4cc59bb",
+        "evt_77ba20677a32195d",
+        "evt_db4de78724c79433",
+        "evt_c62966b324b3deed",
+        "evt_241a3f198a5e4941",
+        "evt_662b882a75e8270e"
+      ],
+      "event_count": 132,
+      "query": "flow\n  where proto = \"tcp\"\n    and public(dst_ip)\n    and dst_port not in (0,53,67,68,123,137,138,1900,5353,5355,546,547)\n  group by capture, src_ip, dst_ip, dst_port\n  window 10m\n  having count >= 20\n     and 5 <= mean_interval <= 600\n     and cv(interval) <= 0.35",
+      "false_positive_note": "NTP, OCSP, telemetry, update checks, push notifications, and local discovery. Excluded by public unicast destination, TCP, non-discovery port, and destination rarity.",
+      "benign_control": "No benign capture produced a group that survived the filters.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_ca91a55b339c501f",
+          "time": "2026-11-02T23:30:06.084Z",
+          "signature": "ET INFO Possible Host Profile Exfiltration In Pipe Delimited Format",
+          "signature_id": 2055385,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_c2_002_chr-cryptowall4-c2_6064a83a",
+      "rule_id": "C2-002",
+      "family": "c2",
+      "title": "Repeated HTTP POST to a rare host",
+      "technique": "T1071.001",
+      "severity": "high",
+      "capture": "chr-cryptowall4-c2",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.122.145",
+      "target": "homealldaylong.com",
+      "window": {
+        "from": "2016-01-04T16:26:36.011Z",
+        "to": "2016-01-04T16:27:17.407Z"
+      },
+      "summary": "3 successful POSTs to homealldaylong.com across 3 unique URIs, 399 request bytes.",
+      "metrics": {
+        "posts": 3,
+        "unique_uris": 3,
+        "request_bytes": 399,
+        "response_bytes": 123672,
+        "statuses": {
+          "200": 3
+        },
+        "host_sources": 1,
+        "mime": {
+          "text/plain": 2,
+          "": 1
+        },
+        "query_keys": {
+          "n": 1,
+          "g": 1,
+          "i": 1
+        }
+      },
+      "event_ids": [
+        "evt_b6483a33d94aef83",
+        "evt_40cf7bd814fee86f",
+        "evt_8c1f1c96bd63f0ec"
+      ],
+      "event_count": 3,
+      "query": "http\n  where method = \"POST\" and status = 200\n  group by capture, src_ip, host\n  having count >= 3\n     and unique(uri) >= 2\n     and sum(request_bytes) >= 100\n     and host_sources <= 2",
+      "false_positive_note": "Search telemetry, comment forms, and application APIs. Benign search POSTs in this corpus use a single URI and status 204, so they do not pass.",
+      "benign_control": "ctu6-benign-user (13 Bing POSTs, one URI, status 204) and chr-http-post (one comment POST, status 302) are negative.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_c2_002_chr-ek-cryptowall4_798a1505",
+      "rule_id": "C2-002",
+      "family": "c2",
+      "title": "Repeated HTTP POST to a rare host",
+      "technique": "T1071.001",
+      "severity": "high",
+      "capture": "chr-ek-cryptowall4",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.122.145",
+      "target": "homealldaylong.com",
+      "window": {
+        "from": "2016-01-04T16:26:36.011Z",
+        "to": "2016-01-04T16:27:17.407Z"
+      },
+      "summary": "3 successful POSTs to homealldaylong.com across 3 unique URIs, 399 request bytes.",
+      "metrics": {
+        "posts": 3,
+        "unique_uris": 3,
+        "request_bytes": 399,
+        "response_bytes": 123672,
+        "statuses": {
+          "200": 3
+        },
+        "host_sources": 1,
+        "mime": {
+          "text/plain": 2,
+          "": 1
+        },
+        "query_keys": {
+          "n": 1,
+          "g": 1,
+          "i": 1
+        }
+      },
+      "event_ids": [
+        "evt_12cb3c90123b5523",
+        "evt_e4a11bd9e43dd629",
+        "evt_881e98091caef4ea"
+      ],
+      "event_count": 3,
+      "query": "http\n  where method = \"POST\" and status = 200\n  group by capture, src_ip, host\n  having count >= 3\n     and unique(uri) >= 2\n     and sum(request_bytes) >= 100\n     and host_sources <= 2",
+      "false_positive_note": "Search telemetry, comment forms, and application APIs. Benign search POSTs in this corpus use a single URI and status 204, so they do not pass.",
+      "benign_control": "ctu6-benign-user (13 Bing POSTs, one URI, status 204) and chr-http-post (one comment POST, status 302) are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_a33c6ef48b2a5844",
+          "time": "2016-01-04T16:25:54.239Z",
+          "signature": "ET EXPLOIT_KIT Evil Redirector Leading to EK Mon Dec 21 2015 5",
+          "signature_id": 2022290,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_3bf4d518fc322f28",
+          "time": "2016-01-04T16:26:01.055Z",
+          "signature": "ET INFO Outdated Flash Version M1",
+          "signature_id": 2014726,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_4bad9e112fb80077",
+          "time": "2016-01-04T16:26:01.055Z",
+          "signature": "ET HUNTING SUSPICIOUS Firesale gTLD IE Flash request to set non-standard filename (some overlap with 2021752)",
+          "signature_id": 2022894,
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "det_c2_003_ctu6-malware-1_28fbe9b7",
+      "rule_id": "C2-003",
+      "family": "c2",
+      "title": "Long-window DNS heartbeat to one parent",
+      "technique": "T1568.002",
+      "severity": "high",
+      "capture": "ctu6-malware-1",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "fd2d:ab8c:225:0:81d3:fd3e:7f62:aec8",
+      "target": "ddns.net",
+      "window": {
+        "from": "2026-11-02T00:04:53.586Z",
+        "to": "2026-11-02T23:30:05.761Z"
+      },
+      "summary": "7,342 queries to ddns.net with 1 unique names and a mean first-label length of 7.0.",
+      "metrics": {
+        "queries": 7342,
+        "unique_names": 1,
+        "label_mean": 7.0,
+        "parent": "ddns.net",
+        "qtypes": {
+          "A": 3646,
+          "AAAA": 3696
+        }
+      },
+      "event_ids": [
+        "evt_c5e1fbc0aef58082",
+        "evt_8efe5b681fdb8e6e",
+        "evt_01a81de1784d8c91",
+        "evt_5456da5a5781f09e",
+        "evt_5b0a7ad4fe3f25d3",
+        "evt_480ade3e2b56480e",
+        "evt_29620fd071ec47f9",
+        "evt_794fcc09a0eda914",
+        "evt_c974b6458959b253",
+        "evt_45dbaca773684110",
+        "evt_466a453ca1a58078",
+        "evt_5a643c77e94128d4",
+        "evt_0086d45f139099c9",
+        "evt_6d57a05852a3f73d",
+        "evt_a9ba3076e27cfa2a",
+        "evt_a2c6de2462e4398e",
+        "evt_3fbc025942b29c79",
+        "evt_71893bf24add2851",
+        "evt_b79600ee8844484a",
+        "evt_ec876aa97ba3512f"
+      ],
+      "event_count": 7342,
+      "query": "dns\n  where qtype in (\"A\",\"AAAA\")\n    and not ends_with(parent, \".local\")\n    and not ends_with(parent, \".arpa\")\n  group by capture, src_ip, parent\n  window 24h\n  having count >= 100\n     and unique(dns_query) <= 2\n     and mean(label_length) <= 20",
+      "false_positive_note": "CDN, search, and social hosts can be resolved often. They normally have more than two unique names and a higher label length; .local and .arpa are excluded.",
+      "benign_control": "ctu6-benign-user resolves facebook.com and bing.com but with more than two unique names; no benign parent passes.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_dns_001_dnscat2-file-a_aaeec9e8",
+      "rule_id": "DNS-001",
+      "family": "dns",
+      "title": "Long high-entropy DNS labels",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dnscat2-file-a",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T11:24:42.777Z",
+        "to": "2022-04-01T11:27:26.301Z"
+      },
+      "summary": "2,205 encoded queries to example.attack; mean label 34.0 chars, max 60, entropy 3.62.",
+      "metrics": {
+        "queries": 2205,
+        "unique_names": 2205,
+        "label_mean": 34.0,
+        "label_max": 60,
+        "entropy_mean": 3.62,
+        "parent": "example.attack",
+        "qtypes": {
+          "TXT": 762,
+          "CNAME": 722,
+          "MX": 721
+        }
+      },
+      "event_ids": [
+        "evt_e03b46a66c6e59a7",
+        "evt_8319ca2b559b22e8",
+        "evt_156ff09fd97d69bb",
+        "evt_f4d4561453154add",
+        "evt_4ed1ff6066e0b02a",
+        "evt_ad730fedd334ac6b",
+        "evt_c2c7b42bffe69f48",
+        "evt_7d6d53dba9fb5413",
+        "evt_e418da978d4c839f",
+        "evt_c7580f7233c282bf",
+        "evt_27ba3f105f3b2d4b",
+        "evt_092de67d3039c410",
+        "evt_3b260784215669cf",
+        "evt_f27721f73e5362e9",
+        "evt_4091fe18728df05b",
+        "evt_1bcba3848f4e97e5",
+        "evt_11622d8ff4bd7fa6",
+        "evt_1f8a94c5ef38f0ab",
+        "evt_fc038c875823c611",
+        "evt_1680aaa2b9a33bcb"
+      ],
+      "event_count": 2205,
+      "query": "dns\n  where qtype in (\"TXT\",\"CNAME\",\"MX\",\"KEY\")\n  group by capture, src_ip, parent\n  window 10m\n  having count >= 10\n     and unique(dns_query) >= 10\n     and (mean(label_length) >= 20 or max(label_length) >= 50)\n     and mean(label_entropy) >= 3.0",
+      "false_positive_note": "mDNS service discovery, antivirus lookups, and CDN CNAME chains. .local is excluded and the entropy and length floors keep the benign mDNS capture below the line.",
+      "benign_control": "wireshark-dns-mdns and ctu6-benign-user are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_99634d6b4d826a5a",
+          "time": "2022-04-01T11:24:42.781Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_76a36ff49cc0729d",
+          "time": "2022-04-01T11:24:43.053Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_5127ab6b7a4cb070",
+          "time": "2022-04-01T11:24:43.781Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_001_dnscat2-file-b_9ef4f5d6",
+      "rule_id": "DNS-001",
+      "family": "dns",
+      "title": "Long high-entropy DNS labels",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dnscat2-file-b",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T09:39:06.048Z",
+        "to": "2022-04-01T09:41:43.624Z"
+      },
+      "summary": "2,217 encoded queries to example.attack; mean label 34.0 chars, max 60, entropy 3.64.",
+      "metrics": {
+        "queries": 2217,
+        "unique_names": 2217,
+        "label_mean": 34.0,
+        "label_max": 60,
+        "entropy_mean": 3.64,
+        "parent": "example.attack",
+        "qtypes": {
+          "TXT": 739,
+          "MX": 748,
+          "CNAME": 730
+        }
+      },
+      "event_ids": [
+        "evt_98b9cd15e3ec2708",
+        "evt_de64c34d39c70f2b",
+        "evt_caff70e991bbe32d",
+        "evt_89be322228d759ec",
+        "evt_cc20e778bc0f2942",
+        "evt_a8323eaa1e7095c9",
+        "evt_1efd15f9248892a5",
+        "evt_5957edb5a1a6d854",
+        "evt_7776c93042dc45a9",
+        "evt_02f1484d549617a9",
+        "evt_bede4d46b14983ae",
+        "evt_9d5f834977168451",
+        "evt_15ddddd2c30851ae",
+        "evt_cba70ea70804e47a",
+        "evt_df1797a7e15f0b8d",
+        "evt_ab14d73bda5d062d",
+        "evt_8e782a3e697c00b8",
+        "evt_96c68fe1625008f9",
+        "evt_cbee5e29dfa3e617",
+        "evt_d011cd1ac8daf7f1"
+      ],
+      "event_count": 2217,
+      "query": "dns\n  where qtype in (\"TXT\",\"CNAME\",\"MX\",\"KEY\")\n  group by capture, src_ip, parent\n  window 10m\n  having count >= 10\n     and unique(dns_query) >= 10\n     and (mean(label_length) >= 20 or max(label_length) >= 50)\n     and mean(label_entropy) >= 3.0",
+      "false_positive_note": "mDNS service discovery, antivirus lookups, and CDN CNAME chains. .local is excluded and the entropy and length floors keep the benign mDNS capture below the line.",
+      "benign_control": "wireshark-dns-mdns and ctu6-benign-user are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_03c5dbedece34178",
+          "time": "2022-04-01T09:39:06.076Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_07b310088ab78c8c",
+          "time": "2022-04-01T09:39:06.831Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_398eebebe18f197a",
+          "time": "2022-04-01T09:39:07.083Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_002_dns2tcp-c2-a_70371727",
+      "rule_id": "DNS-002",
+      "family": "dns",
+      "title": "TXT or KEY DNS burst",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dns2tcp-c2-a",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T13:27:12.139Z",
+        "to": "2022-04-01T13:28:00.013Z"
+      },
+      "summary": "104 KEY queries to example.attack in one 600 s window.",
+      "metrics": {
+        "burst_queries": 104,
+        "total_queries": 104,
+        "qtype": "KEY",
+        "parent": "example.attack",
+        "window_seconds": 600
+      },
+      "event_ids": [
+        "evt_6d98eab53f894749",
+        "evt_01413f886e62ae96",
+        "evt_48b806dfe6fd64f7",
+        "evt_c975f6e5fb3c086a",
+        "evt_c82f6d4e64142a49",
+        "evt_a1cb231a6ee33f54",
+        "evt_671e4c2a0fa7a5a8",
+        "evt_a26adbedbd708482",
+        "evt_acf02fbeb4c3bad5",
+        "evt_441428007610534f",
+        "evt_939b00ffc2fd8be8",
+        "evt_a359ed93eb734003",
+        "evt_b13bcd59b9bbd956",
+        "evt_1884ffce79a45616",
+        "evt_bba252fe891a08eb",
+        "evt_bc4dac24629d6193",
+        "evt_b89e3be5e337d324",
+        "evt_b9a491b85e9bd16c",
+        "evt_ba4afdae9d545327",
+        "evt_c9017891bd53993b"
+      ],
+      "event_count": 104,
+      "query": "dns\n  where qtype in (\"TXT\",\"NULL\",\"KEY\")\n  group by capture, src_ip, parent, qtype\n  window 10m\n  having count >= 20",
+      "false_positive_note": "SPF, DKIM, antivirus, and service discovery. The benign baseline has 19 TXT queries in total, below the burst floor.",
+      "benign_control": "ctu6-benign-user (19 TXT) and wireshark-dns-mdns are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_cdd05c998dfb4be7",
+          "time": "2022-04-01T13:27:41.141Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_04db8533159bf493",
+          "time": "2022-04-01T13:27:41.142Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_180f385f51bec7a3",
+          "time": "2022-04-01T13:27:41.144Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Connect",
+          "signature_id": 2026417,
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_002_dns2tcp-c2-b_6ba63033",
+      "rule_id": "DNS-002",
+      "family": "dns",
+      "title": "TXT or KEY DNS burst",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dns2tcp-c2-b",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T13:23:00.498Z",
+        "to": "2022-04-01T13:24:06.850Z"
+      },
+      "summary": "112 KEY queries to example.attack in one 600 s window.",
+      "metrics": {
+        "burst_queries": 112,
+        "total_queries": 112,
+        "qtype": "KEY",
+        "parent": "example.attack",
+        "window_seconds": 600
+      },
+      "event_ids": [
+        "evt_abd78d068e050059",
+        "evt_2b53f083dfcdb406",
+        "evt_e01ab9e5d3eca693",
+        "evt_1d2969e88ac07e5a",
+        "evt_d986c7221c56d0ac",
+        "evt_85635d405b329250",
+        "evt_5ab9c0f18ad50f52",
+        "evt_e763d63ecdd63050",
+        "evt_15b81c4c99bf0227",
+        "evt_01d525323881d51f",
+        "evt_d22a96e2da7c8095",
+        "evt_e87ab0e41689fc00",
+        "evt_fe4dafc38d1f9630",
+        "evt_f920edd8a5f8012c",
+        "evt_c713dba0202fe4ff",
+        "evt_7396e10a90bc2077",
+        "evt_2182acff3e631cf0",
+        "evt_9016eed7842a8ad4",
+        "evt_605ec1752e322384",
+        "evt_c11684ded8076f20"
+      ],
+      "event_count": 112,
+      "query": "dns\n  where qtype in (\"TXT\",\"NULL\",\"KEY\")\n  group by capture, src_ip, parent, qtype\n  window 10m\n  having count >= 20",
+      "false_positive_note": "SPF, DKIM, antivirus, and service discovery. The benign baseline has 19 TXT queries in total, below the burst floor.",
+      "benign_control": "ctu6-benign-user (19 TXT) and wireshark-dns-mdns are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_00a1554c3d34e291",
+          "time": "2022-04-01T13:23:42.904Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_1ae3b8569b2a2af3",
+          "time": "2022-04-01T13:23:42.905Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_c7bf0b7744ee86d5",
+          "time": "2022-04-01T13:23:42.906Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Connect",
+          "signature_id": 2026417,
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_002_dnscat2-file-a_24ff2b2d",
+      "rule_id": "DNS-002",
+      "family": "dns",
+      "title": "TXT or KEY DNS burst",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dnscat2-file-a",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T11:24:42.777Z",
+        "to": "2022-04-01T11:27:25.292Z"
+      },
+      "summary": "762 TXT queries to example.attack in one 600 s window.",
+      "metrics": {
+        "burst_queries": 762,
+        "total_queries": 762,
+        "qtype": "TXT",
+        "parent": "example.attack",
+        "window_seconds": 600
+      },
+      "event_ids": [
+        "evt_e03b46a66c6e59a7",
+        "evt_4ed1ff6066e0b02a",
+        "evt_ad730fedd334ac6b",
+        "evt_eb7517fa15bab45e",
+        "evt_6b691c7bfe370867",
+        "evt_747694d879a89213",
+        "evt_87cf00bb266793ed",
+        "evt_bf969bdbf49fcbf4",
+        "evt_f509f9cda9f4559e",
+        "evt_61805100eb832b5b",
+        "evt_4615017ab41e79af",
+        "evt_8f96e88e9e178ad4",
+        "evt_e3031643fd747b85",
+        "evt_0f796e9f3e58ded4",
+        "evt_53f2d1c6d27ad45f",
+        "evt_679c3157a6bb6496",
+        "evt_723294c4b9f0ca80",
+        "evt_092de67d3039c410",
+        "evt_11622d8ff4bd7fa6",
+        "evt_fc038c875823c611"
+      ],
+      "event_count": 762,
+      "query": "dns\n  where qtype in (\"TXT\",\"NULL\",\"KEY\")\n  group by capture, src_ip, parent, qtype\n  window 10m\n  having count >= 20",
+      "false_positive_note": "SPF, DKIM, antivirus, and service discovery. The benign baseline has 19 TXT queries in total, below the burst floor.",
+      "benign_control": "ctu6-benign-user (19 TXT) and wireshark-dns-mdns are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_99634d6b4d826a5a",
+          "time": "2022-04-01T11:24:42.781Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_76a36ff49cc0729d",
+          "time": "2022-04-01T11:24:43.053Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_5127ab6b7a4cb070",
+          "time": "2022-04-01T11:24:43.781Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_002_dnscat2-file-b_7a588669",
+      "rule_id": "DNS-002",
+      "family": "dns",
+      "title": "TXT or KEY DNS burst",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dnscat2-file-b",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T09:39:06.048Z",
+        "to": "2022-04-01T09:41:42.606Z"
+      },
+      "summary": "739 TXT queries to example.attack in one 600 s window.",
+      "metrics": {
+        "burst_queries": 739,
+        "total_queries": 739,
+        "qtype": "TXT",
+        "parent": "example.attack",
+        "window_seconds": 600
+      },
+      "event_ids": [
+        "evt_98b9cd15e3ec2708",
+        "evt_caff70e991bbe32d",
+        "evt_89be322228d759ec",
+        "evt_cc20e778bc0f2942",
+        "evt_1efd15f9248892a5",
+        "evt_5957edb5a1a6d854",
+        "evt_02f1484d549617a9",
+        "evt_82ef4187e59326df",
+        "evt_3c25f3215c62a239",
+        "evt_50402376a7ee253e",
+        "evt_f5c884bd024c5c2d",
+        "evt_b6fc080d22bc6d14",
+        "evt_aa919fa05f89949d",
+        "evt_38168f708d298724",
+        "evt_15ddddd2c30851ae",
+        "evt_cba70ea70804e47a",
+        "evt_ab14d73bda5d062d",
+        "evt_8e782a3e697c00b8",
+        "evt_96c68fe1625008f9",
+        "evt_cbee5e29dfa3e617"
+      ],
+      "event_count": 739,
+      "query": "dns\n  where qtype in (\"TXT\",\"NULL\",\"KEY\")\n  group by capture, src_ip, parent, qtype\n  window 10m\n  having count >= 20",
+      "false_positive_note": "SPF, DKIM, antivirus, and service discovery. The benign baseline has 19 TXT queries in total, below the burst floor.",
+      "benign_control": "ctu6-benign-user (19 TXT) and wireshark-dns-mdns are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_03c5dbedece34178",
+          "time": "2022-04-01T09:39:06.076Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_07b310088ab78c8c",
+          "time": "2022-04-01T09:39:06.831Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_398eebebe18f197a",
+          "time": "2022-04-01T09:39:07.083Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_003_dns2tcp-c2-a_f2256951",
+      "rule_id": "DNS-003",
+      "family": "dns",
+      "title": "Unique-subdomain fan-out",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dns2tcp-c2-a",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T13:27:12.139Z",
+        "to": "2022-04-01T13:28:00.013Z"
+      },
+      "summary": "104 unique names under example.attack in one 600 s window.",
+      "metrics": {
+        "unique_names": 104,
+        "burst_queries": 104,
+        "parent": "example.attack",
+        "window_seconds": 600
+      },
+      "event_ids": [
+        "evt_6d98eab53f894749",
+        "evt_01413f886e62ae96",
+        "evt_48b806dfe6fd64f7",
+        "evt_c975f6e5fb3c086a",
+        "evt_c82f6d4e64142a49",
+        "evt_a1cb231a6ee33f54",
+        "evt_671e4c2a0fa7a5a8",
+        "evt_a26adbedbd708482",
+        "evt_acf02fbeb4c3bad5",
+        "evt_441428007610534f",
+        "evt_939b00ffc2fd8be8",
+        "evt_a359ed93eb734003",
+        "evt_b13bcd59b9bbd956",
+        "evt_1884ffce79a45616",
+        "evt_bba252fe891a08eb",
+        "evt_bc4dac24629d6193",
+        "evt_b89e3be5e337d324",
+        "evt_b9a491b85e9bd16c",
+        "evt_ba4afdae9d545327",
+        "evt_c9017891bd53993b"
+      ],
+      "event_count": 104,
+      "query": "dns\n  where not ends_with(parent, \".local\")\n    and not ends_with(parent, \".arpa\")\n  group by capture, src_ip, parent\n  window 10m\n  having unique(dns_query) >= 30",
+      "false_positive_note": "CDN sharding, analytics, and antivirus. The benign mDNS parent has 17 unique names, below the floor.",
+      "benign_control": "ctu6-benign-user (_tcp.local, 17 unique) and wireshark-dns-mdns are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_cdd05c998dfb4be7",
+          "time": "2022-04-01T13:27:41.141Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_04db8533159bf493",
+          "time": "2022-04-01T13:27:41.142Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_180f385f51bec7a3",
+          "time": "2022-04-01T13:27:41.144Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Connect",
+          "signature_id": 2026417,
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_003_dns2tcp-c2-b_1729923d",
+      "rule_id": "DNS-003",
+      "family": "dns",
+      "title": "Unique-subdomain fan-out",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dns2tcp-c2-b",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T13:23:00.498Z",
+        "to": "2022-04-01T13:24:06.850Z"
+      },
+      "summary": "112 unique names under example.attack in one 600 s window.",
+      "metrics": {
+        "unique_names": 112,
+        "burst_queries": 112,
+        "parent": "example.attack",
+        "window_seconds": 600
+      },
+      "event_ids": [
+        "evt_abd78d068e050059",
+        "evt_2b53f083dfcdb406",
+        "evt_e01ab9e5d3eca693",
+        "evt_1d2969e88ac07e5a",
+        "evt_d986c7221c56d0ac",
+        "evt_85635d405b329250",
+        "evt_5ab9c0f18ad50f52",
+        "evt_e763d63ecdd63050",
+        "evt_15b81c4c99bf0227",
+        "evt_01d525323881d51f",
+        "evt_d22a96e2da7c8095",
+        "evt_e87ab0e41689fc00",
+        "evt_fe4dafc38d1f9630",
+        "evt_f920edd8a5f8012c",
+        "evt_c713dba0202fe4ff",
+        "evt_7396e10a90bc2077",
+        "evt_2182acff3e631cf0",
+        "evt_9016eed7842a8ad4",
+        "evt_605ec1752e322384",
+        "evt_c11684ded8076f20"
+      ],
+      "event_count": 112,
+      "query": "dns\n  where not ends_with(parent, \".local\")\n    and not ends_with(parent, \".arpa\")\n  group by capture, src_ip, parent\n  window 10m\n  having unique(dns_query) >= 30",
+      "false_positive_note": "CDN sharding, analytics, and antivirus. The benign mDNS parent has 17 unique names, below the floor.",
+      "benign_control": "ctu6-benign-user (_tcp.local, 17 unique) and wireshark-dns-mdns are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_00a1554c3d34e291",
+          "time": "2022-04-01T13:23:42.904Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_1ae3b8569b2a2af3",
+          "time": "2022-04-01T13:23:42.905Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_c7bf0b7744ee86d5",
+          "time": "2022-04-01T13:23:42.906Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Connect",
+          "signature_id": 2026417,
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_003_dnscat2-file-a_b9dd2db2",
+      "rule_id": "DNS-003",
+      "family": "dns",
+      "title": "Unique-subdomain fan-out",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dnscat2-file-a",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T11:24:42.777Z",
+        "to": "2022-04-01T11:27:26.301Z"
+      },
+      "summary": "2,205 unique names under example.attack in one 600 s window.",
+      "metrics": {
+        "unique_names": 2205,
+        "burst_queries": 2205,
+        "parent": "example.attack",
+        "window_seconds": 600
+      },
+      "event_ids": [
+        "evt_e03b46a66c6e59a7",
+        "evt_8319ca2b559b22e8",
+        "evt_156ff09fd97d69bb",
+        "evt_f4d4561453154add",
+        "evt_4ed1ff6066e0b02a",
+        "evt_ad730fedd334ac6b",
+        "evt_c2c7b42bffe69f48",
+        "evt_7d6d53dba9fb5413",
+        "evt_e418da978d4c839f",
+        "evt_c7580f7233c282bf",
+        "evt_27ba3f105f3b2d4b",
+        "evt_092de67d3039c410",
+        "evt_3b260784215669cf",
+        "evt_f27721f73e5362e9",
+        "evt_4091fe18728df05b",
+        "evt_1bcba3848f4e97e5",
+        "evt_11622d8ff4bd7fa6",
+        "evt_1f8a94c5ef38f0ab",
+        "evt_fc038c875823c611",
+        "evt_1680aaa2b9a33bcb"
+      ],
+      "event_count": 2205,
+      "query": "dns\n  where not ends_with(parent, \".local\")\n    and not ends_with(parent, \".arpa\")\n  group by capture, src_ip, parent\n  window 10m\n  having unique(dns_query) >= 30",
+      "false_positive_note": "CDN sharding, analytics, and antivirus. The benign mDNS parent has 17 unique names, below the floor.",
+      "benign_control": "ctu6-benign-user (_tcp.local, 17 unique) and wireshark-dns-mdns are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_99634d6b4d826a5a",
+          "time": "2022-04-01T11:24:42.781Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_76a36ff49cc0729d",
+          "time": "2022-04-01T11:24:43.053Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_5127ab6b7a4cb070",
+          "time": "2022-04-01T11:24:43.781Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_dns_003_dnscat2-file-b_0e75f1bd",
+      "rule_id": "DNS-003",
+      "family": "dns",
+      "title": "Unique-subdomain fan-out",
+      "technique": "T1071.004",
+      "severity": "high",
+      "capture": "dnscat2-file-b",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T09:39:06.048Z",
+        "to": "2022-04-01T09:41:43.624Z"
+      },
+      "summary": "2,217 unique names under example.attack in one 600 s window.",
+      "metrics": {
+        "unique_names": 2217,
+        "burst_queries": 2217,
+        "parent": "example.attack",
+        "window_seconds": 600
+      },
+      "event_ids": [
+        "evt_98b9cd15e3ec2708",
+        "evt_de64c34d39c70f2b",
+        "evt_caff70e991bbe32d",
+        "evt_89be322228d759ec",
+        "evt_cc20e778bc0f2942",
+        "evt_a8323eaa1e7095c9",
+        "evt_1efd15f9248892a5",
+        "evt_5957edb5a1a6d854",
+        "evt_7776c93042dc45a9",
+        "evt_02f1484d549617a9",
+        "evt_bede4d46b14983ae",
+        "evt_9d5f834977168451",
+        "evt_15ddddd2c30851ae",
+        "evt_cba70ea70804e47a",
+        "evt_df1797a7e15f0b8d",
+        "evt_ab14d73bda5d062d",
+        "evt_8e782a3e697c00b8",
+        "evt_96c68fe1625008f9",
+        "evt_cbee5e29dfa3e617",
+        "evt_d011cd1ac8daf7f1"
+      ],
+      "event_count": 2217,
+      "query": "dns\n  where not ends_with(parent, \".local\")\n    and not ends_with(parent, \".arpa\")\n  group by capture, src_ip, parent\n  window 10m\n  having unique(dns_query) >= 30",
+      "false_positive_note": "CDN sharding, analytics, and antivirus. The benign mDNS parent has 17 unique names, below the floor.",
+      "benign_control": "ctu6-benign-user (_tcp.local, 17 unique) and wireshark-dns-mdns are negative.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_03c5dbedece34178",
+          "time": "2022-04-01T09:39:06.076Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_07b310088ab78c8c",
+          "time": "2022-04-01T09:39:06.831Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_398eebebe18f197a",
+          "time": "2022-04-01T09:39:07.083Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_exfil_001_dnscat2-file-a_0d5fb3e5",
+      "rule_id": "EXFIL-001",
+      "family": "exfil",
+      "title": "DNSCat2-style data transfer",
+      "technique": "T1048.003",
+      "severity": "high",
+      "capture": "dnscat2-file-a",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T11:24:42.777Z",
+        "to": "2022-04-01T11:27:26.301Z"
+      },
+      "summary": "2,205 encoded queries to example.attack, 2,205 unique names and 108,287 name characters of outbound data.",
+      "metrics": {
+        "queries": 2205,
+        "unique_names": 2205,
+        "data_chars": 108287,
+        "parent": "example.attack",
+        "qtypes": {
+          "TXT": 762,
+          "CNAME": 722,
+          "MX": 721
+        }
+      },
+      "event_ids": [
+        "evt_e03b46a66c6e59a7",
+        "evt_8319ca2b559b22e8",
+        "evt_156ff09fd97d69bb",
+        "evt_f4d4561453154add",
+        "evt_4ed1ff6066e0b02a",
+        "evt_ad730fedd334ac6b",
+        "evt_c2c7b42bffe69f48",
+        "evt_7d6d53dba9fb5413",
+        "evt_e418da978d4c839f",
+        "evt_c7580f7233c282bf",
+        "evt_27ba3f105f3b2d4b",
+        "evt_092de67d3039c410",
+        "evt_3b260784215669cf",
+        "evt_f27721f73e5362e9",
+        "evt_4091fe18728df05b",
+        "evt_1bcba3848f4e97e5",
+        "evt_11622d8ff4bd7fa6",
+        "evt_1f8a94c5ef38f0ab",
+        "evt_fc038c875823c611",
+        "evt_1680aaa2b9a33bcb"
+      ],
+      "event_count": 2205,
+      "query": "dns\n  where qtype in (\"TXT\",\"CNAME\",\"MX\")\n  group by capture, src_ip, parent\n  window 10m\n  having unique(dns_query) >= 100\n     and sum(length(dns_query)) >= 2000",
+      "false_positive_note": "Large DNS-based service discovery or telemetry. The unique-name and total-name-length floors keep ordinary browsing out.",
+      "benign_control": "ctu6-benign-user and wireshark-dns-mdns are far below both floors.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_99634d6b4d826a5a",
+          "time": "2022-04-01T11:24:42.781Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_76a36ff49cc0729d",
+          "time": "2022-04-01T11:24:43.053Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_5127ab6b7a4cb070",
+          "time": "2022-04-01T11:24:43.781Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_exfil_001_dnscat2-file-b_9a711ff4",
+      "rule_id": "EXFIL-001",
+      "family": "exfil",
+      "title": "DNSCat2-style data transfer",
+      "technique": "T1048.003",
+      "severity": "high",
+      "capture": "dnscat2-file-b",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T09:39:06.048Z",
+        "to": "2022-04-01T09:41:43.624Z"
+      },
+      "summary": "2,217 encoded queries to example.attack, 2,217 unique names and 108,875 name characters of outbound data.",
+      "metrics": {
+        "queries": 2217,
+        "unique_names": 2217,
+        "data_chars": 108875,
+        "parent": "example.attack",
+        "qtypes": {
+          "TXT": 739,
+          "MX": 748,
+          "CNAME": 730
+        }
+      },
+      "event_ids": [
+        "evt_98b9cd15e3ec2708",
+        "evt_de64c34d39c70f2b",
+        "evt_caff70e991bbe32d",
+        "evt_89be322228d759ec",
+        "evt_cc20e778bc0f2942",
+        "evt_a8323eaa1e7095c9",
+        "evt_1efd15f9248892a5",
+        "evt_5957edb5a1a6d854",
+        "evt_7776c93042dc45a9",
+        "evt_02f1484d549617a9",
+        "evt_bede4d46b14983ae",
+        "evt_9d5f834977168451",
+        "evt_15ddddd2c30851ae",
+        "evt_cba70ea70804e47a",
+        "evt_df1797a7e15f0b8d",
+        "evt_ab14d73bda5d062d",
+        "evt_8e782a3e697c00b8",
+        "evt_96c68fe1625008f9",
+        "evt_cbee5e29dfa3e617",
+        "evt_d011cd1ac8daf7f1"
+      ],
+      "event_count": 2217,
+      "query": "dns\n  where qtype in (\"TXT\",\"CNAME\",\"MX\")\n  group by capture, src_ip, parent\n  window 10m\n  having unique(dns_query) >= 100\n     and sum(length(dns_query)) >= 2000",
+      "false_positive_note": "Large DNS-based service discovery or telemetry. The unique-name and total-name-length floors keep ordinary browsing out.",
+      "benign_control": "ctu6-benign-user and wireshark-dns-mdns are far below both floors.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_03c5dbedece34178",
+          "time": "2022-04-01T09:39:06.076Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_07b310088ab78c8c",
+          "time": "2022-04-01T09:39:06.831Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_398eebebe18f197a",
+          "time": "2022-04-01T09:39:07.083Z",
+          "signature": "SURICATA UDPv4 invalid checksum",
+          "signature_id": 2200075,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_exfil_002_dns2tcp-c2-a_b249bd52",
+      "rule_id": "EXFIL-002",
+      "family": "exfil",
+      "title": "DNS2TCP KEY-record transfer",
+      "technique": "T1048.003",
+      "severity": "high",
+      "capture": "dns2tcp-c2-a",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T13:27:12.139Z",
+        "to": "2022-04-01T13:28:00.013Z"
+      },
+      "summary": "104 KEY queries to example.attack with 104 unique names; the DNS2TCP file-transfer shape.",
+      "metrics": {
+        "queries": 104,
+        "unique_names": 104,
+        "parent": "example.attack",
+        "qtype": "KEY"
+      },
+      "event_ids": [
+        "evt_6d98eab53f894749",
+        "evt_01413f886e62ae96",
+        "evt_48b806dfe6fd64f7",
+        "evt_c975f6e5fb3c086a",
+        "evt_c82f6d4e64142a49",
+        "evt_a1cb231a6ee33f54",
+        "evt_671e4c2a0fa7a5a8",
+        "evt_a26adbedbd708482",
+        "evt_acf02fbeb4c3bad5",
+        "evt_441428007610534f",
+        "evt_939b00ffc2fd8be8",
+        "evt_a359ed93eb734003",
+        "evt_b13bcd59b9bbd956",
+        "evt_1884ffce79a45616",
+        "evt_bba252fe891a08eb",
+        "evt_bc4dac24629d6193",
+        "evt_b89e3be5e337d324",
+        "evt_b9a491b85e9bd16c",
+        "evt_ba4afdae9d545327",
+        "evt_c9017891bd53993b"
+      ],
+      "event_count": 104,
+      "query": "dns\n  where qtype = \"KEY\"\n  group by capture, src_ip, parent\n  window 10m\n  having count >= 100 and unique(dns_query) >= 50",
+      "false_positive_note": "KEY records are rare in ordinary client traffic; the benign corpus has none.",
+      "benign_control": "No benign capture contains a KEY query.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_cdd05c998dfb4be7",
+          "time": "2022-04-01T13:27:41.141Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_04db8533159bf493",
+          "time": "2022-04-01T13:27:41.142Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_180f385f51bec7a3",
+          "time": "2022-04-01T13:27:41.144Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Connect",
+          "signature_id": 2026417,
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "det_exfil_002_dns2tcp-c2-b_4fa12243",
+      "rule_id": "EXFIL-002",
+      "family": "exfil",
+      "title": "DNS2TCP KEY-record transfer",
+      "technique": "T1048.003",
+      "severity": "high",
+      "capture": "dns2tcp-c2-b",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.0.30",
+      "target": "example.attack",
+      "window": {
+        "from": "2022-04-01T13:23:00.498Z",
+        "to": "2022-04-01T13:24:06.850Z"
+      },
+      "summary": "112 KEY queries to example.attack with 112 unique names; the DNS2TCP file-transfer shape.",
+      "metrics": {
+        "queries": 112,
+        "unique_names": 112,
+        "parent": "example.attack",
+        "qtype": "KEY"
+      },
+      "event_ids": [
+        "evt_abd78d068e050059",
+        "evt_2b53f083dfcdb406",
+        "evt_e01ab9e5d3eca693",
+        "evt_1d2969e88ac07e5a",
+        "evt_d986c7221c56d0ac",
+        "evt_85635d405b329250",
+        "evt_5ab9c0f18ad50f52",
+        "evt_e763d63ecdd63050",
+        "evt_15b81c4c99bf0227",
+        "evt_01d525323881d51f",
+        "evt_d22a96e2da7c8095",
+        "evt_e87ab0e41689fc00",
+        "evt_fe4dafc38d1f9630",
+        "evt_f920edd8a5f8012c",
+        "evt_c713dba0202fe4ff",
+        "evt_7396e10a90bc2077",
+        "evt_2182acff3e631cf0",
+        "evt_9016eed7842a8ad4",
+        "evt_605ec1752e322384",
+        "evt_c11684ded8076f20"
+      ],
+      "event_count": 112,
+      "query": "dns\n  where qtype = \"KEY\"\n  group by capture, src_ip, parent\n  window 10m\n  having count >= 100 and unique(dns_query) >= 50",
+      "false_positive_note": "KEY records are rare in ordinary client traffic; the benign corpus has none.",
+      "benign_control": "No benign capture contains a KEY query.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_00a1554c3d34e291",
+          "time": "2022-04-01T13:23:42.904Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_1ae3b8569b2a2af3",
+          "time": "2022-04-01T13:23:42.905Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Auth",
+          "signature_id": 2026416,
+          "severity": "high"
+        },
+        {
+          "event_id": "evt_c7bf0b7744ee86d5",
+          "time": "2022-04-01T13:23:42.906Z",
+          "signature": "ET MALWARE Suspected DNS2TCP Connect",
+          "signature_id": 2026417,
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "id": "det_lat_001_zeek-smb-at-schedule_32620b3e",
+      "rule_id": "LAT-001",
+      "family": "lateral",
+      "title": "SMB remote-service pipe access",
+      "technique": "T1021.002",
+      "severity": "high",
+      "capture": "zeek-smb-at-schedule",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "medium",
+      "actor": "192.168.10.31",
+      "target": "192.168.10.30:445",
+      "window": {
+        "from": "2017-10-20T18:43:22.992Z",
+        "to": "2017-10-20T18:43:22.992Z"
+      },
+      "summary": "SMB open on the atsvc remote-service pipe at 192.168.10.30:445; the session does not contain a follow-on payload.",
+      "metrics": {
+        "pipe": "atsvc",
+        "share": "",
+        "opens": 1,
+        "dst": "192.168.10.30"
+      },
+      "event_ids": [
+        "evt_aee2bb82f8160778"
+      ],
+      "event_count": 1,
+      "query": "smb\n  where smb_action = \"SMB::FILE_OPEN\"\n    and path in (\"atsvc\",\"svcctl\",\"psexesvc\",\"winreg\",\"spoolss\",\"lsarpc\",\"samr\",\"drsuapi\")",
+      "false_positive_note": "Administrative tooling and backup software can open these pipes. The finding is a lateral-movement precursor, not proof of execution.",
+      "benign_control": "zeek-smb2-readwrite, zeek-smb2-100-files, and zeek-smb2-krb open ordinary files and shares, not these pipes.",
+      "ids_corroboration": [
+        {
+          "event_id": "evt_2b1697de0f8a212e",
+          "time": "2017-10-20T18:43:22.992Z",
+          "signature": "SURICATA TCPv4 invalid checksum",
+          "signature_id": 2200074,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_fbe68597539b2540",
+          "time": "2017-10-20T18:43:22.992Z",
+          "signature": "SURICATA IPv4 invalid checksum",
+          "signature_id": 2200073,
+          "severity": "low"
+        },
+        {
+          "event_id": "evt_a0443b1a1039cc86",
+          "time": "2017-10-20T18:43:22.992Z",
+          "signature": "SURICATA TCPv4 invalid checksum",
+          "signature_id": 2200074,
+          "severity": "low"
+        }
+      ]
+    },
+    {
+      "id": "det_lat_002_chr-synscan_e7152f16",
+      "rule_id": "LAT-002",
+      "family": "lateral",
+      "title": "Remote-service probe and port fan-out",
+      "technique": "T1046",
+      "severity": "medium",
+      "capture": "chr-synscan",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "medium",
+      "actor": "172.16.0.8",
+      "target": "64.13.134.52",
+      "window": {
+        "from": "2010-07-04T20:24:16.403Z",
+        "to": "2010-07-04T20:24:17.820Z"
+      },
+      "summary": "4 remote-service ports (22,139,445,3389) on 64.13.134.52; 6/7 closed or rejected, so a probe or scan rather than a completed session.",
+      "metrics": {
+        "ports": [
+          22,
+          139,
+          445,
+          3389
+        ],
+        "flows": 7,
+        "rejected": 6,
+        "bytes_out": 0,
+        "bytes_in": 0,
+        "internal": false
+      },
+      "event_ids": [
+        "evt_8eaf576defb196a3",
+        "evt_e8eda0e27040cfc9",
+        "evt_725053b051ceeedc",
+        "evt_081ef3d59ff92f3a",
+        "evt_695e08f8561865c4",
+        "evt_771a6a0c872344e5",
+        "evt_2629f0ad68e5e757"
+      ],
+      "event_count": 7,
+      "query": "flow\n  where dst_port in (22,139,445,3389,5985,5986)\n  group by capture, src_ip, dst_ip\n  window 10m\n  having unique(dst_port) >= 3",
+      "false_positive_note": "Vulnerability scanners, inventory tools, admin scripts, and internet-wide scans. The finding is a precursor; a completed session needs a follow-on flow.",
+      "benign_control": "ctu6-benign-user has zero remote-service pairs; the SMB baselines use one port and one target.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_lat_002_ctu6-malware-2_25218759",
+      "rule_id": "LAT-002",
+      "family": "lateral",
+      "title": "Remote-service probe and port fan-out",
+      "technique": "T1046",
+      "severity": "medium",
+      "capture": "ctu6-malware-2",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "medium",
+      "actor": "192.168.1.149",
+      "target": "192.168.1.113",
+      "window": {
+        "from": "2026-11-05T10:38:25.502Z",
+        "to": "2026-11-05T10:38:25.552Z"
+      },
+      "summary": "4 remote-service ports (22,139,445,3389) on 192.168.1.113; 4/4 closed or rejected, so a probe or scan rather than a completed session.",
+      "metrics": {
+        "ports": [
+          22,
+          139,
+          445,
+          3389
+        ],
+        "flows": 4,
+        "rejected": 4,
+        "bytes_out": 0,
+        "bytes_in": 0,
+        "internal": true
+      },
+      "event_ids": [
+        "evt_721790a7067cb795",
+        "evt_6a867fdc7938fbae",
+        "evt_5c936f581985e5e7",
+        "evt_6c4d6a4de859ed4c"
+      ],
+      "event_count": 4,
+      "query": "flow\n  where dst_port in (22,139,445,3389,5985,5986)\n  group by capture, src_ip, dst_ip\n  window 10m\n  having unique(dst_port) >= 3",
+      "false_positive_note": "Vulnerability scanners, inventory tools, admin scripts, and internet-wide scans. The finding is a precursor; a completed session needs a follow-on flow.",
+      "benign_control": "ctu6-benign-user has zero remote-service pairs; the SMB baselines use one port and one target.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_lat_002_ctu6-portscan-1_083bce5b",
+      "rule_id": "LAT-002",
+      "family": "lateral",
+      "title": "Remote-service probe and port fan-out",
+      "technique": "T1046",
+      "severity": "medium",
+      "capture": "ctu6-portscan-1",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "medium",
+      "actor": "147.32.80.37",
+      "target": "147.32.83.161",
+      "window": {
+        "from": "2026-11-04T00:00:00.038Z",
+        "to": "2026-11-04T00:00:01.345Z"
+      },
+      "summary": "4 remote-service ports (22,139,445,3389) on 147.32.83.161; 7/7 closed or rejected, so a probe or scan rather than a completed session.",
+      "metrics": {
+        "ports": [
+          22,
+          139,
+          445,
+          3389
+        ],
+        "flows": 7,
+        "rejected": 7,
+        "bytes_out": 0,
+        "bytes_in": 0,
+        "internal": false
+      },
+      "event_ids": [
+        "evt_5f3d77e2790da4a8",
+        "evt_a00832210c35866b",
+        "evt_1869d5d512311b4e",
+        "evt_80fe15634b298d7e",
+        "evt_2955014fd582777c",
+        "evt_d8b7105e8fa064fd",
+        "evt_9d2e9bf849459453"
+      ],
+      "event_count": 7,
+      "query": "flow\n  where dst_port in (22,139,445,3389,5985,5986)\n  group by capture, src_ip, dst_ip\n  window 10m\n  having unique(dst_port) >= 3",
+      "false_positive_note": "Vulnerability scanners, inventory tools, admin scripts, and internet-wide scans. The finding is a precursor; a completed session needs a follow-on flow.",
+      "benign_control": "ctu6-benign-user has zero remote-service pairs; the SMB baselines use one port and one target.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_lat_002_ctu6-portscan-2_2a3ea161",
+      "rule_id": "LAT-002",
+      "family": "lateral",
+      "title": "Remote-service probe and port fan-out",
+      "technique": "T1046",
+      "severity": "medium",
+      "capture": "ctu6-portscan-2",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "medium",
+      "actor": "147.32.80.37",
+      "target": "147.32.83.161",
+      "window": {
+        "from": "2026-11-04T01:00:00.029Z",
+        "to": "2026-11-04T01:00:01.330Z"
+      },
+      "summary": "4 remote-service ports (22,139,445,3389) on 147.32.83.161; 7/7 closed or rejected, so a probe or scan rather than a completed session.",
+      "metrics": {
+        "ports": [
+          22,
+          139,
+          445,
+          3389
+        ],
+        "flows": 7,
+        "rejected": 7,
+        "bytes_out": 0,
+        "bytes_in": 0,
+        "internal": false
+      },
+      "event_ids": [
+        "evt_67cb42969eed5b5e",
+        "evt_f3e2fde328f86bf5",
+        "evt_a164cdf9458137d4",
+        "evt_1eb099384a1fad5a",
+        "evt_0b186724caa3c5c5",
+        "evt_24bed555295bff0f",
+        "evt_2d34aa63564517ab"
+      ],
+      "event_count": 7,
+      "query": "flow\n  where dst_port in (22,139,445,3389,5985,5986)\n  group by capture, src_ip, dst_ip\n  window 10m\n  having unique(dst_port) >= 3",
+      "false_positive_note": "Vulnerability scanners, inventory tools, admin scripts, and internet-wide scans. The finding is a precursor; a completed session needs a follow-on flow.",
+      "benign_control": "ctu6-benign-user has zero remote-service pairs; the SMB baselines use one port and one target.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_lat_002_ctu6-portscan-3_472357ac",
+      "rule_id": "LAT-002",
+      "family": "lateral",
+      "title": "Remote-service probe and port fan-out",
+      "technique": "T1046",
+      "severity": "medium",
+      "capture": "ctu6-portscan-3",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "medium",
+      "actor": "147.32.80.37",
+      "target": "147.32.83.161",
+      "window": {
+        "from": "2026-11-04T02:00:01.235Z",
+        "to": "2026-11-04T02:01:18.940Z"
+      },
+      "summary": "6 remote-service ports (22,139,445,3389,5985,5986) on 147.32.83.161; 11/11 closed or rejected, so a probe or scan rather than a completed session.",
+      "metrics": {
+        "ports": [
+          22,
+          139,
+          445,
+          3389,
+          5985,
+          5986
+        ],
+        "flows": 11,
+        "rejected": 11,
+        "bytes_out": 0,
+        "bytes_in": 0,
+        "internal": false
+      },
+      "event_ids": [
+        "evt_c2c8190bc8914d3d",
+        "evt_8113203fd42713b8",
+        "evt_34fdaedf530aee1c",
+        "evt_b5a747d362f0e14c",
+        "evt_b644de8548f6ae15",
+        "evt_ee9f9bf72dbc9af7",
+        "evt_c7ca86590975d455",
+        "evt_b6accb5cfea79c99",
+        "evt_e45d43872dd96992",
+        "evt_1798e45bec4f2d6a",
+        "evt_f58ddbc7b0e0a1e4"
+      ],
+      "event_count": 11,
+      "query": "flow\n  where dst_port in (22,139,445,3389,5985,5986)\n  group by capture, src_ip, dst_ip\n  window 10m\n  having unique(dst_port) >= 3",
+      "false_positive_note": "Vulnerability scanners, inventory tools, admin scripts, and internet-wide scans. The finding is a precursor; a completed session needs a follow-on flow.",
+      "benign_control": "ctu6-benign-user has zero remote-service pairs; the SMB baselines use one port and one target.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_tls_001_ctu6-malware-2_623dbee2",
+      "rule_id": "TLS-001",
+      "family": "tls",
+      "title": "Rare JA3 with no SNI on legacy TLS",
+      "technique": "T1573.002",
+      "severity": "high",
+      "capture": "ctu6-malware-2",
+      "capture_label": "malicious",
+      "verdict": "malicious",
+      "confidence": "high",
+      "actor": "192.168.1.113",
+      "target": "ja3:31e9eb1069522058eb96aba87cf5fbc4",
+      "window": {
+        "from": "2026-11-03T00:34:44.425Z",
+        "to": "2026-12-07T19:01:06.658Z"
+      },
+      "summary": "2,570 TLS flows share JA3 31e9eb1069522058eb96aba87cf5fbc4, speak TLSv10, and never present SNI.",
+      "metrics": {
+        "flows": 2570,
+        "ja3": "31e9eb1069522058eb96aba87cf5fbc4",
+        "ja3s": {
+          "6aa98948bfa9626adc8d77e0f16d39c6": 996,
+          "18e962e106761869a61045bed0e81c2c": 996,
+          "3636ce615fb29b73e771c24c3a1331e3": 578
+        },
+        "versions": {
+          "TLSv10": 2570
+        },
+        "sni_missing": 2570,
+        "dst": {
+          "195.88.209.128": 996,
+          "82.146.48.44": 996,
+          "82.202.226.138": 578
+        },
+        "ja3_hosts": 1,
+        "bytes_out": 1939082,
+        "bytes_in": 11508702
+      },
+      "event_ids": [
+        "evt_f1b932e17ab81bee",
+        "evt_31e464a660d6efd1",
+        "evt_772568666a2c17c0",
+        "evt_fcd6507118bbb36e",
+        "evt_5d9395a4dbfd1498",
+        "evt_4ef588e1aedfa917",
+        "evt_9dab88b6f49a63f8",
+        "evt_db624f67a20cf0ec",
+        "evt_8f911b8279592070",
+        "evt_47c75c6dd56bb4c2",
+        "evt_7ba68242f67baa8d",
+        "evt_c1f4ae8cd9d75c1f",
+        "evt_75e4962ed16ce46c",
+        "evt_3ed0d9a0a8be34b5",
+        "evt_332b7605b2b57ed1",
+        "evt_521c5798a8dadd78",
+        "evt_67885cb14400c741",
+        "evt_0f91139fa80ee5f5",
+        "evt_802dbc15144a69b1",
+        "evt_c4732c1f8d655f97"
+      ],
+      "event_count": 2570,
+      "query": "tls\n  where version in (\"TLSv10\",\"TLSv11\")\n    and ja3 is not null\n    and server_name is null\n  group by capture, src_ip, ja3\n  having count >= 10 and ja3_hosts <= 1",
+      "false_positive_note": "Old embedded clients and appliances. The fingerprint must also be rare across the corpus, which removes the common browser stacks.",
+      "benign_control": "Facebook, Chrome 34, Chrome 125, and OpenJDK all present SNI and modern TLS; none pass.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_tls_002_zeek-tls-expired_49b8027c",
+      "rule_id": "TLS-002",
+      "family": "tls",
+      "title": "Legacy TLS or weak cipher with a certificate",
+      "technique": "T1573.002",
+      "severity": "medium",
+      "capture": "zeek-tls-expired",
+      "capture_label": "benign",
+      "verdict": "benign-policy",
+      "confidence": "medium",
+      "actor": "192.168.4.149",
+      "target": "tls:TLSv10",
+      "window": {
+        "from": "2014-03-13T21:20:02.951Z",
+        "to": "2014-03-13T21:20:18.791Z"
+      },
+      "summary": "2 legacy or weak TLS handshake(s) with a certificate and no SNI; a policy finding, not an intrusion claim.",
+      "metrics": {
+        "flows": 2,
+        "versions": {
+          "TLSv10": 2
+        },
+        "ciphers": {
+          "TLS_DHE_RSA_WITH_AES_256_CBC_SHA": 1,
+          "TLS_RSA_WITH_AES_256_CBC_SHA": 1
+        },
+        "no_sni": 2,
+        "with_cert": 2
+      },
+      "event_ids": [
+        "evt_0604772100e5dff5",
+        "evt_98e9c957bd7d1634"
+      ],
+      "event_count": 2,
+      "query": "tls\n  where (version in (\"TLSv10\",\"TLSv11\") or cipher contains any (\"RC4\",\"3DES\",\"NULL\",\"EXPORT\"))\n    and cert_chain_fps is not null\n    and server_name is null",
+      "false_positive_note": "Old test clients and appliances. This rule is expected to fire on benign legacy traffic; that is its false-positive boundary, and it is labelled benign-policy.",
+      "benign_control": "zeek-tls-expired and zeek-tls12 are the benign-policy positives; the malware TLS C2 has no certificate and is handled by TLS-001.",
+      "ids_corroboration": []
+    },
+    {
+      "id": "det_tls_002_zeek-tls12_fe0e29fe",
+      "rule_id": "TLS-002",
+      "family": "tls",
+      "title": "Legacy TLS or weak cipher with a certificate",
+      "technique": "T1573.002",
+      "severity": "medium",
+      "capture": "zeek-tls12",
+      "capture_label": "benign",
+      "verdict": "benign-policy",
+      "confidence": "medium",
+      "actor": "10.0.0.80",
+      "target": "tls:TLSv12",
+      "window": {
+        "from": "2013-01-04T19:47:28.549Z",
+        "to": "2013-01-04T19:47:28.549Z"
+      },
+      "summary": "1 legacy or weak TLS handshake(s) with a certificate and no SNI; a policy finding, not an intrusion claim.",
+      "metrics": {
+        "flows": 1,
+        "versions": {
+          "TLSv12": 1
+        },
+        "ciphers": {
+          "TLS_RSA_WITH_RC4_128_MD5": 1
+        },
+        "no_sni": 1,
+        "with_cert": 1
+      },
+      "event_ids": [
+        "evt_98f66fe8df5d70e3"
+      ],
+      "event_count": 1,
+      "query": "tls\n  where (version in (\"TLSv10\",\"TLSv11\") or cipher contains any (\"RC4\",\"3DES\",\"NULL\",\"EXPORT\"))\n    and cert_chain_fps is not null\n    and server_name is null",
+      "false_positive_note": "Old test clients and appliances. This rule is expected to fire on benign legacy traffic; that is its false-positive boundary, and it is labelled benign-policy.",
+      "benign_control": "zeek-tls-expired and zeek-tls12 are the benign-policy positives; the malware TLS C2 has no certificate and is handled by TLS-001.",
+      "ids_corroboration": []
+    }
+  ],
+  "totals": {
+    "rules": 12,
+    "families": 5,
+    "findings": 29,
+    "benign_findings": 2,
+    "malicious_findings": 27,
+    "ids_corroborated": 17
+  }
+}

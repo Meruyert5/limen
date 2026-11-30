@@ -1,0 +1,22 @@
+# Local capture working area. Only the manifest, hashes and derived telemetry are committed.
+capture/raw/
+capture/derived/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Generated site output (the Pages workflow builds it)
+site/
+dist/
+node_modules/
+
+# Local logs and editor files
+*.log
+.env
+.DS_Store
+Thumbs.db

@@ -1,0 +1,86 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="kicker">Captures / provenance</p>
+    <h1>The capture ledger.</h1>
+    <p class="lede">Thirty-five approved public captures, seven behaviour groups, and one rule: the raw PCAP is not committed unless redistribution is clear. The hash, the licence, the window, and the parser version are.</p>
+  </div>
+  <aside class="hero-side">
+    <dl>
+      <dt>Captures</dt><dd>{{ captures|length }}</dd>
+      <dt>Scenario tags</dt><dd>{{ totals.scenarios }}</dd>
+      <dt>Raw bytes</dt><dd>{{ "{:,}".format(captures|sum(attribute='bytes')) }}</dd>
+      <dt>Derived events</dt><dd>{{ "{:,}".format(totals.events) }}</dd>
+      <dt>Raw in git</dt><dd>never</dd>
+    </dl>
+  </aside>
+</section>
+
+<div class="note" style="margin-bottom:1rem">
+  <b>Fetch and verify.</b> The raw files are reproduced with <code>python -m capture.fetch</code> and checked against the SHA-256 in this ledger. The six CTU-IDSEVAL-6 captures are extracted from the Zenodo archive; the four DNS-tunnel captures are extracted from their tar archives; the rest are direct downloads pinned by commit.
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">01 / manifest</p>
+      <h2>Every capture, every licence.</h2>
+      <p>Filter the ledger, open a capture for its notes, and check the hash before replaying it.</p>
+    </div>
+    <span class="index">35 rows / 35 hashes</span>
+  </div>
+  <div class="filters">
+    <div class="field"><label for="capture-search">Search</label><input id="capture-search" type="search" placeholder="capture, source, scenario" autocomplete="off"></div>
+    <div class="field"><label for="capture-label">Traffic</label><select id="capture-label"><option value="">All</option><option value="benign">Benign</option><option value="malicious">Malicious</option></select></div>
+    <div class="field"><label for="capture-license">Licence</label><select id="capture-license"><option value="">All</option><option value="CC-BY-4.0">CC BY 4.0</option><option value="MIT">MIT</option><option value="BSD-3-Clause">BSD-3-Clause</option><option value="GPL-2.0">GPL-2.0</option><option value="NOASSERTION">Citation only</option></select></div>
+    <span class="count" id="capture-count">{{ captures|length }} captures</span>
+  </div>
+  <div class="table-wrap">
+    <table id="capture-table">
+      <caption>Approved public captures and derived telemetry</caption>
+      <thead>
+        <tr>
+          <th scope="col">Capture</th><th scope="col">Source</th><th scope="col">Licence</th><th scope="col">Window</th>
+          <th scope="col" class="num">Events</th><th scope="col">Kinds</th><th scope="col">SHA-256</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for capture in captures %}
+        <tr data-label="{{ capture.labels.traffic }}" data-license="{{ capture.license.spdx }}" data-text="{{ (capture.id ~ ' ' ~ capture.title ~ ' ' ~ capture.source ~ ' ' ~ capture.scenarios|join(' '))|lower }}">
+          <td>
+            <span class="mono">{{ capture.id }}</span>
+            <span class="sub">{{ capture.title }}</span>
+            <details>
+              <summary>Notes and fetch</summary>
+              <p>{{ capture.notes }}</p>
+              <p class="mono">raw_file: {{ capture.raw_file }}<br>bytes: {{ "{:,}".format(capture.bytes) }}<br>redistribution: {{ capture.redistribution }}<br>scenario: {{ capture.scenarios|join(', ') }}<br>focus_ip: {{ capture.focus_ip or 'not set' }}</p>
+            </details>
+          </td>
+          <td>{{ capture.source }}<span class="sub"><a href="{{ capture.url }}" rel="noopener">source page</a>{% if capture.doi %} · {{ capture.doi }}{% endif %}</span></td>
+          <td><span class="chip {{ 'verified' if capture.redistribution else 'ghost' }}">{{ capture.license.spdx }}</span><span class="sub">{{ capture.license.name }}</span></td>
+          <td class="mono">{{ capture.window.from[:10] }} → {{ capture.window.to[:10] }}<span class="sub">{{ capture.window.from[11:19] }} → {{ capture.window.to[11:19] }} UTC</span></td>
+          <td class="num">{{ "{:,}".format(capture.events) }}<span class="sub">{{ "{:,}".format(capture.file_bytes) }} B gz</span></td>
+          <td class="mono">{% for kind, n in capture.kinds.items() %}{{ kind }} {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</td>
+          <td><span class="hash">{{ capture.sha_short }}…</span><span class="sub">{{ capture.sensor.zeek }} / {{ capture.sensor.suricata }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">02 / licence gate</p>
+      <h2>Redistribution is a field, not an assumption.</h2>
+      <p>CC BY 4.0, MIT, BSD-3-Clause, and GPL-2.0 sources are recorded with their licence URL. The chrissanders/packets teaching captures are citation-only; their raw PCAPs are not redistributed.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="panel"><p class="cap">committed</p><h3>Hash + derived telemetry</h3><p>Every capture has a SHA-256, a window, a sensor config hash, and a parser version. The normalized events are committed under <code>data/events/</code>.</p></div>
+    <div class="panel"><p class="cap">not committed</p><h3>Raw PCAPs</h3><p>The raw files stay in <code>capture/raw/</code>, which is gitignored. <code>capture/fetch.py</code> reproduces and verifies them; <code>capture/sensors.py</code> reruns Zeek and Suricata.</p></div>
+  </div>
+</section>
+{% endblock %}

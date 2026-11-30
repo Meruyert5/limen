@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0e0f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="author" content="Meruyert Oshayeva">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:site_name" content="Limen">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0e0f'/%3E%3Cpath d='M4 22c4-10 8-10 12 0s8 10 12 0' fill='none' stroke='%2357e0d0' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/archivo-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body data-page="{{ page|lower }}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">LIMEN</span>
+        <span class="brand-tag">the edge of the signal</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        {% set items = [
+          ('Overview', 'index.html'),
+          ('Captures', 'captures.html'),
+          ('Survey', 'survey.html'),
+          ('Hunts', 'hunts.html'),
+          ('Detections', 'detections.html'),
+          ('Flows', 'flows.html'),
+          ('Timeline', 'timeline.html'),
+          ('Reports', 'reports.html'),
+          ('Handoff', 'handoff.html')
+        ] %}
+        {% for label, href in items %}
+        <a href="{{ href }}"{% if label == page %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+  <div class="signal-rail" aria-label="Corpus summary">
+    <div class="wrap">
+      <span><b>{{ "{:,}".format(totals.events) }}</b> events</span>
+      <span><b>{{ totals.captures }}</b> captures</span>
+      <span><b>{{ totals.findings }}</b> findings</span>
+      <span><b>{{ totals.families }}</b> families</span>
+      <span><b>{{ totals.benign_findings }}</b> benign-policy</span>
+      <span>corpus {{ generated }}</span>
+    </div>
+  </div>
+  <main id="main">
+    <div class="wrap">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div>
+        <h3>Limen</h3>
+        <p>A reproducible network threat-hunting lab. Public captures, derived telemetry, cited events, and no claim of production precision or recall.</p>
+        <p class="colophon">Portfolio lab · not a production detector · raw PCAPs are not committed.</p>
+      </div>
+      <div>
+        <h3>Evidence</h3>
+        <p><a href="handoff.html">Penumbra handoff</a></p>
+        <p><a href="reports.html">Hunt reports</a></p>
+        <p><a href="{{ repo }}" rel="noopener">Source repository</a></p>
+      </div>
+      <div>
+        <h3>Portfolio</h3>
+        <p><a href="{{ penumbra }}" rel="noopener">Penumbra</a></p>
+        <p><a href="{{ apsis }}" rel="noopener">Apsis</a></p>
+        <p><a href="{{ repo }}/blob/main/NOTICE.md" rel="noopener">Licences and notices</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

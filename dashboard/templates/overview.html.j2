@@ -1,0 +1,134 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="kicker">Signal deck / overview</p>
+    <h1>Read the <em>period</em>.<br>Prove the verdict.</h1>
+    <p class="lede">Limen is a network threat-hunting lab built from approved public captures. It finds the signal in the noise, then makes every benign dismissal and every malicious call replayable from a packet capture to a cited event.</p>
+  </div>
+  <aside class="hero-side" aria-label="Corpus at a glance">
+    <dl>
+      <dt>Captures</dt><dd>{{ totals.captures }}</dd>
+      <dt>Normalized events</dt><dd>{{ "{:,}".format(totals.events) }}</dd>
+      <dt>Detection families</dt><dd>{{ totals.families }}</dd>
+      <dt>Rules</dt><dd>12</dd>
+      <dt>Findings</dt><dd>{{ totals.findings }}</dd>
+      <dt>Benign controls</dt><dd>{{ totals.benign_findings }} policy</dd>
+      <dt>Techniques</dt><dd>{{ totals.techniques }}</dd>
+    </dl>
+  </aside>
+</section>
+
+<div class="kpis" aria-label="Key figures">
+  <div class="kpi"><div class="num signal">{{ "{:,}".format(totals.events) }}</div><div class="label">normalized events</div></div>
+  <div class="kpi"><div class="num">{{ totals.captures }}</div><div class="label">public captures</div></div>
+  <div class="kpi"><div class="num amber">{{ totals.findings }}</div><div class="label">cited findings</div></div>
+  <div class="kpi"><div class="num alarm">{{ totals.malicious_findings }}</div><div class="label">malicious findings</div></div>
+  <div class="kpi"><div class="num">{{ totals.benign_findings }}</div><div class="label">benign-policy findings</div></div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">01 / capture waterfall</p>
+      <h2>One corpus, twelve instruments.</h2>
+      <p>Each row is a capture; each column is a normalized slice of that capture's window. Cyan is ordinary traffic, red is a cell where more than a fifth of the events are malicious. The shape is a density, not a count.</p>
+    </div>
+    <span class="index">normalized 24-bin density</span>
+  </div>
+  {{ waterfall|safe }}
+  <div class="legend"><span><i class="sig"></i>ordinary</span><span><i class="alm"></i>malicious share</span><span><i class="lin"></i>no events</span></div>
+  <details>
+    <summary>Capture table and text alternative</summary>
+    <div class="table-wrap">
+      <table>
+        <caption>Top captures by normalized event count</caption>
+        <thead><tr><th scope="col">Capture</th><th scope="col">Label</th><th scope="col" class="num">Events</th><th scope="col" class="num">Malicious bins</th></tr></thead>
+        <tbody>
+        {% for row in totals.waterfall %}
+          <tr><td class="mono">{{ row.id }}</td><td><span class="chip {{ 'alarm' if row.label == 'malicious' else 'signal' }}">{{ row.label }}</span></td><td class="num">{{ "{:,}".format(row.events) }}</td><td class="num">{{ row.bins|selectattr('m', 'gt', 0)|list|length }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">02 / the five hunts</p>
+      <h2>The corpus is the argument.</h2>
+      <p>Five families, twelve rules. Each one has a benign control, and the control table is part of the committed output.</p>
+    </div>
+    <span class="index">5 families / 12 rules / {{ totals.findings }} findings</span>
+  </div>
+  <div class="grid-3">
+    {% set cards = [
+      ('c2', 'C2 beaconing', 'Periodic TCP, HTTP tasking, and a DDNS heartbeat.'),
+      ('dns', 'DNS tunneling', 'Long labels, entropy, TXT/KEY bursts, and unique subdomains.'),
+      ('lateral', 'Lateral movement', 'SMB atsvc and the rejected remote-service probe.'),
+      ('exfil', 'Staging and exfiltration', 'DNSCat2 and DNS2TCP data transfer.'),
+      ('tls', 'TLS and JA3', 'A rare fingerprint with no SNI, and a benign-policy boundary.')
+    ] %}
+    {% for key, title, copy in cards %}
+    <article class="panel">
+      <p class="cap">{{ key }} / {{ totals.family_counts.get(key, 0) }} findings</p>
+      <h3>{{ title }}</h3>
+      <p>{{ copy }}</p>
+      <a class="panel-link" href="hunts.html#{{ key }}">Read the hunt →</a>
+    </article>
+    {% endfor %}
+    <article class="panel">
+      <p class="cap">contract / v1.1</p>
+      <h3>One handoff, validated.</h3>
+      <p>Alert, evidence, capture, case, and response validate against the copied schemas. The Apsis v1 sample is a regression fixture.</p>
+      <a class="panel-link" href="handoff.html">Open the handoff →</a>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">03 / signal board</p>
+      <h2>The findings a reviewer should open first.</h2>
+      <p>Every row links to a finding with its event ids, query, metrics, false-positive note, and benign control.</p>
+    </div>
+    <span class="index">sorted by family</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Representative findings</caption>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Capture</th><th scope="col">Target</th><th scope="col">Verdict</th><th scope="col" class="num">Events</th></tr></thead>
+      <tbody>
+      {% for finding in detections.findings[:8] %}
+        <tr>
+          <td class="mono">{{ finding.rule_id }}</td>
+          <td>{{ finding.capture }}</td>
+          <td class="mono">{{ finding.target }}</td>
+          <td><span class="chip {{ 'alarm' if finding.verdict == 'malicious' else 'amber' }}">{{ finding.verdict }}</span></td>
+          <td class="num">{{ "{:,}".format(finding.event_count) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:.8rem"><a class="btn" href="detections.html">Open all findings</a> <a class="btn" href="flows.html">Inspect the flow sample</a></p>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">04 / integrity</p>
+      <h2>What this lab does not claim.</h2>
+      <p>The corpus is small and public. The evidence is structural and behavioural, not a production precision or recall measurement.</p>
+    </div>
+    <span class="index">limits / recorded</span>
+  </div>
+  <div class="grid-2">
+    <div class="note"><b>What holds.</b> Every finding cites events in the committed manifest. Every rule has a benign control. Every capture records its source, licence, SHA-256, window, sensor, parser, and retention note. The handoff validates against the copied schemas.</div>
+    <div class="note"><b>What does not.</b> No production baseline, no host telemetry, no claim of actor attribution, and no claim that the three destinations are the whole campaign. The beacon is SYN-only; the capture proves attempted contact, not a completed session.</div>
+  </div>
+</section>
+{% endblock %}

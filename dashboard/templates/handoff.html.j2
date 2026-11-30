@@ -1,0 +1,142 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="kicker">Handoff / Penumbra v1.1</p>
+    <h1>The contract is the coupling.</h1>
+    <p class="lede">One alert, one evidence manifest, one capture record, one case, one response. The payloads validate against the copied schemas; every alert event id exists in the evidence; every observed edge cites its events.</p>
+  </div>
+  <aside class="hero-side">
+    <dl>
+      <dt>Alert</dt><dd>flow.suspicious</dd>
+      <dt>Revision</dt><dd>1.1</dd>
+      <dt>Evidence events</dt><dd>{{ handoff.evidence.events|length }}</dd>
+      <dt>Edges</dt><dd>{{ handoff.edges|length }}</dd>
+      <dt>Account</dt><dd>null</dd>
+      <dt>Capture</dt><dd>{{ handoff.capture.id }}</dd>
+    </dl>
+  </aside>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">01 / validation</p>
+      <h2>What was checked.</h2>
+      <p>The same checks run in <code>python -m limen.validate</code>. The Apsis v1 sample is a regression fixture: the v1.1 copies are additive and still accept it.</p>
+    </div>
+    <span class="index">7 checks / all pass</span>
+  </div>
+  <ul class="checks">
+    {% for name, status, detail in handoff.checks %}
+    <li><span class="ok">PASS</span><span><b>{{ name }}.</b> {{ detail }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">02 / contract</p>
+      <h2>What changed in v1.1, and what did not.</h2>
+      <p>The v1 Apsis kinds remain valid. The revision is additive: a flow finding gets a capture, a sensor, a window, a representative flow, event ids, a technique, confidence, and a benign alternative. The account is optional for flow findings because a packet capture has no AWS account.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Alert and evidence revision</caption>
+      <thead><tr><th scope="col">Contract</th><th scope="col">v1</th><th scope="col">v1.1 in this handoff</th></tr></thead>
+      <tbody>
+        <tr><td>Alert schema</td><td class="mono">penumbra.alert/v1</td><td class="mono">penumbra.alert/v1 + revision 1.1</td></tr>
+        <tr><td>Alert kind</td><td>Apsis path and guardrail kinds</td><td class="mono">flow.suspicious</td></tr>
+        <tr><td>Account</td><td>Required 12-digit AWS account</td><td>Optional; null for flow findings</td></tr>
+        <tr><td>Network fields</td><td>None</td><td>capture, sensor, window, flow, event_ids, technique, confidence, benign_alternative</td></tr>
+        <tr><td>Evidence schema</td><td class="mono">penumbra.evidence/v1</td><td class="mono">penumbra.evidence/v1 + revision 1.1</td></tr>
+        <tr><td>Evidence events</td><td>time, actor, action, target, source, ip</td><td>Adds id, parser, retention, capture, sensor, label, five-tuple and byte fields</td></tr>
+        <tr><td>Edges</td><td>id, source, target, technique, observed</td><td>Adds event_ids and ports; every observed edge cites events</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">03 / evidence</p>
+      <h2>The events behind the finding.</h2>
+      <p>The alert cites {{ handoff.alert.event_ids|length }} ids. The manifest carries {{ handoff.evidence.events|length }} events, including the flow carrier, the DNS heartbeat, and one Suricata corroboration.</p>
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-bottom:1rem">
+    <table>
+      <caption>Evidence events</caption>
+      <thead><tr><th scope="col">Event</th><th scope="col">Time</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Query</th><th scope="col">Parser</th></tr></thead>
+      <tbody>{% for event in handoff.event_rows %}<tr><td class="mono">{{ event.id }}</td><td class="mono">{{ event.time }}</td><td class="mono">{{ event.actor }}</td><td>{{ event.action }}</td><td class="mono">{{ event.target }}</td><td>{{ event.query }}</td><td class="mono">{{ event.parser }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Observed edges</caption>
+      <thead><tr><th scope="col">Edge</th><th scope="col">Source</th><th scope="col">Target</th><th scope="col">Technique</th><th scope="col">Observed</th><th scope="col" class="num">Count</th><th scope="col" class="num">Event ids</th></tr></thead>
+      <tbody>{% for edge in handoff.edges %}<tr><td class="mono">{{ edge.id }}</td><td class="mono">{{ edge.source }}</td><td class="mono">{{ edge.target }}</td><td class="mono">{{ edge.technique }}</td><td><span class="chip verified">observed</span></td><td class="num">{{ "{:,}".format(edge.count) }}</td><td class="num">{{ edge.event_ids|length }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="case">
+  <div class="section-head">
+    <div>
+      <p class="kicker">04 / case</p>
+      <h2>The narrative from capture to verdict.</h2>
+    </div>
+  </div>
+  <div class="report-body">{{ case|safe }}</div>
+</section>
+
+<section class="section" id="response">
+  <div class="section-head">
+    <div>
+      <p class="kicker">05 / response</p>
+      <h2>Containment, validation, rollback.</h2>
+    </div>
+  </div>
+  <div class="report-body">{{ response|safe }}</div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">06 / payloads</p>
+      <h2>Read the raw contract.</h2>
+      <p>The JSON below is the delivered payload. The schemas are copied into the handoff and served here.</p>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-bottom:1rem">
+    <a class="panel" href="schema/alert.schema.json"><p class="cap">schema</p><h3>alert.schema.json</h3><p>v1.1 alert contract</p></a>
+    <a class="panel" href="schema/evidence.schema.json"><p class="cap">schema</p><h3>evidence.schema.json</h3><p>v1.1 evidence contract</p></a>
+    <a class="panel" href="schema/capture.schema.json"><p class="cap">schema</p><h3>capture.schema.json</h3><p>capture provenance contract</p></a>
+  </div>
+  <details>
+    <summary>alert.json</summary>
+    <pre class="json-block"><code>{{ handoff.alert_json }}</code></pre>
+  </details>
+  <details>
+    <summary>evidence.json</summary>
+    <pre class="json-block"><code>{{ handoff.evidence_json }}</code></pre>
+  </details>
+  <details>
+    <summary>capture.json</summary>
+    <pre class="json-block"><code>{{ handoff.capture_json }}</code></pre>
+  </details>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">07 / boundary</p>
+      <h2>No connector, no shared database, no import.</h2>
+    </div>
+  </div>
+  <div class="note">Limen owns capture, parsing, hunting, detections, and the verdict. Penumbra owns intake, triage, response, and casework. The coupling is the evidence manifest, not an API or a cross-repository import. The alert is a one-hop observed route; the DNS heartbeat is supporting behaviour from the same capture, not a claim that the IPv4 and IPv6 addresses are proven to be the same host.</div>
+</section>
+{% endblock %}

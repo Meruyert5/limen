@@ -1,0 +1,135 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="kicker">Hunts / five hypotheses</p>
+    <h1>Hunt the shape,<br>not the indicator.</h1>
+    <p class="lede">Five hypotheses, twelve rules, and a benign control for every one. The charts are the instruments: a periodicity dial, a DNS label distribution, and a lateral fan-out. The tables are the evidence.</p>
+  </div>
+  <aside class="hero-side">
+    <dl>
+      <dt>Hypotheses</dt><dd>5</dd>
+      <dt>Rules</dt><dd>12</dd>
+      <dt>Findings</dt><dd>{{ totals.findings }}</dd>
+      <dt>Benign findings</dt><dd>{{ totals.benign_findings }}</dd>
+      <dt>Families</dt><dd>{{ totals.families }}</dd>
+    </dl>
+  </aside>
+</section>
+
+{% for family in hunts.families %}
+<section class="section" id="{{ family.family }}">
+  <div class="section-head">
+    <div>
+      <p class="kicker">{{ "%02d"|format(loop.index) }} / {{ family.family }}</p>
+      <h2>{{ family.title }}</h2>
+      <p>{{ family.question }}</p>
+    </div>
+    <span class="index">{{ family.rules|length }} rules / {{ family.findings|length }} findings</span>
+  </div>
+
+  {% if family.family == 'c2' %}
+  <div class="grid-2" style="margin-bottom:1rem">
+    <div class="panel">
+      <p class="cap">periodicity dial / primary beacon</p>
+      {{ dial|safe }}
+      <div class="legend"><span><i class="sig"></i>interval bin</span><span>24 bins × 2.5 s</span></div>
+      <p class="mono" style="margin-top:.6rem">flows {{ "{:,}".format(hunts.periodicity.flows) }} · median {{ hunts.periodicity.median }} s · mean {{ hunts.periodicity.mean }} s · CV {{ hunts.periodicity.cv }}</p>
+    </div>
+    <div class="panel">
+      <p class="cap">what the dial means</p>
+      <h3>One narrow carrier.</h3>
+      <p>A legitimate periodic service spreads across a band because scheduling, retries, and network delay move the interval. The primary beacon concentrates at the 9-second mark with CV 0.221 across 7,046 connections. The three destinations share the same cadence.</p>
+      <p>The dial is not a score. It is a way to see whether the interval distribution is a narrow carrier or a broad band of normal traffic.</p>
+    </div>
+  </div>
+  {% elif family.family == 'dns' %}
+  <div class="grid-2" style="margin-bottom:1rem">
+    <div class="panel">
+      <p class="cap">first-label length / tunnel vs mDNS</p>
+      {{ dns_chart|safe }}
+      <div class="legend"><span><i class="alm"></i>DNSCat2</span><span><i class="sig"></i>mDNS</span></div>
+    </div>
+    <div class="panel">
+      <p class="cap">shape, not reputation</p>
+      <h3>Long labels, many names.</h3>
+      <p>The DNSCat2 tunnel has a mean first-label length of {{ hunts.dns.tunnel.mean }} characters and {{ "{:,}".format(hunts.dns.tunnel.count) }} queries. The benign mDNS control has a mean of {{ hunts.dns.benign.mean }} and {{ "{:,}".format(hunts.dns.benign.count) }} events. The tunnel is separated by label shape and unique-name count, not by a domain blocklist.</p>
+    </div>
+  </div>
+  {% elif family.family == 'lateral' %}
+  <div class="panel" style="margin-bottom:1rem">
+    <p class="cap">lateral precursors / observed and rejected</p>
+    {{ lateral_chart|safe }}
+    <div class="legend"><span><i class="alm"></i>observed or rejected</span><span>red dashed = rejected probe</span></div>
+    <p class="mono" style="margin-top:.6rem">LAT-001 atsvc · LAT-002 ports {{ hunts.lateral.ports|join(', ') }} · {{ hunts.lateral.lat2.metrics.rejected }}/{{ hunts.lateral.lat2.event_count }} rejected</p>
+  </div>
+  {% elif family.family == 'tls' %}
+  <div class="grid-2" style="margin-bottom:1rem">
+    <div class="panel"><p class="cap">TLS-001 / malware</p><h3>Rare JA3, no SNI.</h3><p class="mono">{{ family.findings[0].metrics.ja3 if family.findings else '—' }}</p><p>{{ family.findings[0].summary if family.findings else '' }}</p></div>
+    <div class="panel"><p class="cap">TLS-002 / benign policy</p><h3>The false-positive boundary.</h3><p>The two legacy TLS test clients are reported as benign-policy, not as intrusions. The rule is deliberately scoped to benign captures so it does not duplicate TLS-001 on the malware capture.</p></div>
+  </div>
+  {% endif %}
+
+  <div class="table-wrap" style="margin-bottom:1rem">
+    <table>
+      <caption>{{ family.title }} rules</caption>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Title</th><th scope="col">Technique</th><th scope="col">Severity</th><th scope="col">Control</th></tr></thead>
+      <tbody>
+      {% for rule in family.rules %}
+        {% set control = family.controls[loop.index0] %}
+        <tr><td class="mono">{{ rule.id }}</td><td>{{ rule.title }}<span class="sub">{{ rule.logic }}</span></td><td class="mono">{{ rule.technique }}</td><td><span class="chip {{ 'alarm' if rule.severity == 'high' else 'amber' }}">{{ rule.severity }}</span></td><td><span class="chip {{ 'verified' if control.status == 'validated' else 'ghost' }}">{{ control.status }}</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% for finding in family.findings %}
+  <article class="finding">
+    <div class="finding-head">
+      <div><span class="chip {{ 'alarm' if finding.verdict == 'malicious' else 'amber' }}">{{ finding.verdict }}</span> <span class="mono">{{ finding.rule_id }}</span></div>
+      <span class="chip ghost">{{ finding.confidence }} confidence</span>
+    </div>
+    <h3>{{ finding.title }}</h3>
+    <p>{{ finding.summary }}</p>
+    <div class="meta"><span>{{ finding.capture }}</span><span>{{ finding.actor }}</span><span>{{ finding.target }}</span><span>{{ finding.window.from }} → {{ finding.window.to }}</span></div>
+    <div class="metrics">
+      {% for key, value in finding.metrics.items() %}
+      <div class="metric"><b>{{ value|metric }}</b><span>{{ key|replace('_', ' ') }}</span></div>
+      {% endfor %}
+    </div>
+    <details>
+      <summary>Query, false positives, and benign control</summary>
+      <pre><code>{{ finding.query }}</code></pre>
+      <p><b>False positives.</b> {{ finding.false_positive_note }}</p>
+      <p><b>Benign control.</b> {{ finding.benign_control }}</p>
+    </details>
+    <details>
+      <summary>Evidence ids ({{ finding.event_ids|length }} of {{ "{:,}".format(finding.event_count) }})</summary>
+      <p class="mono">{% for event_id in finding.event_ids %}<a href="flows.html?event={{ event_id }}">{{ event_id }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      {% if finding.ids_corroboration %}
+      <p><b>Suricata corroboration.</b></p>
+      <ul>{% for alert in finding.ids_corroboration %}<li class="mono">{{ alert.signature }} · {{ alert.event_id }}</li>{% endfor %}</ul>
+      {% endif %}
+    </details>
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">06 / controls</p>
+      <h2>Every rule has a negative.</h2>
+      <p>The control table is generated from the same run. “Validated” means at least one malicious capture fired and no benign capture did. “Policy” is the deliberate TLS-002 boundary.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Benign controls by rule</caption>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Family</th><th scope="col" class="num">Findings</th><th scope="col" class="num">Benign findings</th><th scope="col">Status</th></tr></thead>
+      <tbody>{% for control in detections.controls %}<tr><td class="mono">{{ control.rule_id }}</td><td>{{ control.family }}</td><td class="num">{{ control.findings }}</td><td class="num">{{ control.benign_findings }}</td><td><span class="chip {{ 'verified' if control.status == 'validated' else 'amber' }}">{{ control.status }}</span></td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

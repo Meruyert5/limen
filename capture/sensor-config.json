@@ -1,0 +1,30 @@
+{
+  "zeek": {
+    "version": "9.0.1",
+    "image": "zeek/zeek:9.0.1",
+    "digest": "sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0",
+    "flags": ["-C"],
+    "scripts": [
+      {
+        "name": "ja3",
+        "commit": "502cc6395811c54743b0561419d61900a6df3ff7",
+        "license": "BSD-3-Clause",
+        "note": "Vendored under capture/zeek/ja3; adds ja3 and ja3s to ssl.log."
+      }
+    ]
+  },
+  "suricata": {
+    "version": "8.0.8",
+    "image": "jasonish/suricata:8.0.8",
+    "digest": "sha256:d5a3a1785299ab40918d465e54fedf8e3afeeedba76bb64b0cc74dbc20bda2c3",
+    "update_version": "1.3.8",
+    "ruleset": "Emerging Threats Open",
+    "rules_sha256": "3c27d27afb155b67a4213c35198143cbd460d36bd1ea9c93998caffddb236bb3",
+    "rules_bytes": 46261266,
+    "rules_date": "2026-11-28"
+  },
+  "parser": {
+    "name": "limen-parse",
+    "version": "0.1.0"
+  }
+}

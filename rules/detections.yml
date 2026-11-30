@@ -1,0 +1,267 @@
+version: 1
+name: Limen network detections
+description: Five families, twelve rules. Thresholds are measured against the committed corpus and every rule has a benign control.
+rules:
+  - id: C2-001
+    family: c2
+    title: Periodic TCP beacon
+    technique: T1071.001
+    severity: high
+    logic: periodic_flow
+    params:
+      min_flows: 20
+      cv_max: 0.35
+      min_mean_interval: 5
+      max_mean_interval: 600
+      discovery_ports: [0, 53, 67, 68, 123, 137, 138, 1900, 5353, 5355, 546, 547]
+    query: |
+      flow
+        where proto = "tcp"
+          and public(dst_ip)
+          and dst_port not in (0,53,67,68,123,137,138,1900,5353,5355,546,547)
+        group by capture, src_ip, dst_ip, dst_port
+        window 10m
+        having count >= 20
+           and 5 <= mean_interval <= 600
+           and cv(interval) <= 0.35
+    description: A host that returns to the same public endpoint at a near-constant interval.
+    false_positives: NTP, OCSP, telemetry, update checks, push notifications, and local discovery. Excluded by public unicast destination, TCP, non-discovery port, and destination rarity.
+    benign_control: No benign capture produced a group that survived the filters.
+
+  - id: C2-002
+    family: c2
+    title: Repeated HTTP POST to a rare host
+    technique: T1071.001
+    severity: high
+    logic: http_post_cluster
+    params:
+      min_posts: 3
+      min_unique_uris: 2
+      min_request_bytes: 100
+      max_host_sources: 2
+      require_status: 200
+    query: |
+      http
+        where method = "POST" and status = 200
+        group by capture, src_ip, host
+        having count >= 3
+           and unique(uri) >= 2
+           and sum(request_bytes) >= 100
+           and host_sources <= 2
+    description: A host sends several successful POSTs with rotating URI tokens to a host seen from at most two sources.
+    false_positives: Search telemetry, comment forms, and application APIs. Benign search POSTs in this corpus use a single URI and status 204, so they do not pass.
+    benign_control: ctu6-benign-user (13 Bing POSTs, one URI, status 204) and chr-http-post (one comment POST, status 302) are negative.
+
+  - id: C2-003
+    family: c2
+    title: Long-window DNS heartbeat to one parent
+    technique: T1568.002
+    severity: high
+    logic: dns_heartbeat
+    params:
+      min_queries: 100
+      max_unique: 2
+      max_label_mean: 20
+      qtypes: [A, AAAA]
+      exclude_suffixes: [".local", ".arpa"]
+      window_seconds: 86400
+    query: |
+      dns
+        where qtype in ("A","AAAA")
+          and not ends_with(parent, ".local")
+          and not ends_with(parent, ".arpa")
+        group by capture, src_ip, parent
+        window 24h
+        having count >= 100
+           and unique(dns_query) <= 2
+           and mean(label_length) <= 20
+    description: One internal host resolves the same dynamic-DNS parent hundreds of times with almost no name diversity.
+    false_positives: CDN, search, and social hosts can be resolved often. They normally have more than two unique names and a higher label length; .local and .arpa are excluded.
+    benign_control: ctu6-benign-user resolves facebook.com and bing.com but with more than two unique names; no benign parent passes.
+
+  - id: DNS-001
+    family: dns
+    title: Long high-entropy DNS labels
+    technique: T1071.004
+    severity: high
+    logic: dns_tunnel_labels
+    params:
+      min_queries: 10
+      min_unique: 10
+      min_label_mean: 20
+      min_label_max: 50
+      min_entropy: 3.0
+      qtypes: [TXT, CNAME, MX, KEY]
+      exclude_suffixes: [".local", ".arpa"]
+    query: |
+      dns
+        where qtype in ("TXT","CNAME","MX","KEY")
+        group by capture, src_ip, parent
+        window 10m
+        having count >= 10
+           and unique(dns_query) >= 10
+           and (mean(label_length) >= 20 or max(label_length) >= 50)
+           and mean(label_entropy) >= 3.0
+    description: Encoded data in DNS labels carried by record types that ordinary clients rarely use at volume.
+    false_positives: mDNS service discovery, antivirus lookups, and CDN CNAME chains. .local is excluded and the entropy and length floors keep the benign mDNS capture below the line.
+    benign_control: wireshark-dns-mdns and ctu6-benign-user are negative.
+
+  - id: DNS-002
+    family: dns
+    title: TXT or KEY DNS burst
+    technique: T1071.004
+    severity: high
+    logic: dns_record_burst
+    params:
+      min_count: 20
+      qtypes: [TXT, "NULL", KEY]
+      window_seconds: 600
+    query: |
+      dns
+        where qtype in ("TXT","NULL","KEY")
+        group by capture, src_ip, parent, qtype
+        window 10m
+        having count >= 20
+    description: A burst of TXT, NULL, or KEY queries to one parent, the record types DNS tunnels use for payloads.
+    false_positives: SPF, DKIM, antivirus, and service discovery. The benign baseline has 19 TXT queries in total, below the burst floor.
+    benign_control: ctu6-benign-user (19 TXT) and wireshark-dns-mdns are negative.
+
+  - id: DNS-003
+    family: dns
+    title: Unique-subdomain fan-out
+    technique: T1071.004
+    severity: high
+    logic: dns_subdomain_fanout
+    params:
+      min_unique: 30
+      window_seconds: 600
+      exclude_suffixes: [".local", ".arpa"]
+    query: |
+      dns
+        where not ends_with(parent, ".local")
+          and not ends_with(parent, ".arpa")
+        group by capture, src_ip, parent
+        window 10m
+        having unique(dns_query) >= 30
+    description: Dozens of unique names under one parent in a short window, the shape of a DNS tunnel session table.
+    false_positives: CDN sharding, analytics, and antivirus. The benign mDNS parent has 17 unique names, below the floor.
+    benign_control: ctu6-benign-user (_tcp.local, 17 unique) and wireshark-dns-mdns are negative.
+
+  - id: LAT-001
+    family: lateral
+    title: SMB remote-service pipe access
+    technique: T1021.002
+    severity: high
+    logic: smb_remote_pipe
+    params:
+      pipes: [atsvc, svcctl, psexesvc, winreg, spoolss, lsarpc, samr, drsuapi]
+    query: |
+      smb
+        where smb_action = "SMB::FILE_OPEN"
+          and path in ("atsvc","svcctl","psexesvc","winreg","spoolss","lsarpc","samr","drsuapi")
+    description: An SMB file open on a remote service pipe used for scheduled tasks, service creation, or credential access.
+    false_positives: Administrative tooling and backup software can open these pipes. The finding is a lateral-movement precursor, not proof of execution.
+    benign_control: zeek-smb2-readwrite, zeek-smb2-100-files, and zeek-smb2-krb open ordinary files and shares, not these pipes.
+
+  - id: LAT-002
+    family: lateral
+    title: Remote-service probe and port fan-out
+    technique: T1046
+    severity: medium
+    logic: remote_service_probe
+    params:
+      remote_ports: [22, 139, 445, 3389, 5985, 5986]
+      min_ports: 3
+    query: |
+      flow
+        where dst_port in (22,139,445,3389,5985,5986)
+        group by capture, src_ip, dst_ip
+        window 10m
+        having unique(dst_port) >= 3
+    description: One host touches at least three remote-service ports on the same target, internal or external.
+    false_positives: Vulnerability scanners, inventory tools, admin scripts, and internet-wide scans. The finding is a precursor; a completed session needs a follow-on flow.
+    benign_control: ctu6-benign-user has zero remote-service pairs; the SMB baselines use one port and one target.
+
+  - id: EXFIL-001
+    family: exfil
+    title: DNSCat2-style data transfer
+    technique: T1048.003
+    severity: high
+    logic: dns_exfil_bulk
+    params:
+      min_unique: 100
+      min_data_chars: 2000
+      qtypes: [TXT, CNAME, MX]
+      exclude_suffixes: [".local", ".arpa"]
+    query: |
+      dns
+        where qtype in ("TXT","CNAME","MX")
+        group by capture, src_ip, parent
+        window 10m
+        having unique(dns_query) >= 100
+           and sum(length(dns_query)) >= 2000
+    description: A sustained outbound data channel encoded in TXT, CNAME, and MX names.
+    false_positives: Large DNS-based service discovery or telemetry. The unique-name and total-name-length floors keep ordinary browsing out.
+    benign_control: ctu6-benign-user and wireshark-dns-mdns are far below both floors.
+
+  - id: EXFIL-002
+    family: exfil
+    title: DNS2TCP KEY-record transfer
+    technique: T1048.003
+    severity: high
+    logic: dns_key_transfer
+    params:
+      min_count: 100
+      min_unique: 50
+      qtype: KEY
+    query: |
+      dns
+        where qtype = "KEY"
+        group by capture, src_ip, parent
+        window 10m
+        having count >= 100 and unique(dns_query) >= 50
+    description: A high-volume KEY-record tunnel, the DNS2TCP file-transfer shape.
+    false_positives: KEY records are rare in ordinary client traffic; the benign corpus has none.
+    benign_control: No benign capture contains a KEY query.
+
+  - id: TLS-001
+    family: tls
+    title: Rare JA3 with no SNI on legacy TLS
+    technique: T1573.002
+    severity: high
+    logic: tls_fingerprint
+    params:
+      min_flows: 10
+      legacy_versions: [TLSv10, TLSv11]
+      max_ja3_hosts: 1
+      require_no_sni: true
+    query: |
+      tls
+        where version in ("TLSv10","TLSv11")
+          and ja3 is not null
+          and server_name is null
+        group by capture, src_ip, ja3
+        having count >= 10 and ja3_hosts <= 1
+    description: A rare client fingerprint that speaks legacy TLS and never presents a server name.
+    false_positives: Old embedded clients and appliances. The fingerprint must also be rare across the corpus, which removes the common browser stacks.
+    benign_control: Facebook, Chrome 34, Chrome 125, and OpenJDK all present SNI and modern TLS; none pass.
+
+  - id: TLS-002
+    family: tls
+    title: Legacy TLS or weak cipher with a certificate
+    technique: T1573.002
+    severity: medium
+    logic: tls_policy
+    params:
+      legacy_versions: [TLSv10, TLSv11]
+      weak_ciphers: [RC4, 3DES, "NULL", EXPORT]
+      require_cert: true
+      require_no_sni: true
+    query: |
+      tls
+        where (version in ("TLSv10","TLSv11") or cipher contains any ("RC4","3DES","NULL","EXPORT"))
+          and cert_chain_fps is not null
+          and server_name is null
+    description: A legacy or weak TLS configuration that still presents a certificate but no server name. This is a policy finding, not an intrusion claim.
+    false_positives: Old test clients and appliances. This rule is expected to fire on benign legacy traffic; that is its false-positive boundary, and it is labelled benign-policy.
+    benign_control: zeek-tls-expired and zeek-tls12 are the benign-policy positives; the malware TLS C2 has no certificate and is handled by TLS-001.

@@ -1,0 +1,94 @@
+name: limen-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests / Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  evidence:
+    name: evidence / handoff / site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements-dev.txt
+      - name: No raw captures in git
+        run: |
+          if [ -n "$(git ls-files '*.pcap' '*.pcapng' '*.cap' '*.pcap.gz')" ]; then
+            echo "A raw capture is committed. Keep it under capture/raw/ or remove it."
+            exit 1
+          fi
+      - name: No high-confidence secrets
+        run: |
+          if git grep -nE 'AKIA[0-9A-Z]{16}|gho_[A-Za-z0-9]{20,}|-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----' -- . ':!docs/assets' ':!dashboard/assets/fonts'; then
+            echo "A possible secret was found."
+            exit 1
+          fi
+      - name: Normalization integrity
+        run: python -m limen.build --check
+      - name: Detection drift
+        run: python -m limen.detect.engine --check
+      - name: Report drift
+        run: python -m limen.reports --check
+      - name: Handoff contracts
+        run: python -m limen.validate
+      - name: Build the dashboard
+        run: python -m limen.site.build
+      - name: JavaScript syntax
+        run: node --check dashboard/assets/app.js
+      - name: Build is reproducible
+        run: git diff --exit-code
+
+  lighthouse:
+    name: Lighthouse 100
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m limen.site.build
+      - run: npm install --global lighthouse
+      - name: Audit the overview
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory site &
+          SERVER=$!
+          sleep 3
+          lighthouse http://127.0.0.1:8765/ \
+            --only-categories=accessibility,best-practices,seo \
+            --chrome-flags="--headless --no-sandbox --disable-gpu" \
+            --output=json --output-path=./lighthouse.json --quiet
+          node -e "const r=require('./lighthouse.json'); const want=['accessibility','best-practices','seo']; let ok=true; for (const k of want) { const s=r.categories[k].score; console.log(k, s); if (s < 1) ok=false; } if (!ok) process.exit(1);"
+          kill $SERVER

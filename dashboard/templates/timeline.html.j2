@@ -1,0 +1,75 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="kicker">Timeline / capture lanes</p>
+    <h1>When the signal appears.</h1>
+    <p class="lede">Each lane is a capture, normalized to 24 slices of its own window. The bars are event density; the chips are findings. This is a comparison of shapes, not a shared clock: the captures span different dates and durations.</p>
+  </div>
+  <aside class="hero-side">
+    <dl>
+      <dt>Captures</dt><dd>{{ timeline.captures|length }}</dd>
+      <dt>Findings plotted</dt><dd>{{ totals.findings }}</dd>
+      <dt>Busiest capture</dt><dd>{{ timeline.captures[0].id }}</dd>
+      <dt>Window basis</dt><dd>per capture</dd>
+    </dl>
+  </aside>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">01 / lanes</p>
+      <h2>Twelve captures, twenty-four slices.</h2>
+      <p>The bars use each capture's own start and end. A red bar means more than a fifth of that slice is malicious. A finding chip is placed on the capture, not at a precise second; open the finding for the exact window.</p>
+    </div>
+    <span class="index">normalized / per capture</span>
+  </div>
+  <div class="lanes">
+    {% for capture in timeline.captures[:12] %}
+    {% set maxbin = capture.bins|map(attribute='n')|max %}
+    <div class="lane">
+      <div class="lane-label"><b>{{ capture.id }}</b>{{ capture.events|string }} events · {{ capture.label }}</div>
+      <div>
+        <div class="bars" aria-hidden="true">
+          {% for cell in capture.bins %}
+            {% if cell.n == 0 %}<span class="empty"></span>{% else %}<span class="{{ 'mal' if cell.m > cell.n * 0.2 else '' }}" style="height: {{ (cell.n / maxbin * 100)|round(1) }}%" title="bin {{ loop.index }}: {{ cell.n }} events, {{ cell.m }} malicious"></span>{% endif %}
+          {% endfor %}
+        </div>
+        <div class="lane-findings">
+          {% for finding in capture.findings[:4] %}<a class="chip {{ 'alarm' if finding.verdict == 'malicious' else 'amber' }}" href="detections.html#{{ finding.id }}">{{ finding.rule }}</a>{% endfor %}
+          {% if capture.findings|length > 4 %}<span class="chip ghost">+{{ capture.findings|length - 4 }}</span>{% endif %}
+          {% if not capture.findings %}<span class="chip ghost">no findings</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">02 / full table</p>
+      <h2>Every capture and its findings.</h2>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Capture windows and finding counts</caption>
+      <thead><tr><th scope="col">Capture</th><th scope="col">Label</th><th scope="col">First event</th><th scope="col">Last event</th><th scope="col" class="num">Events</th><th scope="col" class="num">Findings</th></tr></thead>
+      <tbody>{% for capture in timeline.captures %}<tr><td>{{ capture.id }}<span class="sub">{{ capture.title }}</span></td><td><span class="chip {{ 'alarm' if capture.label == 'malicious' else 'signal' }}">{{ capture.label }}</span></td><td class="mono">{{ capture.first }}</td><td class="mono">{{ capture.last }}</td><td class="num">{{ "{:,}".format(capture.events) }}</td><td class="num">{{ capture.findings|length }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">03 / reading the lanes</p>
+      <h2>A lane is not a production timeline.</h2>
+    </div>
+  </div>
+  <div class="note"><b>Clock.</b> The CTU-IDSEVAL-6 captures carry a relative PCAP clock; the corpus rebases them to documented lab anchors and records the source window. The DNS and Zeek/Wireshark traces keep their original dates. A shared wall clock across all lanes would be false, so the view normalizes each capture to its own window.</div>
+</section>
+{% endblock %}

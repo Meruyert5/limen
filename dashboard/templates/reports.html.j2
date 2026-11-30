@@ -1,0 +1,81 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="kicker">Reports / the argument</p>
+    <h1>Two hunts.<br>One walkthrough.</h1>
+    <p class="lede">The reports are the long form of the evidence: what was captured, what the query found, what was benign and why, and where the verdict stops. Every number traces to a finding; every cited event id exists in the manifest.</p>
+  </div>
+  <aside class="hero-side">
+    <dl>
+      <dt>Hunt reports</dt><dd>2</dd>
+      <dt>Walkthroughs</dt><dd>1</dd>
+      <dt>Handoff case</dt><dd>1</dd>
+      <dt>Findings cited</dt><dd>{{ totals.findings }}</dd>
+      <dt>Corpus</dt><dd>{{ "{:,}".format(totals.events) }} events</dd>
+    </dl>
+  </aside>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">01 / reading path</p>
+      <h2>Start with the shape, then the proof.</h2>
+    </div>
+  </div>
+  <div class="grid-2">
+    {% for report in reports['items'] %}
+    <article class="panel">
+      <p class="cap">report {{ "%02d"|format(loop.index) }}</p>
+      <h3>{{ report.title }}</h3>
+      <p>{{ report.description }}</p>
+      <a class="panel-link" href="{{ report.out }}">Read the report →</a>
+    </article>
+    {% endfor %}
+    <article class="panel">
+      <p class="cap">handoff case</p>
+      <h3>The 9-second carrier</h3>
+      <p>The Penumbra handoff: the alert, the evidence, the capture record, the case narrative, and the response guidance.</p>
+      <a class="panel-link" href="handoff.html#case">Open the case →</a>
+    </article>
+    <article class="panel">
+      <p class="cap">response</p>
+      <h3>Containment without a connector</h3>
+      <p>Block the three destinations, isolate the host, sinkhole the DDNS parent, preserve evidence, and verify with the same query.</p>
+      <a class="panel-link" href="handoff.html#response">Read the response →</a>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">02 / what each report answers</p>
+      <h2>Question, evidence, verdict.</h2>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Report map</caption>
+      <thead><tr><th scope="col">Report</th><th scope="col">Question</th><th scope="col">Verdict</th></tr></thead>
+      <tbody>
+        <tr><td><a href="report-01.html">Hunt 01 - the 9-second carrier</a></td><td>Is the periodic traffic a beacon or a benign clock?</td><td>Malicious C2, high confidence</td></tr>
+        <tr><td><a href="report-02.html">Hunt 02 - data under the resolver</a></td><td>Is DNS carrying data, and is SMB moving sideways?</td><td>Malicious tunnel and exfil; lateral precursor</td></tr>
+        <tr><td><a href="report-03.html">Walkthrough - one capture, one detection</a></td><td>Can a reviewer replay one PCAP to one finding?</td><td>DNSCat2, DNS-001 and EXFIL-001</td></tr>
+        <tr><td><a href="handoff.html#case">Handoff case</a></td><td>Does the finding survive the contract?</td><td>Validated alert and evidence, v1.1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">03 / limits</p>
+      <h2>What the reports do not say.</h2>
+    </div>
+  </div>
+  <div class="note"><b>No production claim.</b> The reports describe a small, public, labelled lab corpus. They do not claim production precision, recall, actor attribution, or complete coverage. The SMB lateral case is a single trace; the corpus does not contain a licensed, confirmed SMB fan-out capture, and the report records that gap.</div>
+</section>
+{% endblock %}
