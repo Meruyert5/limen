@@ -19,7 +19,7 @@ This is the fast path for a new session or a reviewer. It records the current st
 | Tests | 188 passing |
 | Lighthouse | 100 accessibility / 100 best practices / 100 SEO |
 | Handoff | `penumbra.alert/v1` + revision 1.1, `penumbra.evidence/v1` + revision 1.1 |
-| Penumbra delivery | **Delivered** at [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029) in [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network) |
+| Penumbra delivery | **Delivered** at [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b) in [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen) |
 
 ## What this project owns
 
@@ -55,7 +55,7 @@ handoff ok: 26 events, 26 alert ids, 2 edges, capture ctu6-malware-1
 Apsis v1 regression ok
 ```
 
-The handoff README explains how to consume the payloads. The source repository and commit are the delivery. Penumbra should copy the artifacts into `integrations/network/`, update its plan from planned to delivered, and rebuild its dashboard. It should not import Limen code.
+The handoff README explains how to consume the payloads. The source repository and commit are the delivery. Penumbra should copy the artifacts into `integrations/limen/`, update its plan from planned to delivered, and rebuild its dashboard. It should not import Limen code.
 
 ## Public hosting
 

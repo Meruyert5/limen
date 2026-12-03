@@ -270,13 +270,13 @@ def render_readme(alert: dict, evidence: dict, capture: dict) -> str:
 
 This is the delivered network handoff. It is data, not code: one alert, the evidence behind it, the capture provenance, the human case, and the response guidance.
 
-> **Delivered to Penumbra** at commit [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029), in [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network).
+> **Delivered to Penumbra** at commit [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b), in [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen).
 
 | Field | Value |
 | --- | --- |
 | Status | **Delivered to Penumbra** |
-| Penumbra commit | [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029) |
-| Penumbra integration | [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network) |
+| Penumbra commit | [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b) |
+| Penumbra integration | [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen) |
 | Source repository | `https://github.com/Meruyert5/limen` |
 | Contract | `penumbra.alert/v1` + revision `1.1`; `penumbra.evidence/v1` + revision `1.1` |
 | Finding | `flow.suspicious` — periodic TCP beacon, three destinations |
@@ -342,7 +342,7 @@ The validator checks the copied schemas, every alert event id, every edge event 
 ## Portfolio scale
 
 **493,620 events is PCAP volume, not a ranking.** Packet captures are high-volume;
-Penumbra leads with 9,224 curated events and 1,381 real validation events, Apsis
+Penumbra leads with a 494,254-event total run and 1,381 real validation events, Apsis
 leads with graph reachability, and Limen leads with 35 captures and 493,620
 normalized events. The comparison uses the unit each project actually proves.
 

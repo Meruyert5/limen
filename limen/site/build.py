@@ -643,9 +643,9 @@ def build_pages(corpus: dict, out: Path) -> None:
         "penumbra": "https://meruyert5.github.io/penumbra/",
         "apsis": "https://meruyert5.github.io/apsis/",
         "base_url": BASE_URL,
-        "delivery_commit": "8066029",
-        "delivery_url": "https://github.com/Meruyert5/penumbra/tree/main/integrations/network",
-        "delivery_commit_url": "https://github.com/Meruyert5/penumbra/commit/8066029",
+        "delivery_commit": "68cad2b",
+        "delivery_url": "https://github.com/Meruyert5/penumbra/tree/main/integrations/limen",
+        "delivery_commit_url": "https://github.com/Meruyert5/penumbra/commit/68cad2b",
         "scale_url": "https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md#scale-is-not-one-number",
     }
 

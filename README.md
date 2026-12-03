@@ -19,7 +19,7 @@ The thesis: **find the signal in the noise, then prove why the traffic is benign
 
 > **Project status: portfolio lab, not a production detector.** The corpus is public and small, the CTU captures carry a relative clock, and some behaviours are represented by a single trace. The repository demonstrates capture-to-evidence engineering. It does not claim production precision, recall, actor attribution, or complete coverage.
 
-> **Delivered to Penumbra** at commit [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029), in [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network). Penumbra ingested the handoff; Limen remains the source of the capture, evidence, and verdict.
+> **Delivered to Penumbra** at commit [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b), in [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen). Penumbra ingested the handoff; Limen remains the source of the capture, evidence, and verdict.
 
 ## Reviewer path
 
@@ -30,7 +30,7 @@ The thesis: **find the signal in the noise, then prove why the traffic is benign
 | 5 minutes | [`reports/02-dns-and-lateral.md`](reports/02-dns-and-lateral.md) | See DNS tunneling, DNS exfiltration, SMB `atsvc`, and the rejected probe |
 | 3 minutes | [`reports/03-walkthrough.md`](reports/03-walkthrough.md) | Replay a DNSCat2 PCAP through parsing, normalization, DNS-001, and EXFIL-001 |
 | 5 minutes | [`handoff/README.md`](handoff/README.md) | Read the Penumbra v1.1 alert, evidence, case, and response |
-| 1 minute | [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network) | See the delivered handoff inside Penumbra at commit `8066029` |
+| 1 minute | [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen) | See the delivered handoff inside Penumbra at commit `68cad2b` |
 | 2 minutes | [`rules/detections.yml`](rules/detections.yml) and [`data/detections.json`](data/detections.json) | Read the rules and the measured findings |
 | 2 minutes | [`tests/`](tests) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | See detections treated as reviewed software |
 
@@ -55,7 +55,7 @@ The thesis: **find the signal in the noise, then prove why the traffic is benign
 | **ATT&CK** | [12 techniques across the corpus, 8 backed by a rule](docs/ATTACK.md) |
 | **Capture integrity** | Source, licence, SHA-256, window, sensor config hash, parser version, retention note for every capture |
 | **Handoff** | `penumbra.alert/v1` + revision 1.1, `penumbra.evidence/v1` + revision 1.1 |
-| **Delivery** | **Delivered to Penumbra** at [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029) · [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network) |
+| **Delivery** | **Delivered to Penumbra** at [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b) · [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen) |
 | **Tests** | 188 passing: parsers, schemas, detections, evidence, corpus integrity, reports, handoff |
 | **Frontend** | 9 static views, a 1200×630 OG image, web manifest, favicon set and Apple touch icon, self-hosted fonts, no third-party scripts |
 | **Lighthouse** | 100 accessibility / 100 best practices / 100 SEO on all nine views plus one report page |
@@ -68,11 +68,11 @@ each project actually proves.
 
 | Project | Primary scale | Depth |
 | --- | --- | --- |
-| [Penumbra](https://meruyert5.github.io/penumbra/) | 9,224 curated events / 34 scenarios; 1,381 real validation events; 89,704-event benign baseline; 494,004-event scale baseline | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases |
-| [Apsis](https://meruyert5.github.io/apsis/) | 16 accounts / 194 identities / 144 routes / 37 cut edges | 18 escalation primitives, 8-view console, CloudTrail overlay, drift |
-| **Limen** | 35 captures / 493,620 normalized events / 12 rules | 5 hunts, 29 findings, 9 views, capture provenance |
+| [Penumbra](https://meruyert5.github.io/penumbra/) | 494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases, 80 tests |
+| [Apsis](https://meruyert5.github.io/apsis/) | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, nine-view console, CloudTrail overlay, drift, 117 + 18 tests |
+| **Limen** | 35 captures / 493,620 normalized events / 12 rules / 188 tests | 5 hunts, 29 findings, nine views, capture provenance |
 
-The full comparison is the [Penumbra scale table](https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md#scale-is-not-one-number). Penumbra's 9,224 events are curated to exercise 50 rules and three cases; Apsis's scale is graph reachability; Limen's count is high because packet captures are high-volume.
+The full comparison is the [Penumbra scale table](https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md#scale-is-not-one-number). Penumbra's 494,254 events are the total run behind 50 rules and three cases; Apsis's scale is graph reachability; Limen's count is high because packet captures are high-volume.
 
 ## Why Limen
 
@@ -135,7 +135,7 @@ The Flow Explorer carries a 1,906-event review sample; every event cited by a fi
 
 ## Penumbra handoff
 
-**Delivered to Penumbra** at commit [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029), in [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network).
+**Delivered to Penumbra** at commit [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b), in [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen).
 
 The delivered handoff is [`handoff/`](handoff/):
 

@@ -32,7 +32,7 @@
     <div class="panel handoff-main">
       <div class="handoff-badge">
         <span class="chip verified">Delivered to Penumbra</span>
-        <a href="{{ delivery_url }}" rel="noopener">integrations/network</a>
+        <a href="{{ delivery_url }}" rel="noopener">integrations/limen</a>
         <span class="mono">commit <a href="{{ delivery_commit_url }}" rel="noopener">{{ delivery_commit }}</a></span>
         <span class="chip ghost">{{ handoff.capture.license.spdx }}</span>
       </div>
@@ -252,7 +252,7 @@
   </div>
   <div class="note">Limen owns capture, parsing, hunting, detections, and the verdict. Penumbra owns intake, triage, response, and casework. The coupling is the evidence manifest, not an API or a cross-repository import. The alert is a one-hop observed route; the DNS heartbeat is supporting behaviour from the same capture, not a claim that the IPv4 and IPv6 addresses are proven to be the same host.</div>
   <div class="note" style="margin-top:1rem">
-    <b>Portfolio scale.</b> 493,620 events is PCAP volume, not a ranking. Packet captures are high-volume; Penumbra leads with 9,224 curated events and 1,381 real validation events, Apsis leads with graph reachability, and Limen leads with 35 captures and 493,620 normalized events.
+    <b>Portfolio scale.</b> 493,620 events is PCAP volume, not a ranking. Packet captures are high-volume; Penumbra leads with a 494,254-event total run and 1,381 real validation events, Apsis leads with graph reachability, and Limen leads with 35 captures and 493,620 normalized events.
     <a href="{{ penumbra }}" rel="noopener">Penumbra</a> · <a href="{{ apsis }}" rel="noopener">Apsis</a> · <a href="{{ scale_url }}" rel="noopener">Penumbra scale table</a>.
   </div>
 </section>
