@@ -16,9 +16,10 @@ This is the fast path for a new session or a reviewer. It records the current st
 | Events | 493,620 normalized events |
 | Findings | 29: 27 malicious, 2 benign-policy |
 | Rules | 12 in 5 families |
-| Tests | 184 passing |
+| Tests | 188 passing |
 | Lighthouse | 100 accessibility / 100 best practices / 100 SEO |
 | Handoff | `penumbra.alert/v1` + revision 1.1, `penumbra.evidence/v1` + revision 1.1 |
+| Penumbra delivery | **Delivered** at [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029) in [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network) |
 
 ## What this project owns
 

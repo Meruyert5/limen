@@ -4,21 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "limen"
-version = "0.1.0"
+version = "0.1.1"
 description = "Limen: the edge of the signal. A reproducible network threat-hunting lab."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Meruyert Oshayeva" }]
 dependencies = [
-  "jsonschema>=4.20",
-  "PyYAML>=6.0",
-  "Jinja2>=3.1",
-  "markdown>=3.6",
+  "jsonschema==4.26.0",
+  "PyYAML==6.0.4",
+  "Jinja2==3.1.6",
+  "markdown==3.11.4",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
 
 [tool.setuptools.packages.find]
 include = ["limen*", "capture*"]
@@ -33,6 +33,7 @@ markers = [
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+extend-exclude = ["site", "capture/derived", ".venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

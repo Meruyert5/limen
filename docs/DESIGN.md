@@ -67,6 +67,7 @@ There is no parallax, no starfield, no orbiting body, no auto-playing video, and
 | Packet constellation | Survey | sampled flows, bytes vs duration, log axes | first 20 rows in a table |
 | Waveform lanes | Timeline | 24 bins per capture, finding chips | full capture table |
 | Lateral graph | Hunts | SMB `atsvc` and rejected remote-service probe | finding tables |
+| Handoff convergence | Handoff | capture → host → C2 + DNS, 26 event ids, 2 observed edges | 26-event table and edge table |
 
 ## Accessibility evidence
 

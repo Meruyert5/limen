@@ -8,7 +8,7 @@
 [![Captures 35](https://img.shields.io/badge/captures-35-57e0d0)](capture/sources.json)
 [![Events 493,620](https://img.shields.io/badge/events-493%2C620-57e0d0)](data/manifest.json)
 [![Detections 12](https://img.shields.io/badge/detections-12-f0a63a)](rules/detections.yml)
-[![Tests 184](https://img.shields.io/badge/tests-184-79d493)](tests)
+[![Tests 188](https://img.shields.io/badge/tests-188-79d493)](tests)
 [![Lighthouse 100/100/100](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-79d493)](docs/DESIGN.md)
 
 [![Limen dashboard: the signal deck, capture waterfall, five hunts, and findings board](docs/assets/dashboard-overview.png)](https://meruyert5.github.io/limen/)
@@ -19,6 +19,8 @@ The thesis: **find the signal in the noise, then prove why the traffic is benign
 
 > **Project status: portfolio lab, not a production detector.** The corpus is public and small, the CTU captures carry a relative clock, and some behaviours are represented by a single trace. The repository demonstrates capture-to-evidence engineering. It does not claim production precision, recall, actor attribution, or complete coverage.
 
+> **Delivered to Penumbra** at commit [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029), in [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network). Penumbra ingested the handoff; Limen remains the source of the capture, evidence, and verdict.
+
 ## Reviewer path
 
 | Time | Open | Why it matters |
@@ -28,6 +30,7 @@ The thesis: **find the signal in the noise, then prove why the traffic is benign
 | 5 minutes | [`reports/02-dns-and-lateral.md`](reports/02-dns-and-lateral.md) | See DNS tunneling, DNS exfiltration, SMB `atsvc`, and the rejected probe |
 | 3 minutes | [`reports/03-walkthrough.md`](reports/03-walkthrough.md) | Replay a DNSCat2 PCAP through parsing, normalization, DNS-001, and EXFIL-001 |
 | 5 minutes | [`handoff/README.md`](handoff/README.md) | Read the Penumbra v1.1 alert, evidence, case, and response |
+| 1 minute | [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network) | See the delivered handoff inside Penumbra at commit `8066029` |
 | 2 minutes | [`rules/detections.yml`](rules/detections.yml) and [`data/detections.json`](data/detections.json) | Read the rules and the measured findings |
 | 2 minutes | [`tests/`](tests) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | See detections treated as reviewed software |
 
@@ -52,9 +55,24 @@ The thesis: **find the signal in the noise, then prove why the traffic is benign
 | **ATT&CK** | [12 techniques across the corpus, 8 backed by a rule](docs/ATTACK.md) |
 | **Capture integrity** | Source, licence, SHA-256, window, sensor config hash, parser version, retention note for every capture |
 | **Handoff** | `penumbra.alert/v1` + revision 1.1, `penumbra.evidence/v1` + revision 1.1 |
-| **Tests** | 184 passing: parsers, schemas, detections, evidence, corpus integrity, reports, handoff |
-| **Frontend** | 9 static views, one CSS file, one small vanilla JS file, self-hosted fonts, no third-party scripts |
-| **Lighthouse** | 100 accessibility / 100 best practices / 100 SEO on the audited views |
+| **Delivery** | **Delivered to Penumbra** at [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029) · [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network) |
+| **Tests** | 188 passing: parsers, schemas, detections, evidence, corpus integrity, reports, handoff |
+| **Frontend** | 9 static views, a 1200×630 OG image, web manifest, favicon set and Apple touch icon, self-hosted fonts, no third-party scripts |
+| **Lighthouse** | 100 accessibility / 100 best practices / 100 SEO on all nine views plus one report page |
+
+## Portfolio scale
+
+**493,620 events is PCAP volume, not a ranking.** Packet captures are high-volume;
+the three projects lead with different units, and comparisons should use the unit
+each project actually proves.
+
+| Project | Primary scale | Depth |
+| --- | --- | --- |
+| [Penumbra](https://meruyert5.github.io/penumbra/) | 9,224 curated events / 34 scenarios; 1,381 real validation events; 89,704-event benign baseline; 494,004-event scale baseline | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases |
+| [Apsis](https://meruyert5.github.io/apsis/) | 16 accounts / 194 identities / 144 routes / 37 cut edges | 18 escalation primitives, 8-view console, CloudTrail overlay, drift |
+| **Limen** | 35 captures / 493,620 normalized events / 12 rules | 5 hunts, 29 findings, 9 views, capture provenance |
+
+The full comparison is the [Penumbra scale table](https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md#scale-is-not-one-number). Penumbra's 9,224 events are curated to exercise 50 rules and three cases; Apsis's scale is graph reachability; Limen's count is high because packet captures are high-volume.
 
 ## Why Limen
 
@@ -117,6 +135,8 @@ The Flow Explorer carries a 1,906-event review sample; every event cited by a fi
 
 ## Penumbra handoff
 
+**Delivered to Penumbra** at commit [`8066029`](https://github.com/Meruyert5/penumbra/commit/8066029), in [`integrations/network`](https://github.com/Meruyert5/penumbra/tree/main/integrations/network).
+
 The delivered handoff is [`handoff/`](handoff/):
 
 | File | Purpose |
@@ -128,6 +148,10 @@ The delivered handoff is [`handoff/`](handoff/):
 | `response.md` | Containment, validation, eradication, guardrails, rollback, and what not to do |
 | `schema/` | The alert, evidence, and capture contracts copied into the handoff |
 | `README.md` | How to consume it and what changed in v1.1 |
+
+The handoff page renders the convergence instrument: capture → host → C2 + DNS, with clickable event ids, the validation checklist, and capture provenance. The JSON remains available as a collapsed raw contract.
+
+[![Handoff convergence: capture, host, C2, DNS heartbeat, IDS corroboration, and clickable event ids](docs/assets/handoff-convergence.png)](https://meruyert5.github.io/limen/handoff.html)
 
 The v1.1 revision is additive. It keeps `penumbra.alert/v1` and `penumbra.evidence/v1`, adds `revision: "1.1"`, adds the `flow.suspicious` kind, makes `account` optional for flow findings, and adds the capture block, event ids, parser, and retention. The Apsis v1 alert and evidence are a regression fixture and still validate.
 
@@ -192,7 +216,7 @@ python -m pytest
 
 This is a small, public, labelled lab corpus. The evidence is structural and behavioural, not statistical.
 
-- **What is measured:** 493,620 normalized events, 35 capture hashes, 12 rules, 29 findings, 5 families, 12 techniques, 2 benign-policy findings, and 184 tests. Every finding cites event ids that exist in the committed event files.
+- **What is measured:** 493,620 normalized events, 35 capture hashes, 12 rules, 29 findings, 5 families, 12 techniques, 2 benign-policy findings, and 188 tests. Every finding cites event ids that exist in the committed event files.
 - **What is not measured:** production precision, recall, noise tolerance, actor attribution, or complete ATT&CK coverage. The corpus has 45,296 benign events and 448,324 malicious events; the attack-heavy skew is not a production baseline.
 - **Clock:** the CTU-IDSEVAL-6 captures carry a relative PCAP clock. Limen rebases them to documented lab anchors and records both windows; intervals are preserved.
 - **Beacon limit:** the primary C2 flows are SYN-only. The capture proves repeated attempted contact, not a completed session.
@@ -212,7 +236,7 @@ handoff/          alert, evidence, capture, case, response, copied schemas
 reports/          two hunt reports and the walkthrough
 dashboard/        templates, CSS, vanilla JS, self-hosted fonts
 docs/             method, capture, normalization, contract, design, evaluation, runbook
-tests/            184 tests
+tests/            188 tests
 site/             generated public site (gitignored; Pages builds it)
 ```
 
@@ -222,7 +246,7 @@ site/             generated public site (gitignored; Pages builds it)
 python -m pytest -q
 ```
 
-The 184 tests cover:
+The 188 tests cover:
 
 - manifest schema, hashes, windows, licences, focus hosts, and fetch rules;
 - Zeek and Suricata field mapping, timestamps, event ids, redaction, and schema validation;

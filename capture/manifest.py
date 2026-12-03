@@ -11,7 +11,7 @@ import argparse
 import csv
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -204,11 +204,11 @@ def read_zeek(path: Path):
                 continue
             row = next(csv.reader([line], delimiter="\t"))
             if len(row) == len(fields):
-                yield dict(zip(fields, row))
+                yield dict(zip(fields, row, strict=False))
 
 
 def iso(value: float) -> str:
-    return datetime.fromtimestamp(value, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    return datetime.fromtimestamp(value, tz=UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
 def observed_window(capture_id: str) -> dict:

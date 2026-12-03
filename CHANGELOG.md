@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.1 - 2026-11-30
+
+- Marked the handoff **delivered to Penumbra** at commit `8066029`, with the
+  `integrations/network` link in the README and handoff README.
+- Replaced the handoff page's static JSON/text lead with an interactive
+  convergence figure: capture, host, C2, DNS heartbeat, IDS corroboration,
+  clickable event ids, validation checklist, and capture provenance.
+- Added the portfolio scale note and the Penumbra scale-table link.
+- Added a 1200×630 OG image, Twitter large card, web manifest, favicon set, and
+  Apple touch icon.
+- Pinned runtime and dev dependencies, added ruff to CI, and expanded the
+  Lighthouse CI job to all nine views plus one report page.
+
 ## 0.1.0 - 2026-11-30
 
 Initial public release.
@@ -11,4 +24,4 @@ Initial public release.
 - Twelve rules in five families, with 29 findings and two deliberate benign-policy TLS findings.
 - Two hunt reports, a PCAP-to-detection walkthrough, and a validated Penumbra handoff.
 - Nine-view static dashboard with self-hosted fonts, no third-party scripts, and Lighthouse 100/100/100 on the audited views.
-- 184 tests and CI covering parsers, schemas, detections, evidence, corpus integrity, reports, handoff, and the dashboard.
+- 188 tests and CI covering parsers, schemas, detections, evidence, corpus integrity, reports, handoff, and the dashboard.

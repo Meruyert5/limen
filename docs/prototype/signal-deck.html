@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limen signal observatory — design prototype v2</title>
+<link rel="stylesheet" href="../../dashboard/assets/fonts/fonts.css">
+<link rel="stylesheet" href="deck.css?v=10">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail" aria-label="Views">
+    <a class="rail-brand" href="#overview" aria-label="Limen overview">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 27V5" stroke="#C7FF2E" stroke-width="3"/><path d="M4 20 L10 20 L13 10 L17 26 L20 15 L25 15" fill="none" stroke="#C7FF2E" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="rail-word">LIMEN</div>
+    <div class="rail-sub">edge of the signal</div>
+    <nav class="rail-nav" id="rail-nav">
+      <button data-view="overview" aria-current="page"><span class="idx">01</span><span class="lbl">Deck</span></button>
+      <button data-view="captures"><span class="idx">02</span><span class="lbl">Captures</span></button>
+      <button data-view="survey"><span class="idx">03</span><span class="lbl">Survey</span></button>
+      <button data-view="hunts"><span class="idx">04</span><span class="lbl">Hunts</span></button>
+      <button data-view="detections"><span class="idx">05</span><span class="lbl">Rules</span></button>
+      <button data-view="flows"><span class="idx">06</span><span class="lbl">Flows</span></button>
+      <button data-view="timeline"><span class="idx">07</span><span class="lbl">Time</span></button>
+      <button data-view="reports"><span class="idx">08</span><span class="lbl">Reports</span></button>
+      <button data-view="handoff"><span class="idx">09</span><span class="lbl">Handoff</span></button>
+    </nav>
+    <div class="rail-foot"><span class="dot" aria-hidden="true"></span><span>35 captures</span></div>
+  </aside>
+
+  <div class="app">
+    <header class="statusbar">
+      <div class="crumb">LIMEN / <b id="crumb">SIGNAL DECK</b></div>
+      <div class="scope" id="scope" aria-label="Active scope"></div>
+      <button class="cmdbtn" id="cmd-open" aria-haspopup="dialog">⌘K <span>Command</span></button>
+      <button class="cmdbtn" id="share" title="Copy a link to this view">Share</button>
+      <span class="clock" id="clock">00:00:00 UTC</span>
+      <span class="proto">prototype v2</span>
+    </header>
+
+    <div class="ticker" aria-label="Corpus ticker">
+      <div class="ticker-label"><span class="dot" aria-hidden="true"></span> LIVE INDEX</div>
+      <div class="ticker-viewport"><div class="ticker-track" id="ticker-track"></div></div>
+    </div>
+
+    <main id="main">
+      <!-- ================= OVERVIEW ================= -->
+      <section class="view active" id="view-overview" aria-labelledby="h-overview">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">01</span>
+          <div>
+            <p class="kicker">Signal deck / overview</p>
+            <h1 class="display" id="h-overview">SIGNAL <em>index</em></h1>
+            <p class="lede">One corpus, read as a waveform: 35 public captures, 493,620 normalized events, 29 findings, and the benign controls that keep the verdict honest.</p>
+          </div>
+          <div class="headstats">
+            <div><span>events</span><b class="lime">493,620</b></div>
+            <div><span>captures</span><b>35</b></div>
+            <div><span>rules</span><b>12</b></div>
+            <div><span>findings</span><b class="magenta">29</b></div>
+            <div><span>policy</span><b class="violet">2</b></div>
+          </div>
+        </div>
+
+        <div class="bento">
+          <div class="panel s8 flash">
+            <div class="phead">
+              <span class="ptitle"><b>corpus waveform</b> / events per slice</span>
+              <span class="pnote">hover to inspect · click to scope</span>
+            </div>
+            <div class="wave-wrap" id="ov-wave"></div>
+            <div class="readout" id="ov-wave-readout"><span>selected <b>all captures</b></span><span>peak <b>11,204 ev/slice</b></span><span>marked <b>29 findings</b></span></div>
+          </div>
+
+          <div class="panel s4 v">
+            <div class="phead"><span class="ptitle"><b>signal integrity</b> / corpus</span><span class="pnote">composite</span></div>
+            <div class="gauge">
+              <svg id="ov-gauge" viewBox="0 0 160 160" role="img" aria-label="Signal integrity score 87 out of 100"></svg>
+              <div>
+                <div class="micro" style="color:var(--lime)">signal integrity · 87/100</div>
+                <div class="gcopy" style="margin-top:8px">coverage <b>35/35</b><br>controls <b>12/12</b><br>contracts <b>7/7</b><br>clock skew <b>6 captures</b></div>
+              </div>
+            </div>
+            <div class="readout"><span>method <b>structural</b></span><span>not a precision score</span></div>
+            <div class="barcode" id="ov-barcode" aria-hidden="true"></div>
+          </div>
+
+          <div class="panel s4 kpi kpi-main flash">
+            <svg class="spark" id="sp-events" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="big lime count" data-n="493620">493,620</div>
+            <div class="unit">normalized events <span class="delta">/ 493,620 parsed</span></div>
+            <div class="src">data/manifest.json · 35 captures</div>
+          </div>
+          <div class="panel s2 kpi">
+            <svg class="spark" id="sp-caps" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="big count" data-n="35">35</div>
+            <div class="unit">captures</div>
+            <div class="src">/ 35 approved</div>
+          </div>
+          <div class="panel s2 kpi">
+            <svg class="spark" id="sp-rules" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="big count" data-n="12">12</div>
+            <div class="unit">rules</div>
+            <div class="src">/ 5 families</div>
+          </div>
+          <div class="panel s2 kpi">
+            <svg class="spark" id="sp-find" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="big magenta count" data-n="29">29</div>
+            <div class="unit">findings</div>
+            <div class="src">/ 27 malicious</div>
+          </div>
+          <div class="panel s2 kpi">
+            <svg class="spark" id="sp-policy" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="big violet count" data-n="2">2</div>
+            <div class="unit">benign-policy</div>
+            <div class="src">/ TLS-002 by design</div>
+          </div>
+        </div>
+
+        <div class="bento rowgap">
+          <div class="panel s8">
+            <div class="phead"><span class="ptitle"><b>capture waterfall</b> / 24 normalized slices</span><span class="pnote">click a row to isolate · click a cell to inspect</span></div>
+            <div class="wf" id="ov-waterfall"></div>
+            <div class="wfaxis"><span></span><div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><span></span><span></span></div>
+            <div class="readout" id="ov-wf-readout"><span>cell <b>none</b></span><span>hover for count, label, finding</span></div>
+            <div class="legend"><span><i style="background:var(--lime)"></i>observed</span><span><i style="background:var(--magenta)"></i>&gt;20% malicious</span><span><i style="background:var(--line)"></i>no events</span></div>
+          </div>
+
+          <div class="panel s4 m">
+            <div class="phead"><span class="ptitle"><b>ranked signals</b> / by weight</span><span class="pnote">open →</span></div>
+            <div class="signals" id="ov-signals"></div>
+            <div class="readout"><span>verdict split <b>27 malicious / 2 policy</b></span></div>
+          </div>
+        </div>
+
+        <div class="bento rowgap">
+          <div class="panel s12">
+            <div class="phead"><span class="ptitle"><b>small multiples</b> / capture density</span><span class="pnote">click to scope a capture</span></div>
+            <div class="multiples" id="ov-multiples"></div>
+          </div>
+        </div>
+
+        <div class="bento rowgap">
+          <div class="panel s7">
+            <div class="phead"><span class="ptitle"><b>reviewer path</b> / start here</span><span class="pnote">4 steps</span></div>
+            <ol class="steps" style="list-style:none;padding:0;margin:0;counter-reset:s">
+              <li style="counter-increment:s;position:relative;padding-left:28px;margin-bottom:8px;font-size:11px;color:var(--muted)"><span style="position:absolute;left:0;top:0;font-family:var(--mono);font-size:7px;color:var(--lime);border:1px solid var(--line);padding:1px 3px">01</span><b style="color:var(--ink)">Open the C2 beacon.</b> 7,046 SYN-only connections at a 9.02 s median, CV 0.221.</li>
+              <li style="counter-increment:s;position:relative;padding-left:28px;margin-bottom:8px;font-size:11px;color:var(--muted)"><span style="position:absolute;left:0;top:0;font-family:var(--mono);font-size:7px;color:var(--lime);border:1px solid var(--line);padding:1px 3px">02</span><b style="color:var(--ink)">Check the benign control.</b> 651 periodic neighbour groups that never pass the filters.</li>
+              <li style="counter-increment:s;position:relative;padding-left:28px;margin-bottom:8px;font-size:11px;color:var(--muted)"><span style="position:absolute;left:0;top:0;font-family:var(--mono);font-size:7px;color:var(--lime);border:1px solid var(--line);padding:1px 3px">03</span><b style="color:var(--ink)">Follow one event id.</b> It lands in the Flow Explorer with capture and parser provenance.</li>
+              <li style="counter-increment:s;position:relative;padding-left:28px;margin-bottom:8px;font-size:11px;color:var(--muted)"><span style="position:absolute;left:0;top:0;font-family:var(--mono);font-size:7px;color:var(--lime);border:1px solid var(--line);padding:1px 3px">04</span><b style="color:var(--ink)">Read the contract.</b> One alert, 26 evidence events, two observed edges, schema-valid.</li>
+            </ol>
+            <button class="btn primary" data-go="hunts" data-hunt="c2" style="margin-top:4px">Open the C2 instrument →</button>
+          </div>
+          <div class="panel s5 none">
+            <div class="phead"><span class="ptitle"><b>what holds / what does not</b></span><span class="pnote">recorded limits</span></div>
+            <div style="display:grid;gap:7px">
+              <div style="border-left:2px solid var(--lime);padding-left:8px;font-size:10.5px;color:var(--muted)"><b style="color:var(--ink)">Holds.</b> Every finding cites committed events; every rule has a benign control; every capture has a hash, licence, window, sensor and parser.</div>
+              <div style="border-left:2px solid var(--magenta);padding-left:8px;font-size:10.5px;color:var(--muted)"><b style="color:var(--ink)">Does not.</b> No production precision or recall, no host telemetry, no actor attribution. The beacon is SYN-only; the SMB case is a precursor.</div>
+              <div class="evchips"><span class="chip ghost">METHOD.md</span><span class="chip ghost">EVALUATION.md</span><span class="chip ghost">CONTRACT.md</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CAPTURES ================= -->
+      <section class="view" id="view-captures" aria-labelledby="h-captures">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">02</span>
+          <div>
+            <p class="kicker">Provenance / capture lab</p>
+            <h1 class="display" id="h-captures">CAPTURE <em>ledger</em></h1>
+            <p class="lede">Sixteen linked captures in this prototype, drawn from the 35-capture corpus. Sort, filter, compare two, and open a drawer with licence, hash, window, sensor, parser and retention.</p>
+          </div>
+          <div class="headstats"><div><span>captures</span><b>35</b></div><div><span>licences</span><b>5</b></div><div><span>raw in git</span><b class="lime">0</b></div></div>
+        </div>
+
+        <div class="toolbar">
+          <input class="search" id="cap-search" type="search" placeholder="capture, source, scenario" aria-label="Search captures">
+          <label class="select"><span>traffic</span><select id="cap-label"><option value="">all</option><option value="malicious">malicious</option><option value="benign">benign</option></select></label>
+          <label class="select"><span>licence</span><select id="cap-licence"><option value="">all</option><option>CC-BY-4.0</option><option>MIT</option><option>BSD-3-Clause</option><option>GPL-2.0</option><option>NOASSERTION</option></select></label>
+          <label class="select"><span>sort</span><select id="cap-sort"><option value="events">events</option><option value="id">capture id</option><option value="findings">findings</option><option value="label">label</option></select></label>
+          <button class="btn" id="cap-compare" disabled>Compare 0</button>
+          <span class="chip ghost" id="cap-count">16 shown / 35 total</span>
+        </div>
+
+        <div class="bento">
+          <div class="panel s9">
+            <div class="tbl-wrap">
+              <table id="cap-table">
+                <caption>Approved public captures · raw PCAP not committed</caption>
+                <thead><tr><th></th><th>Capture</th><th>Source</th><th>Licence</th><th>Window</th><th class="r">Events</th><th>Density</th><th class="r">Findings</th><th>SHA-256</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel s3 v">
+            <div class="phead"><span class="ptitle"><b>licence mix</b></span><span class="pnote">16 shown</span></div>
+            <div class="donut"><svg viewBox="0 0 120 120" id="cap-donut" role="img" aria-label="Licence mix donut"></svg><div class="legend" id="cap-legend"></div></div>
+            <div class="rule"><span>retention</span></div>
+            <p style="font-size:10px;color:var(--muted);margin:0">Derived metadata only. Raw PCAPs are reproduced with <code>capture.fetch</code> and verified by SHA-256.</p>
+            <div class="evchips"><span class="chip lime">redistributable</span><span class="chip violet">citation only</span></div>
+            <div class="rule"><span>sources</span></div>
+            <div class="bars" id="cap-sources"></div>
+            <div class="rule"><span>hash strip</span></div>
+            <div class="barcode" id="cap-hash" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="panel s12 rowgap" id="cap-compare-panel" hidden>
+          <div class="phead"><span class="ptitle"><b>compare</b> / side by side</span><button class="btn sm" id="cap-clear">Clear</button></div>
+          <div id="cap-compare-body"></div>
+        </div>
+      </section>
+
+      <!-- ================= SURVEY ================= -->
+      <section class="view" id="view-survey" aria-labelledby="h-survey">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">03</span>
+          <div>
+            <p class="kicker">Baseline / noise floor</p>
+            <h1 class="display" id="h-survey">NOISE <em>floor</em></h1>
+            <p class="lede">The corpus before verdicts. Brush a region of the constellation to count it, zoom with the wheel, and compare the benign baseline with the malicious set.</p>
+          </div>
+          <div class="headstats"><div><span>flows</span><b>452,360</b></div><div><span>dns</span><b>24,726</b></div><div><span>tls</span><b>3,191</b></div><div><span>ids</span><b>12,114</b></div></div>
+        </div>
+
+        <div class="toolbar">
+          <fieldset class="seg" aria-label="Survey filter">
+            <button data-survey="all" aria-pressed="true">All</button>
+            <button data-survey="benign" aria-pressed="false">Benign</button>
+            <button data-survey="malicious" aria-pressed="false">Malicious</button>
+          </fieldset>
+          <span class="chip ghost" id="sv-zoom">zoom 1.0×</span>
+          <button class="btn sm" id="sv-reset">Reset view</button>
+          <button class="btn sm" id="sv-clear" disabled>Clear brush</button>
+          <span class="chip ghost" id="sv-count">220 points</span>
+          <span class="micro" style="margin-left:auto">wheel zoom · drag pan · shift-drag brush</span>
+        </div>
+
+        <div class="bento">
+          <div class="panel s8">
+            <div class="phead"><span class="ptitle"><b>packet constellation</b> / bytes vs duration · log axes</span><span class="pnote" id="sv-mode">all traffic</span></div>
+            <div class="const" id="sv-const"><div class="tip" id="sv-tip"></div></div>
+            <div class="readout" id="sv-readout"><span>selection <b>none</b></span><span>hover a point</span></div>
+            <div class="legend"><span><i style="background:var(--lime)"></i>benign</span><span><i style="background:var(--magenta)"></i>malicious</span><span><i style="background:var(--violet)"></i>brush</span></div>
+            <details><summary class="micro" style="cursor:pointer;margin-top:6px">Table alternative · first 20 points</summary>
+              <div class="tbl-wrap" style="margin-top:6px"><table><thead><tr><th>Capture</th><th>Label</th><th class="r">Bytes</th><th class="r">Duration</th></tr></thead><tbody id="sv-table"></tbody></table></div>
+            </details>
+          </div>
+          <div class="panel s4 v">
+            <div class="phead"><span class="ptitle"><b>protocol mix</b> / events</span></div>
+            <div class="donut"><svg viewBox="0 0 120 120" id="sv-donut" role="img" aria-label="Protocol mix donut"></svg><div class="legend" id="sv-legend"></div></div>
+            <div class="rule"><span>channel occupancy</span></div>
+            <div class="bars" id="sv-ports"></div>
+            <div class="rule"><span>label split</span></div>
+            <div class="bars" id="sv-labels"></div>
+            <div class="rule"><span>capture set</span></div>
+            <div class="bars" id="sv-sources"></div>
+          </div>
+        </div>
+
+        <div class="bento rowgap">
+          <div class="panel s4"><div class="phead"><span class="ptitle"><b>top talkers</b> / source</span></div><div class="bars" id="sv-talkers"></div></div>
+          <div class="panel s4"><div class="phead"><span class="ptitle"><b>baseline drift</b> / hourly density</span><span class="pnote">24 h</span></div><svg class="chart" id="sv-drift" viewBox="0 0 420 120" role="img" aria-label="Hourly baseline density"></svg></div>
+          <div class="panel s4 none"><div class="phead"><span class="ptitle"><b>what the baseline is not</b></span></div><p style="font-size:10.5px;color:var(--muted);margin:0">Benign means the capture is labelled benign, not that every flow is safe. The set tests the lookalikes: mDNS, DHCPv6, Facebook TLS, modern browser handshakes, ordinary SMB, and an inbound download.</p><div class="evchips"><span class="chip lime">45,296 benign events</span><span class="chip magenta">448,324 malicious</span></div></div>
+        </div>
+      </section>
+
+      <!-- ================= HUNTS ================= -->
+      <section class="view" id="view-hunts" aria-labelledby="h-hunts">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">04</span>
+          <div>
+            <p class="kicker">Instruments / five hypotheses</p>
+            <h1 class="display" id="h-hunts">FIVE <em>instruments</em></h1>
+            <p class="lede">Each family is a console, not a paragraph. Change a threshold, play a cadence, click a node, filter a fingerprint, and watch the evidence follow.</p>
+          </div>
+          <div class="headstats"><div><span>families</span><b>5</b></div><div><span>rules</span><b>12</b></div><div><span>findings</span><b class="magenta">29</b></div></div>
+        </div>
+
+        <div class="subtabs" role="tablist" aria-label="Hunt instruments">
+          <button role="tab" data-hunt="c2" aria-selected="true">01 / C2 · dial</button>
+          <button role="tab" data-hunt="dns" aria-selected="false">02 / DNS · labels</button>
+          <button role="tab" data-hunt="lateral" aria-selected="false">03 / Lateral · graph</button>
+          <button role="tab" data-hunt="exfil" aria-selected="false">04 / Exfil · flow</button>
+          <button role="tab" data-hunt="tls" aria-selected="false">05 / TLS · matrix</button>
+        </div>
+
+        <div class="hunt active" id="hunt-c2" role="tabpanel">
+          <div class="bento">
+            <div class="panel s7">
+              <div class="phead"><span class="ptitle"><b>periodicity dial</b> / inter-arrival</span><button class="btn sm" id="dial-toggle">Pause sweep</button></div>
+              <svg class="chart dial-wrap" id="dial" viewBox="0 0 420 420" role="img" aria-label="Polar histogram of inter-arrival times, peak at 9 seconds"></svg>
+              <div class="metricrow"><div><b>7,046</b><span>flows</span></div><div><b>9.02</b><span>median s</span></div><div><b>0.221</b><span>CV</span></div><div><b>3</b><span>destinations</span></div><div><b>0</b><span>payload</span></div></div>
+              <div class="readout" id="dial-readout"><span>peak bin <b>9.0–10.5 s</b></span><span>268 intervals · hover or click</span></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" id="beacon-play">▶ Play the beacon</button><span class="chip ghost" id="beacon-state">step 0 / 8</span></div>
+            </div>
+            <div class="panel s5 m">
+              <div class="phead"><span class="ptitle"><b>why it is malicious</b></span><span class="chip magenta">C2-001</span></div>
+              <p style="font-size:11px;color:var(--muted)">A beacon is a stable interval with a rare destination and a payload too regular for a human. This one repeats across three public addresses and 22 hours.</p>
+              <ul style="font-size:10px;color:var(--muted);padding-left:14px;margin:0 0 6px">
+                <li><b style="color:var(--ink)">9.02 s median, CV 0.221</b> — narrow enough to be a clock.</li>
+                <li><b style="color:var(--ink)">SYN-only (S0)</b> — attempted contact, not a completed session.</li>
+                <li><b style="color:var(--ink)">One source per destination</b> — rarity removes shared CDNs.</li>
+                <li><b style="color:var(--ink)">7,342 ddns.net queries</b> — a parallel heartbeat.</li>
+              </ul>
+              <div class="controlbox"><b>Benign control.</b> 651 periodic neighbour-discovery groups fail public-unicast, TCP, non-discovery and rarity.</div>
+              <div class="tbl-wrap" style="margin-top:6px"><table><caption>three carriers</caption><thead><tr><th>Destination</th><th class="r">Flows</th><th class="r">CV</th></tr></thead><tbody>
+                <tr><td class="mono">41.108.179.197:1177</td><td class="r">7,046</td><td class="r">0.221</td></tr>
+                <tr><td class="mono">41.104.122.61:1177</td><td class="r">132</td><td class="r">0.221</td></tr>
+                <tr><td class="mono">41.108.189.58:1177</td><td class="r">68</td><td class="r">0.225</td></tr>
+              </tbody></table></div>
+              <div class="rule"><span>connection state</span></div>
+              <div class="bars"><div class="bar"><span>S0</span><span class="track"><span class="fill m" style="--w:100%"></span></span><span class="n">7,046</span></div><div class="bar"><span>SF</span><span class="track"><span class="fill" style="--w:0%"></span></span><span class="n">0</span></div></div>
+              <div class="rule"><span>why not benign</span></div>
+              <p style="font-size:10px;color:var(--muted);margin:0">NTP, OCSP and update checks repeat, but they spread across a band, use discovery ports, or are shared by many sources. None produces three rare destinations on one 9-second cadence.</p>
+              <div class="evchips"><span class="evchip" data-ev="evt_562865adf01594b0">evt_562865adf01594b0</span><span class="evchip" data-ev="evt_c5e1fbc0aef58082">evt_c5e1fbc0aef58082</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hunt" id="hunt-dns" role="tabpanel">
+          <div class="bento">
+            <div class="panel s7">
+              <div class="phead"><span class="ptitle"><b>first-label length</b> / tunnel vs mDNS</span><span class="pnote" id="dns-thresh-label">threshold 20 chars</span></div>
+              <svg class="chart" id="dns-chart" viewBox="0 0 720 280" role="img" aria-label="Histogram of DNS first-label lengths"></svg>
+              <label class="select" style="margin-top:6px"><span>threshold: <b id="dns-thresh" style="color:var(--lime)">20</b> chars</span><input class="slider" id="dns-slider" type="range" min="8" max="64" value="20"></label>
+              <div class="readout" id="dns-readout"></div>
+              <div class="seg" style="margin-top:4px" aria-label="DNS series"><button data-dns-series="both" aria-pressed="true">Both</button><button data-dns-series="tunnel" aria-pressed="false">Tunnel</button><button data-dns-series="benign" aria-pressed="false">mDNS</button></div>
+            </div>
+            <div class="panel s5 m">
+              <div class="phead"><span class="ptitle"><b>shape, not reputation</b></span><span class="chip magenta">DNS-001</span></div>
+              <p style="font-size:11px;color:var(--muted)">The DNSCat2 transfer uses long, high-entropy labels and thousands of unique names. The benign mDNS control stays short and repetitive.</p>
+              <div class="metricrow"><div><b>2,205</b><span>unique</span></div><div><b>33.3</b><span>mean label</span></div><div><b>3.59</b><span>entropy</span></div><div><b>60</b><span>max</span></div></div>
+              <div class="controlbox"><b>Benign control.</b> mDNS: 17 unique names, mean label 12.6, entropy 2.99. No KEY query.</div>
+              <div class="tbl-wrap" style="margin-top:6px"><table><caption>top parents</caption><thead><tr><th>Parent</th><th class="r">Queries</th><th class="r">Unique</th></tr></thead><tbody>
+                <tr><td class="mono">example.attack</td><td class="r">4,419</td><td class="r">2,205</td></tr>
+                <tr><td class="mono">fwupd.org</td><td class="r">8</td><td class="r">1</td></tr>
+              </tbody></table></div>
+              <div class="evchips"><span class="evchip" data-ev="evt_e03b46a66c6e59a7">evt_e03b46a66c6e59a7</span><span class="evchip" data-ev="evt_8319ca2b559b22e8">evt_8319ca2b559b22e8</span></div>
+              <div class="rule"><span>record mix</span></div>
+              <div class="bars" id="dns-qtypes"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hunt" id="hunt-lateral" role="tabpanel">
+          <div class="bento">
+            <div class="panel s7">
+              <div class="phead"><span class="ptitle"><b>lateral graph</b> / observed and rejected</span><span class="pnote">click a node</span></div>
+              <svg class="chart" id="lat-graph" viewBox="0 0 720 320" role="img" aria-label="SMB atsvc open and rejected remote-service probe"></svg>
+              <div class="readout" id="lat-readout"><span>node <b>none</b></span><span>click a host for SMB events</span></div>
+            </div>
+            <div class="panel s5 m">
+              <div class="phead"><span class="ptitle"><b>why this is a precursor</b></span><span class="chip magenta">LAT-001 / 002</span></div>
+              <p style="font-size:11px;color:var(--muted)">The <code>atsvc</code> open is the remote AT scheduler interface. The probe touches four remote-service ports and is rejected end to end.</p>
+              <ul class="evlist" id="lat-events">
+                <li data-ev="evt_aee2bb82f8160778"><span>evt_aee2bb82f8160778</span><span>SMB::FILE_OPEN atsvc</span></li>
+                <li data-ev="evt_721790a7067cb795"><span>evt_721790a7067cb795</span><span>RDP 3389 · REJ</span></li>
+                <li data-ev="evt_6a867fdc7938fbae"><span>evt_6a867fdc7938fbae</span><span>SSH 22 · REJ</span></li>
+                <li data-ev="evt_5c936f581985e5e7"><span>evt_5c936f581985e5e7</span><span>SMB 445 · REJ</span></li>
+              </ul>
+              <div class="controlbox"><b>Benign control.</b> SMB read/write baselines open ordinary files. The benign capture has zero internal remote-service pairs.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hunt" id="hunt-exfil" role="tabpanel">
+          <div class="bento">
+            <div class="panel s7">
+              <div class="phead"><span class="ptitle"><b>exfiltration flow</b> / name volume</span><button class="btn sm" id="exfil-play">▶ Play transfer</button></div>
+              <svg class="chart" id="exfil-chart" viewBox="0 0 720 300" role="img" aria-label="DNS exfiltration lanes with animated packets"></svg>
+              <div class="readout" id="exfil-readout"><span>lane <b>both</b></span><span>2,309 queries · 108,287 name chars</span></div>
+            </div>
+            <div class="panel s5 m">
+              <div class="phead"><span class="ptitle"><b>data, not just queries</b></span><span class="chip magenta">EXFIL-001 / 002</span></div>
+              <p style="font-size:11px;color:var(--muted)">A tunnel can be small per query. The signal is name volume: unique names and total name characters, not the enclosing UDP bytes.</p>
+              <div class="metricrow"><div><b>2,205</b><span>unique</span></div><div><b>108,287</b><span>name chars</span></div><div><b>104</b><span>KEY</span></div></div>
+              <div class="controlbox"><b>Benign control.</b> The benign large download is inbound. No benign capture contains a KEY query; mDNS is three orders of magnitude below the floor.</div>
+              <div class="evchips"><span class="evchip" data-ev="evt_6d98eab53f894749">evt_6d98eab53f894749</span><span class="evchip" data-ev="evt_98b9cd15e3ec2708">evt_98b9cd15e3ec2708</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hunt" id="hunt-tls" role="tabpanel">
+          <div class="bento">
+            <div class="panel s7">
+              <div class="phead"><span class="ptitle"><b>JA3 matrix</b> / fingerprint × version</span><span class="pnote" id="tls-readout">2,570 flows · 1 host</span></div>
+              <div class="toolbar" style="margin:0 0 6px"><fieldset class="seg" aria-label="SNI filter"><button data-sni="all" aria-pressed="true">All</button><button data-sni="no" aria-pressed="false">No SNI</button><button data-sni="yes" aria-pressed="false">SNI</button></fieldset></div>
+              <div class="matrix" id="tls-matrix"></div>
+              <div class="legend" style="margin-top:6px"><span><i style="background:var(--magenta)"></i>malicious</span><span><i style="background:var(--violet)"></i>policy</span><span><i style="background:var(--line)"></i>common client</span></div>
+            </div>
+            <div class="panel s5 m">
+              <div class="phead"><span class="ptitle"><b>rare fingerprint, no name</b></span><span class="chip magenta">TLS-001</span></div>
+              <p style="font-size:11px;color:var(--muted)">2,570 flows share one JA3, speak TLS 1.0, and never present SNI. Chrome, OpenJDK and Facebook do the opposite.</p>
+              <div class="controlbox"><b>Benign-policy boundary.</b> TLS-002 fires on two benign legacy clients, deliberately, to show where a policy rule would be noisy.</div>
+              <div class="tbl-wrap" style="margin-top:6px"><table><caption>fingerprints</caption><thead><tr><th>JA3</th><th class="r">Flows</th><th>SNI</th></tr></thead><tbody>
+                <tr><td class="mono">31e9eb10…f5fbc4</td><td class="r">2,570</td><td>no</td></tr>
+                <tr><td class="mono">a607f3a5…f36c8367</td><td class="r">4</td><td>yes</td></tr>
+                <tr><td class="mono">9d33d820…f4cd3c</td><td class="r">3</td><td>yes</td></tr>
+              </tbody></table></div>
+              <div class="evchips"><span class="evchip" data-ev="evt_f1b932e17ab81bee">evt_f1b932e17ab81bee</span><span class="evchip" data-ev="evt_0604772100e5dff5">evt_0604772100e5dff5</span></div>
+              <div class="rule"><span>version mix</span></div>
+              <div class="bars" id="tls-versions"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DETECTIONS ================= -->
+      <section class="view" id="view-detections" aria-labelledby="h-detections">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">05</span>
+          <div>
+            <p class="kicker">Rule surface / workbench</p>
+            <h1 class="display" id="h-detections">RULE <em>surface</em></h1>
+            <p class="lede">Twelve rules against sixteen captures: a heatmap of where they fire, then the findings with the query, metrics, event ids and benign control.</p>
+          </div>
+          <div class="headstats"><div><span>rules</span><b>12</b></div><div><span>validated</span><b class="lime">11</b></div><div><span>policy</span><b class="violet">1</b></div></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="fg"><span>family</span><div class="seg" id="det-fam"><button data-fam="" aria-pressed="true">All</button><button data-fam="c2" aria-pressed="false">C2</button><button data-fam="dns" aria-pressed="false">DNS</button><button data-fam="lateral" aria-pressed="false">Lateral</button><button data-fam="exfil" aria-pressed="false">Exfil</button><button data-fam="tls" aria-pressed="false">TLS</button></div></div>
+          <div class="fg"><span>verdict</span><div class="seg" id="det-verdict"><button data-verdict="" aria-pressed="true">All</button><button data-verdict="malicious" aria-pressed="false">Malicious</button><button data-verdict="benign-policy" aria-pressed="false">Policy</button></div></div>
+          <div class="fg"><span>control</span><div class="seg" id="det-control"><button data-control="" aria-pressed="true">All</button><button data-control="validated" aria-pressed="false">Validated</button><button data-control="policy" aria-pressed="false">Policy</button></div></div>
+          <span class="chip ghost" id="det-count">14 findings</span>
+        </div>
+
+          <div class="panel s12">
+          <div class="phead"><span class="ptitle"><b>rule heatmap</b> / rule × capture</span><span class="pnote">click a cell to filter the workbench</span></div>
+          <div class="heat-wrap"><div class="heat" id="det-heat"></div></div>
+          <div class="legend" style="margin-top:6px"><span><i style="background:var(--lime)"></i>1</span><span><i style="background:var(--violet)"></i>2</span><span><i style="background:var(--magenta)"></i>3+</span><span><i style="background:#0A0F0D;border:1px solid var(--line)"></i>0</span></div>
+        </div>
+
+        <div class="bento rowgap">
+          <div class="panel s12"><div id="det-list"></div></div>
+        </div>
+      </section>
+
+      <!-- ================= FLOWS ================= -->
+      <section class="view" id="view-flows" aria-labelledby="h-flows">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">06</span>
+          <div>
+            <p class="kicker">Evidence explorer / query console</p>
+            <h1 class="display" id="h-flows">EVENT <em>explorer</em></h1>
+            <p class="lede">Query the review sample with a small console, walk rows with the keyboard, open provenance, copy the event link, and jump to the same id in the handoff.</p>
+          </div>
+          <div class="headstats"><div><span>sample</span><b>1,906</b></div><div><span>corpus</span><b>493,620</b></div><div><span>finding events</span><b class="lime">all</b></div></div>
+        </div>
+
+        <div class="panel s12">
+          <div class="phead"><span class="ptitle"><b>query console</b> / kind: label: capture:</span><span class="pnote" id="flow-count">80 rows</span></div>
+          <input class="search" id="flow-query" style="width:100%;min-width:0" placeholder='kind:tls label:malicious "41.108"  — try kind:, label:, capture:, family:' aria-label="Query events">
+          <div class="evchips" id="flow-tokens"></div>
+          <div class="bars" id="flow-kinds" style="margin-top:8px"></div>
+        </div>
+
+        <div class="bento rowgap">
+          <div class="panel s12">
+            <div class="tbl-wrap" style="max-height:58vh">
+              <table id="flow-table">
+                <caption>Normalized event review sample · every finding event included</caption>
+                <thead><tr><th>Event</th><th>Time</th><th>Capture</th><th>Kind</th><th>Actor</th><th>Target</th><th>Label</th></tr></thead>
+                <tbody id="flow-body"></tbody>
+              </table>
+            </div>
+            <div class="readout"><span>↑ ↓ move · Enter open · Esc close</span><span>selected id stays in the URL</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TIMELINE ================= -->
+      <section class="view" id="view-timeline" aria-labelledby="h-timeline">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">07</span>
+          <div>
+            <p class="kicker">Time / normalized lanes</p>
+            <h1 class="display" id="h-timeline">SIGNAL <em>over time</em></h1>
+            <p class="lede">Each lane is a capture normalized to its own window. Play the findings, brush a range, focus one capture, and read the marker table as the text alternative.</p>
+          </div>
+          <div class="headstats"><div><span>lanes</span><b>12</b></div><div><span>markers</span><b class="magenta">8</b></div><div><span>clock</span><b>per capture</b></div></div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn primary" id="tl-play">▶ Play the signal</button>
+          <button class="btn" id="tl-step">Step →</button>
+          <button class="btn" id="tl-reset">Reset</button>
+          <label class="select"><span>focus lane</span><select id="tl-focus"><option value="">all lanes</option></select></label>
+          <label class="select" style="min-width:180px"><span>zoom window: <b id="tl-zoom-label">100%</b></span><input class="slider" id="tl-zoom" type="range" min="20" max="100" value="100"></label>
+          <span class="chip ghost" id="tl-state">marker 0 / 8</span>
+          <span class="micro" style="margin-left:auto">drag the track to brush</span>
+        </div>
+
+        <div class="panel s12">
+          <div class="tl" id="tl-track"><div id="tl-lanes"></div><div class="tlbrush" id="tl-brush" hidden></div><div class="tlhead" id="tl-head" hidden></div><div class="tlaxis"><span></span><div><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div></div>
+          <div class="readout" id="tl-readout"><span>selected <b>none</b></span><span>play or hover a marker</span></div>
+        </div>
+
+        <div class="tbl-wrap rowgap">
+          <table><caption>Finding markers in time order · text alternative</caption><thead><tr><th>#</th><th>Rule</th><th>Capture</th><th class="r">Position</th><th class="r">Events</th><th>Event id</th></tr></thead><tbody id="tl-table"></tbody></table>
+        </div>
+      </section>
+
+      <!-- ================= REPORTS ================= -->
+      <section class="view" id="view-reports" aria-labelledby="h-reports">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">08</span>
+          <div>
+            <p class="kicker">Long form / evidence rail</p>
+            <h1 class="display" id="h-reports">THE <em>argument</em></h1>
+            <p class="lede">Three reports, one reading rail, and an evidence object beside every claim. The only view where prose is the instrument; the citations still resolve.</p>
+          </div>
+          <div class="headstats"><div><span>reports</span><b>3</b></div><div><span>cited</span><b>26</b></div><div><span>limits</span><b>stated</b></div></div>
+        </div>
+
+        <div class="reportshell">
+          <aside class="toc" aria-label="Report contents">
+            <a href="#r-hyp" class="on">Hypothesis</a><a href="#r-method">Method</a><a href="#r-beacon">The beacon</a><a href="#r-benign">What was benign</a><a href="#r-verdict">Verdict</a><a href="#r-limits">Limits</a>
+            <p class="micro" id="rep-pct" style="margin-top:8px">0% read</p>
+          </aside>
+          <div class="reportscroll" id="rep-scroll">
+            <div class="progress"><i id="rep-progress"></i></div>
+            <article class="reportbody">
+              <p class="micro" style="color:var(--lime)">Hunt 01 · the 9-second carrier</p>
+              <h2 id="r-hyp">Hypothesis</h2>
+              <p>A beacon is not defined by a destination or a port. It is defined by a stable interval, a repeated destination, and a payload pattern too regular for a human. The null hypothesis is the opposite: NTP, OCSP, telemetry and local discovery are all periodic.</p>
+              <h2 id="r-method">Method</h2>
+              <p>Zeek 9.0.1 (JA3 enabled) and Suricata 8.0.8 with ET Open parse the corpus. Flows are grouped by capture, source, destination and destination port; the interval distribution is measured, then destination rarity is checked across the corpus.</p>
+              <div class="evcard">
+                <p class="micro">evidence object · C2-001</p>
+                <div class="row"><span>capture</span><b>ctu6-malware-1</b></div>
+                <div class="row"><span>flows</span><b>7,046 · median 9.02 s · CV 0.221</b></div>
+                <div class="row"><span>event</span><b>evt_562865adf01594b0</b></div>
+                <div class="acts"><button class="btn sm" data-find="C2-001">Open finding</button><button class="btn sm" data-ev="evt_562865adf01594b0">Open flow</button></div>
+              </div>
+              <h2 id="r-beacon">The beacon</h2>
+              <p>The host opens 7,046 TCP connections to a single public endpoint. Every connection is S0: a SYN with no completed handshake and no payload. Two alternates share the same cadence. In the same capture, the host resolves a dynamic-DNS parent 7,342 times with one unique name.</p>
+              <h2 id="r-benign">What was benign</h2>
+              <p>The benign control is not a hand-wave. It contains 651 periodic neighbour-discovery groups that fail the public-unicast, TCP, non-discovery and rarity filters. Ordinary search POSTs use one URI and status 204; the C2 tasking rotates URI hashes and returns 200.</p>
+              <h2 id="r-verdict">Verdict</h2>
+              <p><b>Malicious, high confidence.</b> The capture proves repeated attempted contact, not a completed session; that distinction is recorded in the alert and the response guidance.</p>
+              <h2 id="r-limits">Limits</h2>
+              <p>One capture, one sensor vantage point. The CTU clock is relative and rebased. No host telemetry. No production precision or recall is claimed.</p>
+              <div class="citebar" id="rep-cites"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HANDOFF ================= -->
+      <section class="view" id="view-handoff" aria-labelledby="h-handoff">
+        <div class="vhead">
+          <span class="vindex" aria-hidden="true">09</span>
+          <div>
+            <p class="kicker">Contract / Penumbra v1.1</p>
+            <h1 class="display" id="h-handoff">THE <em>contract</em></h1>
+            <p class="lede">One alert, one evidence manifest, one capture record. Every alert id exists in the evidence; every observed edge cites its events; the v1 sample still validates.</p>
+          </div>
+          <div class="headstats"><div><span>revision</span><b>1.1</b></div><div><span>events</span><b>26</b></div><div><span>edges</span><b class="lime">2</b></div></div>
+        </div>
+
+        <div class="bento">
+          <div class="panel s7">
+            <div class="phead"><span class="ptitle"><b>validation checklist</b></span><span class="chip lime">all pass</span></div>
+            <ul class="checks" id="ho-checks"></ul>
+            <label class="compare"><input type="checkbox" id="ho-compare"> Compare to Apsis v1</label>
+            <div class="tbl-wrap"><table><caption>v1 compatibility</caption><thead><tr><th>contract</th><th>v1</th><th>v1.1</th></tr></thead><tbody>
+              <tr><td>alert</td><td class="mono">penumbra.alert/v1</td><td class="mono">+ revision 1.1</td></tr>
+              <tr><td>evidence</td><td class="mono">penumbra.evidence/v1</td><td class="mono">+ revision 1.1</td></tr>
+              <tr class="apsisrow"><td>Apsis v1 fixture</td><td class="mono">valid</td><td class="mono">still valid</td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="panel s5 v">
+            <div class="phead"><span class="ptitle"><b>capture provenance</b></span><span class="chip ghost">sha256</span></div>
+            <dl class="mono" style="display:grid;grid-template-columns:88px 1fr;gap:5px 8px;font-size:7.5px;margin:0">
+              <dt style="color:var(--dim)">capture</dt><dd style="margin:0">ctu6-malware-1</dd>
+              <dt style="color:var(--dim)">licence</dt><dd style="margin:0">CC-BY-4.0</dd>
+              <dt style="color:var(--dim)">sha256</dt><dd style="margin:0;word-break:break-all">e09df1ac62d9753ed2360373915427432292192dc06e20572e45716a2932c8ce</dd>
+              <dt style="color:var(--dim)">window</dt><dd style="margin:0">2026-11-02 → 11-07 (rebased)</dd>
+              <dt style="color:var(--dim)">sensors</dt><dd style="margin:0">Zeek 9.0.1 · Suricata 8.0.8</dd>
+              <dt style="color:var(--dim)">retention</dt><dd style="margin:0">derived metadata only</dd>
+            </dl>
+            <div class="evchips"><span class="evchip" data-copy="e09df1ac62d9753ed2360373915427432292192dc06e20572e45716a2932c8ce">copy sha256</span><span class="evchip" data-copy="python -m limen.validate">copy validate</span></div>
+            <div class="rule"><span>what v1.1 adds</span></div>
+            <ul style="font-size:10px;color:var(--muted);margin:0;padding-left:14px">
+              <li><b style="color:var(--ink)">flow.suspicious</b> — a network kind beside the path kinds.</li>
+              <li><b style="color:var(--ink)">capture + sensor</b> — account is optional for flow findings.</li>
+              <li><b style="color:var(--ink)">event_ids on every edge</b> — an observed route cites its events.</li>
+              <li><b style="color:var(--ink)">parser + retention</b> — every event carries provenance.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bento rowgap">
+          <div class="panel s12">
+            <div class="phead"><span class="ptitle"><b>payloads</b> / schema tree</span><span class="pnote" id="ho-name">alert.json</span></div>
+            <div class="schema">
+              <div class="tree" id="ho-tree" role="tablist" aria-label="Handoff payloads"></div>
+              <div class="jsonpane"><pre id="ho-json"><code></code></pre><div style="display:flex;gap:5px;margin-top:6px"><button class="btn sm" id="ho-copy">Copy JSON</button><button class="btn sm" data-go="reports">Open report</button></div></div>
+            </div>
+            <div class="evchips" id="ho-events"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Detail">
+  <div class="dhead"><span class="dtitle" id="dtitle">Detail</span><button class="close" id="dclose" aria-label="Close">×</button></div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="palbox">
+    <input class="palinput" id="pal-input" placeholder="Jump to a view, rule, capture, or finding…" aria-label="Command">
+    <div class="pallist" id="pal-list"></div>
+    <div class="palfoot"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span><span>⌘K toggle</span></div>
+  </div>
+</div>
+
+<div class="help" id="help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="helpbox">
+    <h3>Keyboard map</h3>
+    <div class="keys">
+      <div><span>Views</span><kbd>1</kbd>–<kbd>9</kbd></div>
+      <div><span>Command palette</span><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd></div>
+      <div><span>Focus query</span><kbd>/</kbd></div>
+      <div><span>Shortcuts</span><kbd>?</kbd></div>
+      <div><span>Close overlay</span><kbd>Esc</kbd></div>
+      <div><span>Flow rows</span><kbd>↑</kbd><kbd>↓</kbd></div>
+      <div><span>Open row</span><kbd>Enter</kbd></div>
+      <div><span>Share view</span><kbd>⌘⇧L</kbd></div>
+    </div>
+    <p class="micro" style="margin-top:10px">Prototype only. Chart shapes are illustrative; headline values and findings are real.</p>
+    <button class="btn sm" data-close-help style="margin-top:8px">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="micro" style="padding:16px">The prototype needs JavaScript for its instruments; the static tables are the fallback.</p></noscript>
+<script src="deck.js?v=10"></script>
+</body>
+</html>

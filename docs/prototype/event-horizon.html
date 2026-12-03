@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#040308">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>Limen — Event Horizon</title>
+  <meta name="description" content="Limen: an event-horizon console for network threat hunting. Thirty-five public captures, 493,620 events, twelve rules, and one delivered Penumbra handoff.">
+  <link rel="icon" href="../../dashboard/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="event-horizon.css?v=12">
+  <script>document.documentElement.className = "js";</script>
+</head>
+<body data-mode="signal">
+  <a class="skip" href="#signal">Skip to the console</a>
+  <h1 class="sr-only">Limen — event horizon, network threat hunting</h1>
+
+  <canvas id="tunnel" aria-hidden="true"></canvas>
+  <div class="aura" aria-hidden="true"></div>
+  <div class="scan" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="hud-top">
+    <a class="brand" href="#signal">LIMEN</a>
+    <span class="hud-div">//</span>
+    <span class="hud-sub">EVENT HORIZON</span>
+    <span class="hud-live"><i></i>LIVE</span>
+    <span id="utc">--:--:-- UTC</span>
+    <span id="mode-code">MODE 01 / 09</span>
+  </header>
+
+  <main class="deck">
+    <div class="stage" id="stage">
+      <svg id="radial" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+      <div class="gates" id="gates"></div>
+      <div class="core" aria-live="polite">
+        <span class="core-value" id="core-value">493,620</span>
+        <span class="core-label" id="core-label">NORMALIZED EVENTS</span>
+        <span class="core-freq" id="core-freq">40 HZ</span>
+      </div>
+    </div>
+
+    <section class="scene is-active" id="signal" data-index="0" data-name="SIGNAL" data-freq="40 HZ">
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>01</b> / 09 · CORPUS</p>
+        <h2 class="scene-title">SIGNAL</h2>
+        <p class="scene-brief">The threshold where traffic becomes evidence. Thirty-five public captures normalized to 493,620 events.</p>
+        <div class="detail" id="detail-signal"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="captures" data-index="1" data-name="CAPTURES" data-freq="80 HZ" hidden>
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>02</b> / 09 · LEDGER</p>
+        <h2 class="scene-title">CAPTURES</h2>
+        <p class="scene-brief">Source, licence, hash, window, and parser for every public trace. Select a radial bar to inspect the capture.</p>
+        <div class="detail" id="detail-captures"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="noise" data-index="2" data-name="NOISE" data-freq="160 HZ" hidden>
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>03</b> / 09 · SURVEY</p>
+        <h2 class="scene-title">NOISE</h2>
+        <p class="scene-brief">Protocol mix and talker concentration. The field a rule has to interrupt before it can find the signal.</p>
+        <div class="detail" id="detail-noise"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="hunt" data-index="3" data-name="HUNT" data-freq="320 HZ" hidden>
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>04</b> / 09 · HYPOTHESES</p>
+        <h2 class="scene-title">HUNT</h2>
+        <p class="scene-brief">Five questions. Each ends in rules, a benign control, and findings that can be replayed from the capture.</p>
+        <div class="detail" id="detail-hunt"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="rules" data-index="4" data-name="RULES" data-freq="640 HZ" hidden>
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>05</b> / 09 · DETECTIONS</p>
+        <h2 class="scene-title">RULES</h2>
+        <p class="scene-brief">Behavioural claims with parameters, matched events, and a benign control. Select a node in the constellation.</p>
+        <div class="detail" id="detail-rules"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="flow" data-index="5" data-name="FLOW" data-freq="1.2 KHZ" hidden>
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>06</b> / 09 · REVIEW SAMPLE</p>
+        <h2 class="scene-title">FLOW</h2>
+        <p class="scene-brief">Duration against volume, sampled across the review set. Colour is the verdict; the particle field is the surface.</p>
+        <div class="detail" id="detail-flow"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="time" data-index="6" data-name="TIME" data-freq="2.4 KHZ" hidden>
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>07</b> / 09 · TIMELINE</p>
+        <h2 class="scene-title">TIME</h2>
+        <p class="scene-brief">Thirty-five capture ribbons over normalized time. The clock is rebased; the finding markers are not.</p>
+        <div class="detail" id="detail-time"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="argument" data-index="7" data-name="ARGUMENT" data-freq="4.8 KHZ" hidden>
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>08</b> / 09 · TRANSMISSIONS</p>
+        <h2 class="scene-title">ARGUMENT</h2>
+        <p class="scene-brief">Three transmissions, readable in place: two hunts and one walkthrough. Each carries its method, findings, limits, and replay notes.</p>
+        <div class="detail" id="detail-argument"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="contract" data-index="8" data-name="CONTRACT" data-freq="9.6 KHZ" hidden>
+      <div class="scene-copy">
+        <p class="scene-kicker"><b>09</b> / 09 · HANDOFF</p>
+        <h2 class="scene-title">CONTRACT</h2>
+        <p class="scene-brief">One host, two observed behaviours, one capture. The manifest, validation, and provenance stay in the console.</p>
+        <div class="detail" id="detail-contract"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="spectrum" aria-label="Nine signal bands">
+    <div class="scope">
+      <svg id="scope-svg" viewBox="0 0 1600 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <i class="scope-cursor" id="scope-cursor" aria-hidden="true"></i>
+    </div>
+    <div class="bands" id="bands"></div>
+  </nav>
+
+  <div class="tip" id="tip" aria-hidden="true"></div>
+
+  <div class="reader" id="reader" hidden>
+    <div class="reader-scrim" data-reader-close></div>
+    <article class="reader-panel" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+      <header class="reader-head">
+        <div>
+          <p class="reader-kicker" id="reader-kicker">TRANSMISSION / IN-CONSOLE EDITION</p>
+          <h2 id="reader-title">REPORT</h2>
+        </div>
+        <button class="reader-close" id="reader-close" type="button">CLOSE <span aria-hidden="true">×</span></button>
+      </header>
+      <div class="reader-body">
+        <nav class="reader-toc" id="reader-toc" aria-label="Report sections"></nav>
+        <div class="reader-doc" id="reader-doc"></div>
+      </div>
+    </article>
+  </div>
+
+  <script src="horizon-data.js?v=12"></script>
+  <script src="event-horizon.js?v=12"></script>
+</body>
+</html>

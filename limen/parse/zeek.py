@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 PARSER = "zeek/9.0.1"
@@ -58,7 +58,7 @@ def to_float(value: str | None) -> float:
 
 
 def iso(ts: float) -> str:
-    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    return datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
 def read_log(path: Path):
@@ -73,7 +73,7 @@ def read_log(path: Path):
                 continue
             row = next(csv.reader([line], delimiter="\t"))
             if len(row) == len(fields):
-                yield dict(zip(fields, row))
+                yield dict(zip(fields, row, strict=False))
 
 
 def conn_index(path: Path) -> dict[str, dict]:

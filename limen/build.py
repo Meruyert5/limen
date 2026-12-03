@@ -10,7 +10,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from .parse.normalize import normalize_capture, read_events
+from .parse.normalize import normalize_capture
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "capture" / "sources.json"

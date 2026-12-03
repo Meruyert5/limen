@@ -24,7 +24,7 @@ Limen is a portfolio lab, not a production detector. This page states what the c
 | Malicious findings | 27 |
 | Benign-policy findings | 2 |
 | ATT&CK techniques | 12 |
-| Tests | 184 |
+| Tests | 188 |
 
 The event counts come from `data/manifest.json`. The finding counts come from `data/detections.json`. Both are generated from the committed event files and checked by `python -m limen.build --check` and `python -m limen.detect.engine --check`.
 
@@ -75,7 +75,7 @@ The "validated" status means at least one malicious capture fired and no benign 
 - **Raw PCAPs.** The raw files are not committed. A reviewer who wants to replay must run `capture.fetch` and `capture.sensors`, or use the committed event files.
 - **Name collision.** Limen is also a word in other contexts. The repository uses the name as a working portfolio identity, not a trademark claim.
 
-## Why 184 tests
+## Why 188 tests
 
 The suite is not a coverage percentage. It is a set of checks that the evidence pipeline still means what it says:
 
@@ -87,7 +87,7 @@ The suite is not a coverage percentage. It is a set of checks that the evidence 
 - 25 handoff tests: schemas, ids, edges, capture hash, case, response, Apsis regression.
 - 18 corpus tests: counts, kinds, labels, event samples, redaction, full integrity check.
 - 7 report tests: numbers, citations, limits, generated-report drift.
-- 14 site tests: nine pages, one h1, SEO metadata, CSP, local assets, no third-party scripts, flow-sample coverage, schema copies, report TOC.
+- 18 site tests: nine pages, one h1, SEO and social metadata, CSP, local assets, no third-party scripts, flow-sample coverage, schema copies, report TOC, handoff convergence figure, delivery status, manifest and icons.
 
 ## Reproduce the evaluation
 

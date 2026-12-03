@@ -11,7 +11,6 @@ import argparse
 import hashlib
 import json
 import shutil
-import sys
 import tarfile
 import tempfile
 import urllib.request

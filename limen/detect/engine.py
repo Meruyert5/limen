@@ -15,7 +15,7 @@ import json
 import math
 import statistics
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -31,7 +31,7 @@ REMOTE_PORTS = {22, 139, 445, 3389, 5985, 5986}
 
 
 def iso(ts: float) -> str:
-    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    return datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
 def public_ip(value: str) -> bool:
@@ -191,7 +191,7 @@ def periodic_flow(rule: dict, meta: dict, by_kind: dict, index: dict) -> list[di
         if len(events) < p["min_flows"]:
             continue
         times = sorted(e["ts"] for e in events)
-        intervals = [b - a for a, b in zip(times, times[1:]) if b > a]
+        intervals = [b - a for a, b in zip(times, times[1:], strict=False) if b > a]
         if len(intervals) < p["min_flows"] - 1:
             continue
         mean = statistics.fmean(intervals)

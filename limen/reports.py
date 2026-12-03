@@ -108,8 +108,6 @@ def render_report_c2(detections: dict, sources: dict) -> str:
     c2_003 = find(detections, "C2-003")
     tls_001 = find(detections, "TLS-001")
     tls_002 = [f for f in detections["findings"] if f["rule_id"] == "TLS-002"]
-    cap = capture(sources, "ctu6-malware-1")
-    controls = {c["rule_id"]: c for c in detections["controls"]}
     summary_rows = []
     for finding in c2_001 + c2_002 + [c2_003, tls_001] + tls_002:
         summary_rows.append([
@@ -260,7 +258,6 @@ def render_report_dns_lateral(detections: dict, sources: dict) -> str:
     exfil_002 = [f for f in detections["findings"] if f["rule_id"] == "EXFIL-002"]
     lat_001 = find(detections, "LAT-001")
     lat_002 = find(detections, "LAT-002")
-    controls = {c["rule_id"]: c for c in detections["controls"]}
     summary_rows = []
     for finding in dns_001 + dns_002 + dns_003 + exfil_001 + exfil_002 + [lat_001, lat_002]:
         summary_rows.append([

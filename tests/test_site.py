@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
@@ -126,3 +125,44 @@ def test_no_raw_capture_links(site):
 def test_data_json(site):
     for path in (site / "assets" / "data").glob("*.json"):
         json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_social_metadata(site):
+    for name in PAGES:
+        text = (site / name).read_text(encoding="utf-8")
+        assert 'property="og:image"' in text
+        assert 'property="og:image:alt"' in text
+        assert 'name="twitter:card" content="summary_large_image"' in text
+        assert 'name="twitter:image"' in text
+        assert 'rel="manifest"' in text
+        assert 'rel="apple-touch-icon"' in text
+
+
+def test_social_assets(site):
+    for name in ("og.png", "favicon.svg", "icon-32.png", "icon-192.png", "apple-touch-icon.png", "site.webmanifest"):
+        assert (site / "assets" / name).exists(), name
+    manifest = json.loads((site / "assets" / "site.webmanifest").read_text(encoding="utf-8"))
+    assert manifest["name"].startswith("Limen")
+    assert any(icon["sizes"] == "192x192" for icon in manifest["icons"])
+
+
+def test_handoff_figure(site):
+    text = (site / "handoff.html").read_text(encoding="utf-8")
+    assert 'id="handoff-map"' in text
+    assert "handoff-node" in text
+    assert "handoff-event" in text
+    assert 'id="handoff-readout"' in text
+    assert 'data-handoff-tab="evidence"' in text
+    assert "Delivered to Penumbra" in text
+    assert "8066029" in text
+    assert "integrations/network" in text
+    assert "PCAP volume, not a ranking" in text
+
+
+def test_delivery_status(root):
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    handoff = (root / "handoff" / "README.md").read_text(encoding="utf-8")
+    for text in (readme, handoff):
+        assert "8066029" in text
+        assert "integrations/network" in text
+        assert "Delivered to Penumbra" in text

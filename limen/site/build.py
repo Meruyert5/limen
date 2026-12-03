@@ -513,6 +513,83 @@ def build_handoff() -> dict:
         ("Observed route", "pass", "the one-hop route edge is observed"),
         ("Apsis v1 regression", "pass", "the v1 alert and evidence still validate against the v1.1 copies"),
     ]
+
+    event_rows = []
+    for event in evidence["events"]:
+        query = event.get("query", "")
+        edge = "e0" if query == "C2-001" else "e1" if query == "C2-003" else "ids"
+        event_rows.append({
+            "id": event["id"],
+            "time": event["time"],
+            "actor": event["actor"],
+            "action": event["action"],
+            "target": event["target"],
+            "query": query,
+            "parser": event["parser"],
+            "kind": event.get("kind", ""),
+            "label": event.get("label", ""),
+            "edge": edge,
+        })
+
+    edge_by_id = {e["id"]: e for e in evidence["edges"]}
+    event_groups = []
+    for group_id, label, chip, technique in (
+        ("e0", "C2 carrier", "alarm", "T1071.001"),
+        ("e1", "DNS heartbeat", "amber", "T1568.002"),
+        ("ids", "IDS corroboration", "verified", "SURICATA"),
+    ):
+        events = [row for row in event_rows if row["edge"] == group_id]
+        if not events:
+            continue
+        edge = edge_by_id.get(group_id, {})
+        event_groups.append({
+            "id": group_id,
+            "label": label,
+            "chip": chip,
+            "technique": technique,
+            "count": len(events),
+            "flows": edge.get("count", len(events)),
+            "source": edge.get("source", events[0]["actor"]),
+            "target": edge.get("target", events[0]["target"]),
+            "events": events,
+        })
+
+    flow = alert["flow"]
+    flow_edge = edge_by_id.get("e0", {})
+    dns_edge = edge_by_id.get("e1", {})
+    nodes = [
+        {
+            "id": "capture",
+            "title": capture["id"],
+            "sub": f"{len(event_rows)} cited events",
+            "detail": f"{capture['license']['spdx']} · {capture['sensor']['zeek']} / {capture['sensor']['suricata']}",
+        },
+        {
+            "id": "host",
+            "title": flow["src_ip"],
+            "sub": "beaconing host",
+            "detail": f"{flow['flows']:,} SYN-only flows · 9.02 s median · CV 0.221",
+        },
+        {
+            "id": "c2",
+            "title": f"{flow['dst_ip']}:{flow['dst_port']}",
+            "sub": f"{flow['flows']:,} flows",
+            "detail": "e0 · T1071.001 · zero payload · S0",
+        },
+        {
+            "id": "dns",
+            "title": "ddns.net:53",
+            "sub": f"{dns_edge.get('count', 0):,} queries",
+            "detail": "e1 · T1568.002 · one unique name · parallel heartbeat",
+        },
+        {
+            "id": "ids",
+            "title": "Suricata DYN_DNS",
+            "sub": f"{flow_edge.get('count', 0):,}-flow carrier",
+            "detail": "one corroborating IDS alert · contextual, not the verdict",
+        },
+    ]
+
     return {
         "alert": alert,
         "evidence": evidence,
@@ -521,10 +598,13 @@ def build_handoff() -> dict:
         "evidence_json": json.dumps(evidence, indent=2),
         "capture_json": json.dumps(capture, indent=2),
         "checks": checks,
-        "event_rows": [
-            {"id": e["id"], "time": e["time"], "actor": e["actor"], "action": e["action"], "target": e["target"], "query": e.get("query", ""), "parser": e["parser"]}
-            for e in evidence["events"]
-        ],
+        "event_rows": event_rows,
+        "event_groups": event_groups,
+        "nodes": nodes,
+        "flow": flow,
+        "flow_edge": flow_edge,
+        "dns_edge": dns_edge,
+        "event_count": len(event_rows),
         "edges": evidence["edges"],
     }
 
@@ -562,6 +642,11 @@ def build_pages(corpus: dict, out: Path) -> None:
         "repo": "https://github.com/Meruyert5/limen",
         "penumbra": "https://meruyert5.github.io/penumbra/",
         "apsis": "https://meruyert5.github.io/apsis/",
+        "base_url": BASE_URL,
+        "delivery_commit": "8066029",
+        "delivery_url": "https://github.com/Meruyert5/penumbra/tree/main/integrations/network",
+        "delivery_commit_url": "https://github.com/Meruyert5/penumbra/commit/8066029",
+        "scale_url": "https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md#scale-is-not-one-number",
     }
 
     pages = [

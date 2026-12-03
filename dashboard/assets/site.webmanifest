@@ -1,0 +1,29 @@
+{
+  "name": "Limen — the edge of the signal",
+  "short_name": "Limen",
+  "description": "A reproducible network threat-hunting lab: public captures, derived telemetry, cited events, and a validated Penumbra handoff.",
+  "start_url": "/limen/",
+  "scope": "/limen/",
+  "display": "standalone",
+  "background_color": "#0a0e0f",
+  "theme_color": "#0a0e0f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

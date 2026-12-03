@@ -39,7 +39,7 @@ Expected counts:
 - 493,620 events.
 - 29 findings: 27 malicious, 2 benign-policy.
 - 12 rules, 5 families, 12 techniques.
-- 184 tests.
+- 188 tests.
 
 The committed `data/manifest.json`, `data/detections.json`, reports, and handoff are generated from these commands.
 

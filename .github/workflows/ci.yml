@@ -24,6 +24,7 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
       - run: python -m pytest -q
 
   evidence:
@@ -80,15 +81,32 @@ jobs:
           node-version: "22"
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m limen.site.build
-      - run: npm install --global lighthouse
-      - name: Audit the overview
+      - run: npm install --global lighthouse@13.6.0
+      - name: Audit nine views and one report
         run: |
           python -m http.server 8765 --bind 127.0.0.1 --directory site &
           SERVER=$!
           sleep 3
-          lighthouse http://127.0.0.1:8765/ \
-            --only-categories=accessibility,best-practices,seo \
-            --chrome-flags="--headless --no-sandbox --disable-gpu" \
-            --output=json --output-path=./lighthouse.json --quiet
-          node -e "const r=require('./lighthouse.json'); const want=['accessibility','best-practices','seo']; let ok=true; for (const k of want) { const s=r.categories[k].score; console.log(k, s); if (s < 1) ok=false; } if (!ok) process.exit(1);"
+          for page in index captures survey hunts detections flows timeline reports handoff report-01; do
+            lighthouse "http://127.0.0.1:8765/${page}.html" \
+              --only-categories=accessibility,best-practices,seo \
+              --chrome-flags="--headless --no-sandbox --disable-gpu" \
+              --output=json --output-path="./lh-${page}.json" --quiet
+          done
+          node - <<'NODE'
+          const fs = require('fs');
+          const pages = ['index', 'captures', 'survey', 'hunts', 'detections', 'flows', 'timeline', 'reports', 'handoff', 'report-01'];
+          const want = ['accessibility', 'best-practices', 'seo'];
+          let ok = true;
+          for (const page of pages) {
+            const report = JSON.parse(fs.readFileSync(`lh-${page}.json`, 'utf8'));
+            const scores = {};
+            for (const key of want) {
+              scores[key] = report.categories[key].score;
+              if (scores[key] < 1) ok = false;
+            }
+            console.log(page, scores);
+          }
+          if (!ok) process.exit(1);
+          NODE
           kill $SERVER
