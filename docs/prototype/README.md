@@ -33,6 +33,13 @@ no left sidebar, no card grid, no search bar, no teal control surface.
 - **Navigation:** nine orbital gates, a nine-band spectrum rail, `1`–`9`, and arrow
   keys for in-mode selection. Decorative coordinate rails and the scope label were
   removed to keep the eye on the figure.
+- **Command deck:** `Ctrl K` / `Cmd K` opens a searchable deck for every mode,
+  capture, hunt, rule, report, and cited event. Arrow keys move, Enter opens.
+- **Stage telemetry:** four clickable corner readouts jump to Signal, Captures,
+  Rules, and Hunt. They are active instrument controls, not decoration.
+- **Instrument motion:** a 36-tick outer scale, a slow frame sweep, and a short
+  core-figure transition on every mode change.
+- **Flow export:** the Flow readout exports the current filtered sample as CSV.
 - **Modes:** signal, captures, noise, hunt, rules, flow, time, argument, contract.
 
 ## What changed from v4
@@ -57,6 +64,15 @@ no left sidebar, no card grid, no search bar, no teal control surface.
 | Time | 35 concentric ribbons × 24 bins; top captures and findings in the selected bin |
 | Argument | three transmission bands; each report opens in an in-console reader |
 | Contract | convergence nodes, 2 edges, 26 event ticks, 7 checks, provenance |
+
+## Try these
+
+- Press `Ctrl K` and search for `ctu6-malware-1`, `C2-001`, or `walkthrough`.
+- Click the four telemetry corners around the wormhole.
+- Use `1`–`9` for modes and arrows inside captures, hunts, rules, flow, time, and contract.
+- In Flow, filter to `MALICIOUS` and export the current sample as CSV.
+- Open a report from Argument; the full text stays in the console.
+- Click the gates, bars, wedges, spokes, particles, ribbons, arcs, or event ticks.
 
 ## Verification
 

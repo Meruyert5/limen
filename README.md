@@ -11,7 +11,7 @@
 [![Tests 188](https://img.shields.io/badge/tests-188-79d493)](tests)
 [![Lighthouse 100/100/100](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-79d493)](docs/DESIGN.md)
 
-[![Limen dashboard: the signal deck, capture waterfall, five hunts, and findings board](docs/assets/dashboard-overview.png)](https://meruyert5.github.io/limen/)
+[![Limen Event Horizon: a radial analyst console with nine modes, orbital gates, a live wormhole figure, and an in-console evidence readout](docs/assets/dashboard-overview.png)](https://meruyert5.github.io/limen/prototype/event-horizon.html)
 
 Limen is a network threat-hunting lab built from approved public packet captures. It parses the captures with Zeek and Suricata, normalizes 493,620 events, runs five hypotheses and twelve detections, and turns the result into two hunt reports, a PCAP-to-detection walkthrough, a validated Penumbra handoff, and a nine-view static dashboard.
 

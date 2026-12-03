@@ -78,7 +78,9 @@ There is no parallax, no starfield, no orbiting body, no auto-playing video, and
 - Lighthouse on the nine views plus a report page: **100 accessibility, 100 best practices, 100 SEO**.
 - Reduced-motion, 200% zoom, keyboard-only navigation, and narrow viewports were checked manually.
 
-The screenshots in `docs/assets/dashboard-*.png` are captured from the built site at 1440 px wide.
+The screenshots in `docs/assets/dashboard-*.png` mirror the Event Horizon console at
+1440 px wide. Regenerate them from `docs/prototype/shots/` after changing the
+prototype.
 
 ## What is deliberately absent
 

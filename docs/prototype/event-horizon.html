@@ -8,8 +8,8 @@
   <meta http-equiv="Cache-Control" content="no-store">
   <title>Limen — Event Horizon</title>
   <meta name="description" content="Limen: an event-horizon console for network threat hunting. Thirty-five public captures, 493,620 events, twelve rules, and one delivered Penumbra handoff.">
-  <link rel="icon" href="../../dashboard/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="event-horizon.css?v=12">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="event-horizon.css?v=13">
   <script>document.documentElement.className = "js";</script>
 </head>
 <body data-mode="signal">
@@ -28,12 +28,19 @@
     <span class="hud-live"><i></i>LIVE</span>
     <span id="utc">--:--:-- UTC</span>
     <span id="mode-code">MODE 01 / 09</span>
+    <button class="hud-cmd" id="cmd-open" type="button" aria-haspopup="dialog" aria-controls="palette">COMMANDS <kbd>CTRL K</kbd></button>
   </header>
 
   <main class="deck">
     <div class="stage" id="stage">
       <svg id="radial" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
       <div class="gates" id="gates"></div>
+      <div class="stage-hud">
+        <button class="stage-cell tl" type="button" data-stage-mode="0" aria-label="Open Signal mode: 493,620 normalized events"><span>CORPUS</span><b>493,620</b></button>
+        <button class="stage-cell tr" type="button" data-stage-mode="1" aria-label="Open Captures mode: 35 public captures"><span>CAPTURES</span><b>35</b></button>
+        <button class="stage-cell bl" type="button" data-stage-mode="4" aria-label="Open Rules mode: 12 detection rules"><span>DETECTIONS</span><b>12</b></button>
+        <button class="stage-cell br" type="button" data-stage-mode="3" aria-label="Open Hunt mode: 29 findings"><span>FINDINGS</span><b>29</b></button>
+      </div>
       <div class="core" aria-live="polite">
         <span class="core-value" id="core-value">493,620</span>
         <span class="core-label" id="core-label">NORMALIZED EVENTS</span>
@@ -150,7 +157,21 @@
     </article>
   </div>
 
-  <script src="horizon-data.js?v=12"></script>
-  <script src="event-horizon.js?v=12"></script>
+  <div class="palette" id="palette" hidden>
+    <div class="palette-scrim" data-palette-close></div>
+    <section class="palette-panel" role="dialog" aria-modal="true" aria-labelledby="palette-title">
+      <header class="palette-head">
+        <span id="palette-title">COMMAND DECK</span>
+        <kbd>ESC</kbd>
+      </header>
+      <label class="sr-only" for="palette-input">Search modes, captures, rules, hunts, reports, and events</label>
+      <input id="palette-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search modes, captures, rules, hunts, reports, events…">
+      <div class="palette-results" id="palette-results" role="listbox" aria-label="Results"></div>
+      <footer class="palette-foot"><span>↑↓ move</span><span>ENTER open</span><span>ESC close</span><span id="palette-count">0 results</span></footer>
+    </section>
+  </div>
+
+  <script src="horizon-data.js?v=13"></script>
+  <script src="event-horizon.js?v=13"></script>
 </body>
 </html>

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Added the Event Horizon analyst console: command deck (`Ctrl K`), clickable
+  stage telemetry, 36-tick instrument ring, mode transition, and Flow CSV export.
+- Restored the orbital gate ring and 1–9 controls at short desktop heights.
+- Replaced the dashboard screenshots and OG image with the current Event Horizon
+  console.
+- Increased readout type and secondary-text contrast; reworked figure rows so long
+  addresses never sit under a bar.
+
 ## 0.1.1 - 2026-11-30
 
 - Marked the handoff **delivered to Penumbra** at commit `8066029`, with the

@@ -62,6 +62,22 @@ The interface language is a security instrument, not a presentation:
 | Argument | three transmission bands | each report opens full-text in an in-console reader |
 | Contract | five nodes, two data edges, 26 event ticks | manifest, checks, provenance, events |
 
+## The analyst layer
+
+The console is not only a figure. It borrows the useful interaction density of
+Penumbra and Apsis without copying their page structures:
+
+- Command deck (`Ctrl K`) searches modes, 35 captures, 5 hunts, 12 rules, 3
+  reports, and 26 cited events.
+- Four clickable telemetry corners around the aperture jump to the corpus,
+  captures, rules, and findings.
+- Flow exports the current filtered sample as CSV.
+- Captures carry provenance and an event-volume figure; hunts carry query,
+  CV gate, and findings; rules carry parameters, SQL, and matched events.
+- Reports open in a viewport-bounded reader instead of leaving the console.
+- The outer frame has a 36-tick scale, a slow sweep, and the core figure swaps
+  with a short transition.
+
 ## Three moves that prove it
 
 1. **The wormhole is the navigation.** The nine gates sit on the rim; the mode lock

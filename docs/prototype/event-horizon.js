@@ -308,12 +308,14 @@
     [180, 340, 430].forEach((r, i) => {
       s += `<circle class="frame" cx="${C}" cy="${C}" r="${r}" opacity="${i === 0 ? 0.34 : 0.2}"/>`;
     });
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * TAU;
-      const [x1, y1] = pol(446, a);
-      const [x2, y2] = pol(462, a);
-      s += `<line class="tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" opacity=".3"/>`;
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * TAU;
+      const major = i % 9 === 0;
+      const [x1, y1] = pol(major ? 438 : 448, a);
+      const [x2, y2] = pol(464, a);
+      s += `<line class="tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" opacity="${major ? 0.5 : 0.22}"/>`;
     }
+    s += `<path class="frame-sweep" d="${arcPath(456, -Math.PI / 2 - 0.16, -Math.PI / 2 + 0.03)}" fill="none" stroke-width="2" opacity=".55"/>`;
     s += `<circle class="frame" cx="${C}" cy="${C}" r="470" opacity=".1"/>`;
     s += `</g>`;
     return s;
@@ -684,7 +686,7 @@
   const renderFlowDetail = () => {
     const mal = D.flows.filter((p) => p.label === "malicious").length;
     const ben = D.flows.length - mal;
-    detailFlow.innerHTML = `<div class="filters"><button class="textbtn" type="button" data-flow-filter="all">ALL</button><button class="textbtn" type="button" data-flow-filter="malicious">MALICIOUS</button><button class="textbtn" type="button" data-flow-filter="benign">BENIGN</button></div><p><span class="accent" id="flow-count">${D.flows.length}</span> sampled particles · 1,906 review rows</p>
+    detailFlow.innerHTML = `<div class="filters"><button class="textbtn" type="button" data-flow-filter="all">ALL</button><button class="textbtn" type="button" data-flow-filter="malicious">MALICIOUS</button><button class="textbtn" type="button" data-flow-filter="benign">BENIGN</button><button class="textbtn export" type="button" id="flow-export">EXPORT CSV</button></div><p><span class="accent" id="flow-count">${D.flows.length}</span> sampled particles · 1,906 review rows</p>
       <div class="fig"><div class="fig-head"><span>VERDICT MIX</span><span>${D.flows.length} SAMPLED</span></div>${barRow("malicious", mal, Math.max(mal, ben), PAL.mag, fmt(mal))}${barRow("benign", ben, Math.max(mal, ben), PAL.cyan, fmt(ben))}</div>
       <div id="flow-inspector"></div>`;
     $$("[data-flow-filter]", detailFlow).forEach((btn) => {
@@ -695,8 +697,25 @@
         applyFlowFilter();
       });
     });
+    $("#flow-export", detailFlow).addEventListener("click", exportFlows);
     applyFlowFilter();
     renderFlowInspector();
+  };
+  const csvCell = (value) => `"${String(value == null ? "" : value).replace(/"/g, '""')}"`;
+  const exportFlows = () => {
+    const rows = D.flows.filter((p) => flowFilter === "all" || p.label === flowFilter);
+    const header = ["id", "capture", "verdict", "actor", "target", "proto", "duration_s", "bytes", "rule"];
+    const csv = [header.join(",")]
+      .concat(rows.map((p) => [p.id, p.capture, p.label, p.actor, p.target, p.proto, p.duration, p.bytes, p.rule].map(csvCell).join(",")))
+      .join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `limen-flow-${flowFilter}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const applyFlowFilter = () => {
     let count = 0;
@@ -913,6 +932,103 @@
     }
   });
 
+  /* ---------- command deck ---------- */
+
+  const palette = $("#palette");
+  const paletteInput = $("#palette-input");
+  const paletteResults = $("#palette-results");
+  const paletteCount = $("#palette-count");
+  const paletteOpen = $("#cmd-open");
+  const commandItems = [];
+  let paletteMatches = [];
+  let paletteIndex = 0;
+  let paletteReturn = null;
+
+  const renderPalette = (query = "") => {
+    const needle = query.trim().toLowerCase();
+    const allMatches = commandItems.filter((item) => !needle || `${item.kind} ${item.label} ${item.sub}`.toLowerCase().includes(needle));
+    paletteMatches = allMatches.slice(0, 28);
+    paletteIndex = 0;
+    paletteCount.textContent = allMatches.length > 28
+      ? `${allMatches.length} matches · 28 shown`
+      : `${allMatches.length} ${allMatches.length === 1 ? "result" : "results"}`;
+    if (!paletteMatches.length) {
+      paletteResults.innerHTML = `<p class="palette-empty">No mode, capture, rule, hunt, report, or event matches “${esc(query)}”.</p>`;
+      return;
+    }
+    paletteResults.innerHTML = paletteMatches.map((item, i) => `<button class="palette-row${i === 0 ? " is-on" : ""}" type="button" role="option" aria-selected="${i === 0}" data-palette-index="${i}"><span class="palette-kind">${esc(item.kind)}</span><span class="palette-label">${esc(item.label)}<span class="palette-sub">${esc(item.sub)}</span></span><span class="palette-go">OPEN</span></button>`).join("");
+    const active = $(".palette-row.is-on", paletteResults);
+    if (active) active.scrollIntoView({ block: "nearest" });
+  };
+  const setPaletteIndex = (next) => {
+    if (!paletteMatches.length) return;
+    paletteIndex = (next + paletteMatches.length) % paletteMatches.length;
+    $$(".palette-row", paletteResults).forEach((row, i) => {
+      const on = i === paletteIndex;
+      row.classList.toggle("is-on", on);
+      row.setAttribute("aria-selected", String(on));
+      if (on) row.scrollIntoView({ block: "nearest" });
+    });
+  };
+  const runPaletteItem = (item) => {
+    if (!item) return;
+    closePalette(false);
+    item.run();
+  };
+  const openPalette = () => {
+    if (!palette.hidden) return;
+    paletteReturn = document.activeElement;
+    palette.hidden = false;
+    document.body.classList.add("palette-open");
+    paletteInput.value = "";
+    renderPalette("");
+    paletteInput.focus();
+  };
+  const closePalette = (restore = true) => {
+    if (palette.hidden) return;
+    palette.hidden = true;
+    document.body.classList.remove("palette-open");
+    if (restore && paletteReturn && typeof paletteReturn.focus === "function") paletteReturn.focus();
+  };
+  const buildCommandDeck = () => {
+    commandItems.length = 0;
+    MODES.forEach((m, i) => commandItems.push({ kind: "Mode", label: `${pad(i + 1)} ${m.name}`, sub: `${m.freq} · ${m.label}`, run: () => setMode(i, { focus: true }) }));
+    D.families.forEach((f) => commandItems.push({ kind: "Hunt", label: f.title, sub: `${f.rules.length} rules · ${f.findings} findings`, run: () => { setMode(3, { focus: true }); setHunt(f.family); } }));
+    D.captures.forEach((c) => commandItems.push({ kind: "Capture", label: c.id, sub: `${c.label} · ${fmt(c.events)} events`, run: () => { setMode(1, { focus: true }); selectCapture(c.id); } }));
+    D.rules.forEach((r) => commandItems.push({ kind: "Rule", label: `${r.id} · ${r.title}`, sub: `${r.technique} · ${r.family}`, run: () => { setMode(4, { focus: true }); setRule(r.id); } }));
+    D.reports.forEach((r) => commandItems.push({ kind: "Report", label: r.title.replace(" - ", " – "), sub: (r.toc || []).map((t) => unescape(t.text)).join(" / "), run: () => { setMode(7, { focus: true }); openReport(r.out); } }));
+    D.handoff.events.forEach((e) => commandItems.push({ kind: "Event", label: e.id, sub: `${e.group_label} · ${e.kind} · ${e.target}`, run: () => { setMode(8, { focus: true }); selectContractEvent(e.id); } }));
+  };
+  paletteOpen.addEventListener("click", openPalette);
+  $(".palette-scrim", palette).addEventListener("click", () => closePalette());
+  paletteInput.addEventListener("input", () => renderPalette(paletteInput.value));
+  paletteInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setPaletteIndex(paletteIndex + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setPaletteIndex(paletteIndex - 1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      runPaletteItem(paletteMatches[paletteIndex]);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closePalette();
+    }
+  });
+  paletteResults.addEventListener("click", (e) => {
+    const row = e.target.closest("[data-palette-index]");
+    if (row) runPaletteItem(paletteMatches[Number(row.dataset.paletteIndex)]);
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "k") {
+      e.preventDefault();
+      if (palette.hidden) openPalette();
+      else closePalette();
+    }
+  });
+
   const renderArgumentDetail = () => {
     detailArgument.innerHTML = `${D.reports.map((r, i) => `<button class="report" type="button" data-report-open="${esc(r.out)}" data-report-row="${esc(r.out)}"><span class="idx">0${i + 1}</span><span><span class="report-title">${esc(r.title.replace(" - ", " – "))}</span><span class="toc">${(r.toc || []).map((t) => esc(unescape(t.text))).join(" / ")}</span></span><span class="cta">READ</span></button>`).join("")}<p>03 TRANSMISSIONS · FULL TEXT IN CONSOLE</p>`;
   };
@@ -994,6 +1110,7 @@
     bandsEl.innerHTML = MODES.map((m, i) => `<button class="band ${i === 0 ? "is-active" : ""}" type="button" data-index="${i}" aria-current="${i === 0}"><b>${pad(i + 1)}</b><span>${esc(m.name)}</span></button>`).join("");
     $$(".gate", gatesEl).forEach((b) => b.addEventListener("click", () => setMode(Number(b.dataset.index), { focus: true })));
     $$(".band", bandsEl).forEach((b) => b.addEventListener("click", () => setMode(Number(b.dataset.index), { focus: true })));
+    $$("[data-stage-mode]").forEach((b) => b.addEventListener("click", () => setMode(Number(b.dataset.stageMode), { focus: true })));
   };
 
   const layout = () => {
@@ -1003,9 +1120,9 @@
     let cx;
     let cy;
     if (w > 1100) {
-      size = Math.min(w * 0.64, h * (h <= 700 ? 0.70 : 0.74), 900);
+      size = Math.min(w * 0.60, h * (h >= 900 ? 0.80 : h <= 700 ? 0.70 : 0.74), 900);
       cx = w * 0.68;
-      cy = h * (h <= 700 ? 0.49 : 0.47);
+      cy = h * (h <= 700 ? 0.49 : 0.48);
     } else {
       const scene = $(".scene.is-active");
       const brief = scene ? $(".scene-brief", scene) : null;
@@ -1053,6 +1170,9 @@
     document.body.dataset.mode = mode.id;
     modeCode.textContent = `MODE ${pad(next + 1)} / 09 · ${mode.freq}`;
     coreValue.textContent = mode.value;
+    coreValue.classList.remove("is-changing");
+    void coreValue.offsetWidth;
+    coreValue.classList.add("is-changing");
     coreLabel.textContent = mode.label;
     coreFreq.textContent = mode.freq;
     tunnel.setMode(mode);
@@ -1176,6 +1296,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (!reader.hidden) return;
+    if (!palette.hidden) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (/^[1-9]$/.test(e.key)) {
       e.preventDefault();
@@ -1242,6 +1363,7 @@
     renderArgumentDetail();
     renderContractDetail();
     buildNav();
+    buildCommandDeck();
     const initial = Math.max(0, MODES.findIndex((m) => m.id === location.hash.replace("#", "")));
     setMode(initial);
     const mal = D.flows.filter((p) => p.label === "malicious");
