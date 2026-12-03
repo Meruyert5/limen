@@ -321,6 +321,17 @@
     return s;
   };
 
+  const ringPath = (base, amp, cycles, phase = 0, steps = 160, wobble = 0) => {
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = -Math.PI / 2 + (i / steps) * TAU;
+      const r = base + Math.sin((i / steps) * TAU * cycles + phase) * amp + Math.sin((i / steps) * TAU * 3 + phase * 2) * wobble;
+      const [x, y] = pol(r, a);
+      pts.push(`${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    return pts.join(" ") + " Z";
+  };
+
   const signalLayer = () => {
     const max = Math.max(...D.captures.map((c) => c.events), 1);
     let s = `<g class="layer" data-layer="signal">`;
@@ -342,6 +353,8 @@
       s += `<path d="${arcPath(438, acc, acc + sweep)}" fill="none" stroke="${KIND_COLORS[kind]}" stroke-width="3" opacity=".7"/>`;
       acc += sweep;
     });
+    s += `<path class="sig-signature" d="${ringPath(132, 16, 9, 0.4, 180, 4)}" fill="none" stroke="${PAL.mag}" stroke-width="1.4" opacity=".5"/>`;
+    s += `<path class="sig-signature alt" d="${ringPath(116, 8, 21, 1.2, 160, 2)}" fill="none" stroke="${PAL.cyan}" stroke-width=".9" opacity=".35"/>`;
     s += `</g>`;
     return s;
   };
@@ -357,6 +370,12 @@
       const [x2, y2] = pol(182 + len, a);
       s += `<line class="bar" data-bar="${esc(cap.id)}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${cap.label === "malicious" ? PAL.mag : PAL.cyan}" stroke-width="4" opacity=".82"/>`;
       s += `<circle class="hit" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="12" fill="transparent" data-capture="${esc(cap.id)}" data-tip="${esc(cap.id)}" data-tip2="${cap.label} · ${fmt(cap.events)} events"/>`;
+    });
+    D.captures.forEach((cap, i) => {
+      const r = 128 + i * 1.15;
+      const start = -Math.PI / 2 + i * 0.21;
+      const span = 0.5 + (cap.events / max) * 1.3;
+      s += `<path class="cap-strata" d="${arcPath(r, start, start + span)}" fill="none" stroke="${cap.label === "malicious" ? PAL.mag : PAL.cyan}" stroke-width="1.2" opacity="${0.18 + (i % 5) * 0.035}"/>`;
     });
     s += `</g>`;
     return s;
@@ -383,6 +402,14 @@
       s += `<line x1="${pol(176 + len, mid)[0].toFixed(1)}" y1="${pol(176 + len, mid)[1].toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="1" opacity=".38"/>`;
       s += `<text x="${lx.toFixed(1)}" y="${(ly - 6).toFixed(1)}" fill="${PAL.bone}" text-anchor="middle" paint-order="stroke" stroke="#040308" stroke-width="4" stroke-linejoin="round"><tspan x="${lx.toFixed(1)}" font-size="15">${esc(kind)}</tspan><tspan x="${lx.toFixed(1)}" dy="17" font-size="13" fill="#c6bed1">${((n / total) * 100).toFixed(1)}%</tspan></text>`;
     });
+    for (let i = 0; i < 108; i++) {
+      const a = -Math.PI / 2 + (i / 108) * TAU;
+      const r = 118 + ((i * 37) % 19);
+      const len = 4 + ((i * 13) % 13);
+      const [x1, y1] = pol(r, a);
+      const [x2, y2] = pol(r + len, a);
+      s += `<line class="noise-jitter" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i % 3 ? PAL.amb : PAL.vio}" stroke-width=".8" opacity=".28"/>`;
+    }
     s += `<line class="radar-sweep" x1="500" y1="180" x2="500" y2="440" stroke="${PAL.amb}" stroke-width="1" opacity=".2"/>`;
     s += `</g>`;
     return s;
@@ -399,6 +426,13 @@
       s += `<circle class="fam-dot" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="7" fill="${i === 0 ? PAL.mag : PAL.dim}" opacity=".9"/>`;
       const [lx, ly] = pol(414, a);
       s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${PAL.bone}" font-size="15" text-anchor="middle">${esc(f.family).toUpperCase()}</text>`;
+    });
+    D.families.forEach((f, i) => {
+      const a = -Math.PI / 2 + (i / D.families.length) * TAU;
+      const [x1, y1] = pol(142, a);
+      const [x2, y2] = pol(168, a);
+      const [x3, y3] = pol(150, a + 0.08);
+      s += `<path class="hunt-chevron" d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)}" fill="none" stroke="${i === 0 ? PAL.mag : PAL.amb}" stroke-width="1.5" opacity=".55"/>`;
     });
     s += `</g>`;
     return s;
@@ -422,6 +456,12 @@
       const [lx, ly] = pol(414, mid);
       s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${PAL.mute}" font-size="15" text-anchor="middle">${esc(f.family).toUpperCase()}</text>`;
     });
+    for (let i = 0; i < 12; i++) {
+      const a = -Math.PI / 2 + (i / 12) * TAU;
+      const r = 132 + (i % 3) * 9;
+      const [x, y] = pol(r, a);
+      s += `<circle class="rules-inner" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${2 + (i % 2)}" fill="${i % 3 ? PAL.vio : PAL.bone}" opacity=".55"/>`;
+    }
     s += `</g>`;
     return s;
   };
@@ -439,6 +479,12 @@
       const [x, y] = pol(r, a);
       const alarm = p.label === "malicious";
       s += `<g data-verdict="${p.label}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${alarm ? PAL.mag : PAL.cyan}" opacity="${alarm ? 0.8 : 0.65}"/><circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent" data-flow="${esc(p.id)}" data-tip="${esc(p.id)}" data-tip2="${esc(p.capture)} · ${esc(p.label)} · ${fmtBytes(p.bytes)}"/></g>`;
+    }
+    for (let i = 0; i < 170; i++) {
+      const a = i * 2.39996;
+      const r = 62 + (i % 72);
+      const [x, y] = pol(r, a);
+      s += `<circle class="flow-inner" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i % 7 === 0 ? 1.8 : 0.8}" fill="${i % 4 ? PAL.cyan : PAL.mag}" opacity="${0.12 + (i % 5) * 0.04}"/>`;
     }
     s += `<circle id="flow-pin" cx="0" cy="0" r="11" fill="none" stroke="${PAL.bone}" stroke-width="1.4" opacity="0"/>`;
     s += `</g>`;
@@ -468,6 +514,12 @@
         s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="${PAL.amb}"><title>${esc(f.rule)} · ${esc(f.target)}</title></circle>`;
       });
     });
+    for (let i = 0; i < 24; i++) {
+      const a = -Math.PI / 2 + (i / 24) * TAU;
+      const [x1, y1] = pol(i % 6 === 0 ? 120 : 128, a);
+      const [x2, y2] = pol(142, a);
+      s += `<line class="time-inner-tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i % 6 === 0 ? PAL.bone : PAL.amb}" stroke-width="${i % 6 === 0 ? 1.4 : 0.8}" opacity="${i % 6 === 0 ? 0.55 : 0.25}"/>`;
+    }
     const [x1, y1] = pol(160, -Math.PI / 2);
     const [x2, y2] = pol(438, -Math.PI / 2);
     s += `<line id="time-cursor" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${PAL.bone}" stroke-width="1.4" opacity=".85"/>`;
@@ -499,6 +551,9 @@
       s += `<line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="${PAL.bone}" stroke-width="1.2" opacity=".55"/>`;
       s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${PAL.bone}" font-size="14" text-anchor="start" dominant-baseline="middle" paint-order="stroke" stroke="#040308" stroke-width="4" stroke-linejoin="round">CH 0${i + 1} · ${shortName}</text>`;
       s += `<path class="hit" d="${arcPath(r, start, start + len)}" fill="none" stroke="transparent" stroke-width="24" data-report="${esc(rep.out)}"/>`;
+    });
+    [0, 1, 2].forEach((i) => {
+      s += `<path class="arg-inner" d="${ringPath(112 + i * 10, 4 + i * 2, 5 + i, i * 1.7, 120, 1.5)}" fill="none" stroke="${i === 0 ? PAL.mag : i === 1 ? PAL.vio : PAL.bone}" stroke-width="1" opacity=".35"/>`;
     });
     s += `</g>`;
     return s;
@@ -538,6 +593,13 @@
       const color = e.group === "e0" ? PAL.mag : e.group === "e1" ? PAL.amb : PAL.cyan;
       s += `<line class="event-tick" data-event="${esc(e.id)}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="2" opacity=".82"/>`;
       s += `<circle class="hit" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="8" fill="transparent" data-event="${esc(e.id)}" data-tip="${esc(e.id)}" data-tip2="${esc(e.group)} · ${esc(e.kind)}"/>`;
+    });
+    s += `<path class="contract-inner" d="${arcPath(132, -Math.PI * 0.9, -Math.PI * 0.15)}" fill="none" stroke="${PAL.mag}" stroke-width="1.2" opacity=".4" stroke-dasharray="4 6"/>`;
+    s += `<path class="contract-inner" d="${arcPath(148, -Math.PI * 0.05, Math.PI * 0.7)}" fill="none" stroke="${PAL.amb}" stroke-width="1.2" opacity=".4" stroke-dasharray="4 6"/>`;
+    [0, 1, 2].forEach((i) => {
+      const a = -Math.PI / 2 + (i / 3) * TAU;
+      const [x, y] = pol(140, a);
+      s += `<circle class="contract-inner" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${PAL.bone}" opacity=".65"/>`;
     });
     s += `</g>`;
     return s;

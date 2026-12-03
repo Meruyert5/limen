@@ -8,6 +8,8 @@
 - Added the persistent right analyst rail: live probe, watch-floor severity mix,
   family coverage, and corpus rhythm.
 - Added a mode-specific spectrum trace and a typographic stage watermark.
+- Added per-mode inner signatures, mode-tinted aperture aura, and a reduced title
+  scale.
 - Added the 29-finding triage queue with severity filters, search, and
   severity/newest/capture sorting.
 - Added corpus rhythm, family coverage, evidence spread, finding spread, and

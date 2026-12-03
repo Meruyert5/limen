@@ -239,6 +239,19 @@ img, svg { max-width: 100%; }
   z-index: 22;
   pointer-events: none;
 }
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--acc) 17%, transparent), transparent 58%),
+    radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--acc2) 12%, transparent), transparent 70%);
+  filter: blur(28px);
+  opacity: 0.55;
+  pointer-events: none;
+}
 .stage-ghost {
   position: absolute;
   inset: 0;
@@ -330,6 +343,20 @@ body[data-mode="contract"] .stage-ghost { -webkit-text-stroke-color: rgba(255, 4
 #radial text { pointer-events: none; }
 #radial .bar { transition: stroke-width 0.2s, opacity 0.2s; }
 #radial .bar.sel { stroke: var(--bone) !important; stroke-width: 7 !important; }
+#radial .sig-signature { transform-origin: 500px 500px; animation: sig-breathe 7s ease-in-out infinite; }
+#radial .sig-signature.alt { animation-duration: 11s; animation-direction: reverse; }
+#radial .noise-jitter { animation: jitter 2.4s steps(2) infinite; }
+#radial .hunt-chevron { animation: chevron-pulse 3.2s ease-in-out infinite; }
+#radial .rules-inner { animation: node-pulse 4s ease-in-out infinite; }
+#radial .time-inner-tick { animation: tick-fade 3.6s ease-in-out infinite; }
+#radial .arg-inner { stroke-dasharray: 3 6; animation: dash 9s linear infinite; }
+#radial .contract-inner { animation: dash 7s linear infinite; }
+@keyframes sig-breathe { 50% { opacity: 0.9; transform: scale(1.025); } }
+@keyframes jitter { 50% { opacity: 0.08; } }
+@keyframes chevron-pulse { 50% { opacity: 0.95; } }
+@keyframes node-pulse { 50% { opacity: 0.95; } }
+@keyframes tick-fade { 50% { opacity: 0.6; } }
+@keyframes dash { to { stroke-dashoffset: -60; } }
 #radial .spoke { transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s; }
 #radial .spoke.sel { stroke: var(--bone) !important; stroke-width: 3.5 !important; opacity: 1 !important; }
 #radial .rule-node circle:first-child { transition: fill 0.2s, r 0.2s; }
@@ -413,7 +440,7 @@ body[data-mode="contract"] .stage-ghost { -webkit-text-stroke-color: rgba(255, 4
 .core-value {
   display: block;
   font-family: var(--display);
-  font-size: clamp(3.4rem, 5.4vw, 5.6rem);
+  font-size: clamp(3.05rem, 4.8vw, 5rem);
   font-weight: 600;
   line-height: 0.88;
   letter-spacing: -0.04em;
@@ -476,16 +503,23 @@ body[data-mode="contract"] .stage-ghost { -webkit-text-stroke-color: rgba(255, 4
   color: #c6bed1;
 }
 .scene-kicker b { color: var(--acc); font-weight: 400; }
+.scene-kind {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+  color: var(--acc);
+  letter-spacing: 0.12em;
+}
 .scene-title {
   margin: 12px 0 0;
   font-family: var(--display);
-  font-size: clamp(3.2rem, 4.8vw, 5rem);
+  font-size: clamp(2.8rem, 4.1vw, 4.4rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--bone);
-  text-shadow: 0 0 40px var(--void), 0 0 18px var(--void);
+  text-shadow: 0 0 40px var(--void), 0 0 18px var(--void), 0 0 64px color-mix(in srgb, var(--acc) 18%, transparent);
   outline: none;
 }
 .scene-title:focus,
@@ -494,7 +528,7 @@ body[data-mode="contract"] .stage-ghost { -webkit-text-stroke-color: rgba(255, 4
   max-width: 33ch;
   margin: 18px 0 0;
   font-family: var(--text);
-  font-size: 1.18rem;
+  font-size: 1.08rem;
   line-height: 1.55;
   color: #c0b9ca;
   text-shadow: 0 0 20px var(--void);

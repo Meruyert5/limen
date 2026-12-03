@@ -41,6 +41,9 @@ there is no server, CDN, or network request.
   and corpus rhythm; each card is a control, not decoration.
 - **Mode-specific scope:** the spectrum trace changes shape by mode (steps, pulses,
   noise, sawtooth, node spikes) instead of redrawing the same sine wave.
+- **Inner signatures:** each radial field has its own inner instrument — oscillating
+  wave rings, capture strata, noise jitter, hunt chevrons, rule dots, flow vortex,
+  clock ticks, broadcast rings, or contract loops.
 - **Instrument motion:** 36-tick outer scale, slow frame sweep, mode transition,
   tunnel particles, animated bars/findings/edges, and a reduced-motion static state.
 
