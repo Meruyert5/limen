@@ -68,11 +68,19 @@ Penumbra and Apsis without copying their page structures:
 
 - Command deck (`Ctrl K`) searches modes, 35 captures, 5 hunts, 12 rules, 3
   reports, and 26 cited events.
+- Watch floor (`Q`) is a 29-finding triage queue with severity filters, search,
+  and severity/newest/capture sorting.
+- Focus mode (`F`) expands the aperture to the full viewport and hides the
+  reading column and spectrum rail.
 - Four clickable telemetry corners around the aperture jump to the corpus,
   captures, rules, and findings.
+- Cross-evidence pivots turn finding rows into links to the capture or rule that
+  supports them.
 - Flow exports the current filtered sample as CSV.
 - Captures carry provenance and an event-volume figure; hunts carry query,
-  CV gate, and findings; rules carry parameters, SQL, and matched events.
+  CV gate, evidence spread, and findings; rules carry parameters, SQL, finding
+  spread, and matched events.
+- Signal carries corpus rhythm and a family coverage matrix.
 - Reports open in a viewport-bounded reader instead of leaving the console.
 - The outer frame has a 36-tick scale, a slow sweep, and the core figure swaps
   with a short transition.

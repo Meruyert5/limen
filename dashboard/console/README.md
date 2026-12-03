@@ -24,6 +24,11 @@ there is no server, CDN, or network request.
 
 ## The workstation
 
+- **Watch floor:** `Q` opens the 29-finding triage queue. Search rule, target,
+  capture, or summary; filter by severity; sort by severity, newest, or capture;
+  select a finding to open its rule.
+- **Focus mode:** `F` blows the aperture up to the full viewport and hides the
+  reading column and spectrum rail. `Esc` or **EXIT FOCUS** returns.
 - **Command deck:** `Ctrl K` / `Cmd K` searches every mode, capture, rule, hunt,
   report, and cited event. Arrow keys move, Enter opens.
 - **Clickable stage telemetry:** the four corner readouts around the aperture jump
@@ -33,13 +38,13 @@ there is no server, CDN, or network request.
 - **Analyst controls:** filter Flow by verdict, export the current sample as CSV,
   pin a flow, sweep the timeline, and step through contract events.
 - **Instrument motion:** 36-tick outer scale, slow frame sweep, mode transition,
-  tunnel particles, and a reduced-motion static state.
+  tunnel particles, animated bars/findings/edges, and a reduced-motion static state.
 
 ## Modes
 
 | Mode | Instrument |
 | --- | --- |
-| Signal | 35 capture rays, corpus composition, verdict split, 24-bin corpus rhythm |
+| Signal | 35 capture rays, corpus composition, verdict split, 24-bin rhythm, coverage matrix |
 | Captures | capture provenance, 24-bin volume, findings, source/licence/hash/window |
 | Noise | clickable protocol wedges, kind share, talkers, ports, verdict split |
 | Hunt | hypothesis spokes, full query, CV gate, evidence spread, findings |

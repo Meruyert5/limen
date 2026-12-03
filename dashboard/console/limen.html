@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
-  <link rel="stylesheet" href="limen.css?v=15">
+  <link rel="stylesheet" href="limen.css?v=18">
 </head>
 <body data-mode="signal">
   <a class="skip" href="#signal">Skip to the console</a>
@@ -52,6 +52,8 @@
     <span id="utc">--:--:-- UTC</span>
     <span id="mode-code">MODE 01 / 09</span>
     <button class="hud-cmd" id="cmd-open" type="button" aria-haspopup="dialog" aria-controls="palette">COMMANDS <kbd>CTRL K</kbd></button>
+    <button class="hud-cmd" id="queue-open" type="button" aria-haspopup="dialog" aria-controls="queue">WATCH FLOOR <b id="queue-badge">29</b></button>
+    <button class="hud-cmd" id="focus-toggle" type="button" aria-pressed="false">FOCUS <kbd>F</kbd></button>
   </header>
 
   <main class="deck">
@@ -180,6 +182,36 @@
     </article>
   </div>
 
+  <button class="focus-exit" id="focus-exit" type="button">EXIT FOCUS <span aria-hidden="true">×</span></button>
+
+  <div class="queue" id="queue" hidden>
+    <div class="queue-scrim" data-queue-close></div>
+    <aside class="queue-panel" role="dialog" aria-modal="true" aria-labelledby="queue-title">
+      <header class="queue-head">
+        <div><p>WATCH FLOOR / FINDINGS</p><h2 id="queue-title">TRIAGE QUEUE</h2></div>
+        <button class="queue-close" id="queue-close" type="button">CLOSE <span aria-hidden="true">×</span></button>
+      </header>
+      <div class="queue-tools">
+        <label class="sr-only" for="queue-search">Search findings by rule, target, capture, or summary</label>
+        <input id="queue-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search rule, target, capture, summary…">
+        <div class="queue-filters" id="queue-filters" aria-label="Filter by severity">
+          <button class="q-filter is-active" type="button" data-sev="all">ALL</button>
+          <button class="q-filter" type="button" data-sev="critical">CRITICAL</button>
+          <button class="q-filter" type="button" data-sev="high">HIGH</button>
+          <button class="q-filter" type="button" data-sev="medium">MEDIUM</button>
+          <button class="q-filter" type="button" data-sev="low">LOW</button>
+        </div>
+        <div class="queue-sort" id="queue-sort" aria-label="Sort findings">
+          <button class="q-sort is-active" type="button" data-sort="severity">SEVERITY</button>
+          <button class="q-sort" type="button" data-sort="newest">NEWEST</button>
+          <button class="q-sort" type="button" data-sort="capture">CAPTURE</button>
+        </div>
+      </div>
+      <p class="queue-count" id="queue-count">0 findings</p>
+      <div class="queue-list" id="queue-list"></div>
+    </aside>
+  </div>
+
   <div class="palette" id="palette" hidden>
     <div class="palette-scrim" data-palette-close></div>
     <section class="palette-panel" role="dialog" aria-modal="true" aria-labelledby="palette-title">
@@ -194,7 +226,7 @@
     </section>
   </div>
 
-  <script src="limen-data.js?v=15"></script>
-  <script src="limen.js?v=15"></script>
+  <script src="limen-data.js?v=18"></script>
+  <script src="limen.js?v=18"></script>
 </body>
 </html>

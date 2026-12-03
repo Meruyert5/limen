@@ -581,10 +581,13 @@
     const labelTotal = D.totals.labels.malicious + D.totals.labels.benign;
     const maxKind = Math.max(...kinds.map(([, n]) => n), 1);
     const rhythm = Array.from({ length: 24 }, (_, b) => D.captures.reduce((sum, c) => sum + ((c.bins[b] || {}).n || 0), 0));
+    const familyMax = Math.max(...D.families.map((f) => f.findings), 1);
+    const familyColor = [PAL.mag, PAL.vio, PAL.amb, PAL.cyan, PAL.bone];
     detailSignal.innerHTML = `<p class="accent">CORPUS COMPOSITION</p>
       <div class="fig"><div class="fig-head"><span>EVENT KINDS</span><span>${fmt(kindsTotal)} EVENTS</span></div>${kinds.map(([kind, n]) => barRow(kind, n, maxKind, KIND_COLORS[kind], `${pct(n, kindsTotal).toFixed(1)}%`)).join("")}</div>
       <div class="fig"><div class="fig-head"><span>VERDICT SPLIT</span><span>${fmt(D.totals.events)} TOTAL</span></div><span class="fig-bar" style="height:9px"><i style="width:${pct(D.totals.labels.malicious, labelTotal).toFixed(1)}%;background:${PAL.mag}"></i></span><div class="fig-legend"><span><i style="background:${PAL.mag}"></i>MALICIOUS ${fmt(D.totals.labels.malicious)}</span><span><i style="background:${PAL.cyan}"></i>BENIGN ${fmt(D.totals.labels.benign)}</span></div></div>
       <div class="fig"><div class="fig-head"><span>CORPUS RHYTHM</span><span>24 NORMALIZED BINS</span></div>${sparkSvg(rhythm, PAL.amb, "Total corpus events across 24 normalized time bins")}</div>
+      <div class="fig"><div class="fig-head"><span>DETECTION COVERAGE</span><span>${D.families.length} FAMILIES</span></div>${D.families.map((f, i) => barRow(f.family, f.findings, familyMax, familyColor[i % familyColor.length], `${f.rules.length} RULES`)).join("")}</div>
       <p>${D.totals.captures} CAPTURES · ${D.totals.scenarios} SCENARIOS · ${D.totals.techniques} TECHNIQUES</p>
       <p>${D.totals.findings} FINDINGS · ${D.totals.families} HUNT FAMILIES · 840 NORMALIZED BINS</p>`;
   };
@@ -1058,6 +1061,99 @@
     }
   });
 
+  /* ---------- watch floor queue ---------- */
+
+  const queue = $("#queue");
+  const queueOpen = $("#queue-open");
+  const queueClose = $("#queue-close");
+  const queueSearch = $("#queue-search");
+  const queueList = $("#queue-list");
+  const queueCount = $("#queue-count");
+  const queueState = { sev: "all", sort: "severity", query: "" };
+  let queueReturn = null;
+  const SEV_RANK = { critical: 4, high: 3, medium: 2, low: 1 };
+  const findingDate = (f) => Date.parse((f.window || {}).from || "") || 0;
+
+  const renderQueue = () => {
+    const needle = queueState.query.trim().toLowerCase();
+    let rows = D.findings.filter((f) => {
+      if (queueState.sev !== "all" && String(f.severity || "").toLowerCase() !== queueState.sev) return false;
+      if (!needle) return true;
+      return `${f.rule} ${f.target} ${f.capture} ${f.summary} ${f.family}`.toLowerCase().includes(needle);
+    });
+    rows = rows.sort((a, b) => {
+      if (queueState.sort === "newest") return findingDate(b) - findingDate(a);
+      if (queueState.sort === "capture") return String(a.capture).localeCompare(String(b.capture));
+      return (SEV_RANK[String(b.severity || "").toLowerCase()] || 0) - (SEV_RANK[String(a.severity || "").toLowerCase()] || 0);
+    });
+    queueCount.textContent = `${rows.length} OF ${D.findings.length} FINDINGS`;
+    queueList.innerHTML = rows.length
+      ? rows.map((f) => `<button class="queue-row" type="button" data-queue-finding="${esc(f.id)}"><span><span class="q-rule">${esc(f.rule)}</span> <span class="q-title">${esc(f.target)}</span></span><span class="q-sev ${esc(String(f.severity || "").toLowerCase())}">${esc(f.severity || "—")}</span><span class="q-meta">${esc(f.capture)} · ${esc(f.summary)}</span></button>`).join("")
+      : `<p class="queue-empty">No finding matches the current filter.</p>`;
+  };
+  const openQueue = () => {
+    if (!queue.hidden) return;
+    queueReturn = document.activeElement;
+    queue.hidden = false;
+    document.body.classList.add("queue-open");
+    renderQueue();
+    queueSearch.focus();
+  };
+  const closeQueue = (restore = true) => {
+    if (queue.hidden) return;
+    queue.hidden = true;
+    document.body.classList.remove("queue-open");
+    if (restore && queueReturn && typeof queueReturn.focus === "function") queueReturn.focus();
+  };
+  queueOpen.addEventListener("click", openQueue);
+  queueClose.addEventListener("click", () => closeQueue());
+  $(".queue-scrim", queue).addEventListener("click", () => closeQueue());
+  queueSearch.addEventListener("input", () => { queueState.query = queueSearch.value; renderQueue(); });
+  $("#queue-filters").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-sev]");
+    if (!btn) return;
+    queueState.sev = btn.dataset.sev;
+    $$("[data-sev]", $("#queue-filters")).forEach((b) => b.classList.toggle("is-active", b === btn));
+    renderQueue();
+  });
+  $("#queue-sort").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-sort]");
+    if (!btn) return;
+    queueState.sort = btn.dataset.sort;
+    $$("[data-sort]", $("#queue-sort")).forEach((b) => b.classList.toggle("is-active", b === btn));
+    renderQueue();
+  });
+  queueList.addEventListener("click", (e) => {
+    const row = e.target.closest("[data-queue-finding]");
+    if (!row) return;
+    const finding = D.findings.find((f) => f.id === row.dataset.queueFinding);
+    if (!finding) return;
+    closeQueue(false);
+    setMode(4, { focus: true });
+    setRule(finding.rule);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (queue.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeQueue();
+    }
+  });
+
+  /* ---------- focus mode ---------- */
+
+  const focusToggle = $("#focus-toggle");
+  const focusExit = $("#focus-exit");
+  let focusMode = false;
+  const setFocus = (on) => {
+    focusMode = on && window.innerWidth > 1100;
+    document.body.classList.toggle("focus-mode", focusMode);
+    focusToggle.setAttribute("aria-pressed", String(focusMode));
+    layout();
+  };
+  focusToggle.addEventListener("click", () => setFocus(!focusMode));
+  focusExit.addEventListener("click", () => setFocus(false));
+
   const renderArgumentDetail = () => {
     detailArgument.innerHTML = `${D.reports.map((r, i) => {
       const words = String(r.html || "").replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
@@ -1167,7 +1263,11 @@
     let size;
     let cx;
     let cy;
-    if (w > 1100) {
+    if (focusMode) {
+      size = Math.min(w * 0.92, h * 0.88, 1100);
+      cx = w * 0.5;
+      cy = h * 0.5;
+    } else if (w > 1100) {
       size = Math.min(w * 0.60, h * (h >= 900 ? 0.80 : h <= 700 ? 0.70 : 0.74), 900);
       cx = w * 0.68;
       cy = h * (h <= 700 ? 0.49 : 0.48);
@@ -1345,7 +1445,23 @@
   document.addEventListener("keydown", (e) => {
     if (!reader.hidden) return;
     if (!palette.hidden) return;
+    if (!queue.hidden) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape" && focusMode) {
+      e.preventDefault();
+      setFocus(false);
+      return;
+    }
+    if (String(e.key).toLowerCase() === "q") {
+      e.preventDefault();
+      openQueue();
+      return;
+    }
+    if (String(e.key).toLowerCase() === "f") {
+      e.preventDefault();
+      setFocus(!focusMode);
+      return;
+    }
     if (/^[1-9]$/.test(e.key)) {
       e.preventDefault();
       setMode(Number(e.key) - 1, { focus: true });
@@ -1384,6 +1500,7 @@
     if (idx >= 0) setMode(idx);
   });
   window.addEventListener("resize", () => {
+    if (focusMode && window.innerWidth <= 1100) setFocus(false);
     tunnel.resize();
     layout();
     if (flowPinned) pinFlow(flowPinned.id);
@@ -1412,6 +1529,7 @@
     renderContractDetail();
     buildNav();
     buildCommandDeck();
+    $("#queue-badge").textContent = fmt(D.findings.length);
     const initial = Math.max(0, MODES.findIndex((m) => m.id === location.hash.replace("#", "")));
     setMode(initial);
     const mal = D.flows.filter((p) => p.label === "malicious");
