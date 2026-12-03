@@ -1,6 +1,6 @@
-# Limen dashboard
+# Limen workbench console
 
-The Limen project dashboard. A radial analyst console for network threat hunting:
+The Limen project workbench. A radial analyst console for network threat hunting:
 nine modes orbit a live signal field, with capture provenance, hunt queries, rule
 evidence, flow review, a timeline, full hunt reports, and the Penumbra handoff
 inside one instrument.
@@ -8,7 +8,7 @@ inside one instrument.
 ## Open it
 
 The source lives in `dashboard/console/`. The site build copies it to the root
-`index.html`, so the deployed dashboard is:
+`index.html`, so the deployed workbench is:
 
 <https://meruyert5.github.io/limen/>
 
@@ -18,7 +18,7 @@ Local preview:
 start dashboard\console\limen.html
 ```
 
-The dashboard is static: `limen.css`, `limen.js`, and
+The workbench is static: `limen.css`, `limen.js`, and
 `limen-data.js` sit beside it, the fonts are self-hosted in `assets/v5/`, and
 there is no server, CDN, or network request.
 
@@ -72,4 +72,4 @@ there is no server, CDN, or network request.
 - Reduced motion: static wormhole, no sweep, no scope animation.
 - All counts, captures, rules, findings, reports, event ids, checks, and provenance
   fields come from the corpus and the delivered handoff.
-- No outbound links and no delivery-commit reference in the dashboard.
+- No outbound links and no delivery-commit reference in the workbench.
