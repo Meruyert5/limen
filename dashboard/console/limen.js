@@ -1154,6 +1154,74 @@
   focusToggle.addEventListener("click", () => setFocus(!focusMode));
   focusExit.addEventListener("click", () => setFocus(false));
 
+  /* ---------- analyst rail ---------- */
+
+  const intelFindings = $("#intel-findings");
+  const intelSevLabel = $("#intel-sev-label");
+  const intelLabelSplit = $("#intel-label-split");
+  const intelSev = $("#intel-sev");
+  const intelCoverage = $("#intel-coverage");
+  const intelCoverageFoot = $("#intel-coverage-foot");
+  const intelRhythm = $("#intel-rhythm");
+  const intelRhythmTotal = $("#intel-rhythm-total");
+  const intelRhythmPeak = $("#intel-rhythm-peak");
+  const probeRule = $("#probe-rule");
+  const probeTarget = $("#probe-target");
+  const probeMeta = $("#probe-meta");
+  const probeSpark = $("#probe-spark");
+  const probeFindings = D.findings.filter((f) => String(f.severity || "").toLowerCase() === "high");
+  let probeIndex = 0;
+  let probeCurrent = probeFindings[0] || D.findings[0];
+
+  const setProbe = (finding) => {
+    if (!finding) return;
+    probeCurrent = finding;
+    probeRule.textContent = finding.rule;
+    probeTarget.textContent = finding.target;
+    const cap = D.captures.find((c) => c.id === finding.capture);
+    probeMeta.textContent = `${finding.capture} · ${finding.confidence} confidence${finding.metrics ? ` · ${fmt(finding.metrics.flows || 0)} flows / CV ${finding.metrics.cv}` : ""}`;
+    probeSpark.innerHTML = cap ? sparkSvg(cap.bins.map((b) => b.n), PAL.mag, `Event volume for ${cap.id}`) : "";
+  };
+  const renderIntelRail = () => {
+    const critical = D.findings.filter((f) => String(f.severity || "").toLowerCase() === "critical").length;
+    const high = D.findings.filter((f) => String(f.severity || "").toLowerCase() === "high").length;
+    const medium = D.findings.filter((f) => String(f.severity || "").toLowerCase() === "medium").length;
+    const low = D.findings.filter((f) => String(f.severity || "").toLowerCase() === "low").length;
+    intelFindings.textContent = fmt(D.findings.length);
+    intelSevLabel.textContent = `${high} high · ${medium} medium${low ? ` · ${low} low` : ""}`;
+    intelLabelSplit.textContent = `${D.totals.malicious} malicious · ${D.totals.benign} benign`;
+    intelSev.innerHTML = `${critical ? `<i style="width:${(critical / D.findings.length) * 100}%;background:${PAL.vio}"></i>` : ""}<i style="width:${(high / D.findings.length) * 100}%;background:${PAL.mag}"></i><i style="width:${(medium / D.findings.length) * 100}%;background:${PAL.amb}"></i><i style="width:${(low / D.findings.length) * 100}%;background:${PAL.cyan}"></i>`;
+    const familyMax = Math.max(...D.families.map((f) => f.findings), 1);
+    intelCoverage.innerHTML = D.families.map((f) => `<button class="intel-row" type="button" data-family-jump="${esc(f.family)}"><b>${esc(f.family)}</b><i><em style="width:${((f.findings / familyMax) * 100).toFixed(1)}%"></em></i><span>${f.findings}</span></button>`).join("");
+    intelCoverageFoot.textContent = `${D.families.length} FAMILIES · ${D.rules.length} RULES · ${D.findings.length} FINDINGS`;
+    const rhythm = Array.from({ length: 24 }, (_, b) => D.captures.reduce((sum, c) => sum + ((c.bins[b] || {}).n || 0), 0));
+    const peakIndex = rhythm.indexOf(Math.max(...rhythm));
+    intelRhythm.innerHTML = sparkSvg(rhythm, PAL.amb, "Corpus events across 24 normalized bins");
+    intelRhythmTotal.textContent = fmt(D.totals.events);
+    intelRhythmPeak.textContent = `PEAK BIN ${pad(peakIndex + 1)} · ${fmt(rhythm[peakIndex])}`;
+    setProbe(probeFindings[0] || D.findings[0]);
+  };
+  const startProbe = () => {
+    if (!probeFindings.length) return;
+    setInterval(() => {
+      probeIndex = (probeIndex + 1) % probeFindings.length;
+      setProbe(probeFindings[probeIndex]);
+    }, 5200);
+  };
+  $("#probe-card").addEventListener("click", () => {
+    if (!probeCurrent) return;
+    setMode(4, { focus: true });
+    setRule(probeCurrent.rule);
+  });
+  $("#intel-queue").addEventListener("click", openQueue);
+  $("#intel-rhythm-card").addEventListener("click", () => setMode(6, { focus: true }));
+  intelCoverage.addEventListener("click", (e) => {
+    const row = e.target.closest("[data-family-jump]");
+    if (!row) return;
+    setMode(3, { focus: true });
+    setHunt(row.dataset.familyJump);
+  });
+
   const renderArgumentDetail = () => {
     detailArgument.innerHTML = `${D.reports.map((r, i) => {
       const words = String(r.html || "").replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
@@ -1247,6 +1315,7 @@
   const coreValue = $("#core-value");
   const coreLabel = $("#core-label");
   const coreFreq = $("#core-freq");
+  const stageGhost = $("#stage-ghost");
   let active = 0;
 
   const buildNav = () => {
@@ -1267,6 +1336,13 @@
       size = Math.min(w * 0.92, h * 0.88, 1100);
       cx = w * 0.5;
       cy = h * 0.5;
+    } else if (w >= 1440 && h >= 850) {
+      const railW = Math.min(260, Math.max(210, w * 0.13));
+      const railLeft = w - w * 0.025 - railW;
+      const leftEnd = Math.min(w * 0.28 + w * 0.05, 475);
+      size = Math.min(railLeft - leftEnd - 32, h * (h >= 1000 ? 0.82 : 0.80), 900);
+      cx = (leftEnd + railLeft) / 2;
+      cy = h * 0.48;
     } else if (w > 1100) {
       size = Math.min(w * 0.60, h * (h >= 900 ? 0.80 : h <= 700 ? 0.70 : 0.74), 900);
       cx = w * 0.68;
@@ -1323,6 +1399,10 @@
     coreValue.classList.add("is-changing");
     coreLabel.textContent = mode.label;
     coreFreq.textContent = mode.freq;
+    stageGhost.textContent = mode.name;
+    stageGhost.classList.remove("is-swap");
+    void stageGhost.offsetWidth;
+    stageGhost.classList.add("is-swap");
     tunnel.setMode(mode);
     layout();
     renderScope(next);
@@ -1343,17 +1423,42 @@
   const renderScope = (index) => {
     const W = 1600;
     const H = 64;
+    const id = MODES[index].id;
+    const maxCapture = Math.max(...D.captures.map((c) => c.events), 1);
+    const trace = (x) => {
+      if (id === "captures") {
+        const i = Math.min(D.captures.length - 1, Math.floor((x / W) * D.captures.length));
+        return (D.captures[i].events / maxCapture) * 24 - 12;
+      }
+      if (id === "noise") return Math.sin(x * 0.29 + index) * 8 + Math.sin(x * 0.71) * 4 + Math.sin(x * 0.11) * 3;
+      if (id === "hunt") {
+        const phase = (x / W) * 5;
+        return Math.exp(-Math.pow(phase - Math.round(phase), 2) * 60) * 22 - 8;
+      }
+      if (id === "rules") {
+        const phase = (x / W) * 12;
+        return Math.exp(-Math.pow(phase - Math.round(phase), 2) * 80) * 18 - 6;
+      }
+      if (id === "flow") return Math.sin(x * 0.42) * 7 + Math.sin(x * 0.19) * 5 + (x % 37 === 0 ? 8 : 0);
+      if (id === "time") return ((x % 67) / 67) * 28 - 14;
+      if (id === "argument") return Math.sin(x * 0.008) * 15 + Math.sin(x * 0.021) * 7;
+      if (id === "contract") {
+        const nodes = [0.1, 0.28, 0.5, 0.72, 0.9];
+        return nodes.reduce((v, n) => v + Math.exp(-Math.pow(x / W - n, 2) * 900) * 18, -10);
+      }
+      return Math.sin(x * 0.017 + index * 1.7) * 7 + Math.sin(x * 0.061 + index * 0.9) * 3 + Math.sin(x * 0.13 + index) * 1.4;
+    };
     const path = [];
+    const ghost = [];
     for (let x = 0; x <= W; x += 4) {
-      const y = H / 2
-        + Math.sin(x * 0.017 + index * 1.7) * 7
-        + Math.sin(x * 0.061 + index * 0.9) * 3
-        + Math.sin(x * 0.13 + index) * 1.4;
+      const y = H / 2 + trace(x);
       path.push(`${x === 0 ? "M" : "L"}${x} ${y.toFixed(1)}`);
+      ghost.push(`${x === 0 ? "M" : "L"}${x} ${(H / 2 + trace(x) * 0.45 + 4).toFixed(1)}`);
     }
     const segW = W / 9;
     const x0 = index * segW;
-    scope.innerHTML = `<path d="${path.join(" ")}" fill="none" stroke="${PAL.mag}" stroke-width="1" opacity=".35"/><path d="${path.slice(Math.floor(x0 / 4), Math.floor((x0 + segW) / 4)).join(" ").replace(/^L/, "M")}" fill="none" stroke="${PAL.bone}" stroke-width="1.3" opacity=".7"/><line x1="${x0}" y1="0" x2="${x0}" y2="${H}" stroke="${PAL.mag}" stroke-width="1" opacity=".4"/><line x1="${x0 + segW}" y1="0" x2="${x0 + segW}" y2="${H}" stroke="${PAL.mag}" stroke-width="1" opacity=".2"/>`;
+    const focusPath = path.slice(Math.floor(x0 / 4), Math.floor((x0 + segW) / 4)).join(" ").replace(/^L/, "M");
+    scope.innerHTML = `<path d="${ghost.join(" ")}" fill="none" stroke="${PAL.vio}" stroke-width="1" opacity=".2"/><path d="${path.join(" ")}" fill="none" stroke="${PAL.mag}" stroke-width="1" opacity=".32"/><path d="${focusPath}" fill="none" stroke="${PAL.bone}" stroke-width="1.5" opacity=".85"/><line x1="${x0}" y1="0" x2="${x0}" y2="${H}" stroke="${PAL.mag}" stroke-width="1" opacity=".45"/><line x1="${x0 + segW}" y1="0" x2="${x0 + segW}" y2="${H}" stroke="${PAL.mag}" stroke-width="1" opacity=".22"/>`;
     const cursor = $("#scope-cursor");
     if (cursor) cursor.style.left = `${(x0 / W) * 100}%`;
   };
@@ -1529,6 +1634,8 @@
     renderContractDetail();
     buildNav();
     buildCommandDeck();
+    renderIntelRail();
+    startProbe();
     $("#queue-badge").textContent = fmt(D.findings.length);
     const initial = Math.max(0, MODES.findIndex((m) => m.id === location.hash.replace("#", "")));
     setMode(initial);

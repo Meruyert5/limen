@@ -37,6 +37,10 @@ there is no server, CDN, or network request.
   reports open in a viewport-bounded reader; the handoff manifest opens events.
 - **Analyst controls:** filter Flow by verdict, export the current sample as CSV,
   pin a flow, sweep the timeline, and step through contract events.
+- **Right analyst rail:** live probe, watch-floor severity mix, family coverage,
+  and corpus rhythm; each card is a control, not decoration.
+- **Mode-specific scope:** the spectrum trace changes shape by mode (steps, pulses,
+  noise, sawtooth, node spikes) instead of redrawing the same sine wave.
 - **Instrument motion:** 36-tick outer scale, slow frame sweep, mode transition,
   tunnel particles, animated bars/findings/edges, and a reduced-motion static state.
 

@@ -5,6 +5,9 @@
 - Added the Limen analyst dashboard: command deck (`Ctrl K`), watch floor
   (`Q`), focus mode (`F`), clickable stage telemetry, 36-tick instrument ring,
   mode transition, and Flow CSV export.
+- Added the persistent right analyst rail: live probe, watch-floor severity mix,
+  family coverage, and corpus rhythm.
+- Added a mode-specific spectrum trace and a typographic stage watermark.
 - Added the 29-finding triage queue with severity filters, search, and
   severity/newest/capture sorting.
 - Added corpus rhythm, family coverage, evidence spread, finding spread, and

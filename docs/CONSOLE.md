@@ -76,6 +76,10 @@ Penumbra and Apsis without copying their page structures:
   captures, rules, and findings.
 - Cross-evidence pivots turn finding rows into links to the capture or rule that
   supports them.
+- The right analyst rail carries a live probe, watch-floor severity mix, family
+  coverage, and corpus rhythm; each is a control.
+- The spectrum trace changes shape per mode: stepped captures, hunt pulses, rule
+  spikes, noise, sawtooth time, and contract nodes.
 - Flow exports the current filtered sample as CSV.
 - Captures carry provenance and an event-volume figure; hunts carry query,
   CV gate, evidence spread, and findings; rules carry parameters, SQL, finding
