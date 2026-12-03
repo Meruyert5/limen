@@ -1336,11 +1336,11 @@
       size = Math.min(w * 0.92, h * 0.88, 1100);
       cx = w * 0.5;
       cy = h * 0.5;
-    } else if (w >= 1440 && h >= 850) {
+    } else if ((w >= 1440 && h >= 850) || (w >= 1360 && w < 1440 && h >= 700 && h <= 900)) {
       const railW = Math.min(260, Math.max(210, w * 0.13));
       const railLeft = w - w * 0.025 - railW;
       const leftEnd = Math.min(w * 0.28 + w * 0.05, 475);
-      size = Math.min(railLeft - leftEnd - 32, h * (h >= 1000 ? 0.82 : 0.80), 900);
+      size = Math.min(railLeft - leftEnd - 32, h * (h >= 900 ? 0.80 : 0.77), 900);
       cx = (leftEnd + railLeft) / 2;
       cy = h * 0.48;
     } else if (w > 1100) {
