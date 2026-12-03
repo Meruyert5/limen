@@ -1,6 +1,6 @@
 # Design
 
-Limen is a signals observatory, not an eclipse and not an orbital console. The design language is an RF lab bench: matte instrument surfaces, hairline grids, calibrated axes, monospace telemetry, and one signal colour per state.
+Limen is a network signal workbench, not an eclipse and not an orbital workbench. The design language is an RF lab bench: matte instrument surfaces, hairline grids, calibrated axes, monospace telemetry, and one signal colour per state.
 
 ## Principles
 

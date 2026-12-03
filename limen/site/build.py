@@ -1,4 +1,4 @@
-"""Build the static Limen observatory from the committed corpus.
+"""Build the static Limen workbench from the committed corpus.
 
 Nine views, one CSS file, one small vanilla JS file, self-hosted fonts, no
 third-party scripts. Charts are generated as inline SVG with table fallbacks.
@@ -651,15 +651,15 @@ def build_pages(corpus: dict, out: Path) -> None:
     }
 
     pages = [
-        ("index.html", "overview.html.j2", "Overview", "Limen - the edge of the signal", "A signals observatory for network threat hunting: 35 public captures, 493,620 events, five hunts, twelve detections.", {"waterfall": waterfall_svg(corpus["overview"]["waterfall"])}),
-        ("captures.html", "captures.html.j2", "Captures", "Captures - Limen", "The capture ledger: source, licence, SHA-256, window, sensor, parser, and event counts.", {}),
-        ("survey.html", "survey.html.j2", "Survey", "Survey - Limen", "What normal looks like: protocol mix, channel occupancy, talkers, and flow constellations.", {"constellation": constellation_svg(corpus["survey"]["scatter"])}),
-        ("hunts.html", "hunts.html.j2", "Hunts", "Hunts - Limen", "Five hypotheses, five detection families, and the benign controls that keep them honest.", {"hunts": hunts, "dial": periodicity_svg(hunts["periodicity"]), "dns_chart": dns_svg(hunts["dns"]["tunnel"], hunts["dns"]["benign"]), "lateral_chart": lateral_svg(hunts["lateral"])}),
-        ("detections.html", "detections.html.j2", "Detections", "Detections - Limen", "Twelve rules across five families, with matched events, false-positive notes, and benign controls.", {}),
-        ("flows.html", "flows.html.j2", "Flows", "Flow Explorer - Limen", "Inspect the review sample, every finding event, and the provenance behind each row.", {"flows": corpus["flows"][:50], "flow_count": len(corpus["flows"])}),
-        ("timeline.html", "timeline.html.j2", "Timeline", "Timeline - Limen", "Capture lanes and finding markers across the corpus.", {}),
-        ("reports.html", "reports.html.j2", "Reports", "Reports - Limen", "Two hunt reports and a PCAP-to-detection walkthrough.", {"reports": reports}),
-        ("handoff.html", "handoff.html.j2", "Handoff", "Handoff - Limen", "The Penumbra handoff: alert, evidence, capture, case, response, and the v1.1 contract.", {"handoff": handoff, "case": reports["case"], "response": reports["response"]}),
+        ("index.html", "overview.html.j2", "Overview", "Limen - Network Threat Workbench", "A network threat workbench: 35 public captures, 493,620 events, five hunts, twelve detections.", {"waterfall": waterfall_svg(corpus["overview"]["waterfall"])}),
+        ("captures.html", "captures.html.j2", "Captures", "Limen - Captures", "The capture ledger: source, licence, SHA-256, window, sensor, parser, and event counts.", {}),
+        ("survey.html", "survey.html.j2", "Survey", "Limen - Survey", "What normal looks like: protocol mix, channel occupancy, talkers, and flow constellations.", {"constellation": constellation_svg(corpus["survey"]["scatter"])}),
+        ("hunts.html", "hunts.html.j2", "Hunts", "Limen - Hunts", "Five hypotheses, five detection families, and the benign controls that keep them honest.", {"hunts": hunts, "dial": periodicity_svg(hunts["periodicity"]), "dns_chart": dns_svg(hunts["dns"]["tunnel"], hunts["dns"]["benign"]), "lateral_chart": lateral_svg(hunts["lateral"])}),
+        ("detections.html", "detections.html.j2", "Detections", "Limen - Detections", "Twelve rules across five families, with matched events, false-positive notes, and benign controls.", {}),
+        ("flows.html", "flows.html.j2", "Flows", "Limen - Flow explorer", "Inspect the review sample, every finding event, and the provenance behind each row.", {"flows": corpus["flows"][:50], "flow_count": len(corpus["flows"])}),
+        ("timeline.html", "timeline.html.j2", "Timeline", "Limen - Timeline", "Capture lanes and finding markers across the corpus.", {}),
+        ("reports.html", "reports.html.j2", "Reports", "Limen - Reports", "Two hunt reports and a PCAP-to-detection walkthrough.", {"reports": reports}),
+        ("handoff.html", "handoff.html.j2", "Handoff", "Limen - Handoff", "The Penumbra handoff: alert, evidence, capture, case, response, and the v1.1 contract.", {"handoff": handoff, "case": reports["case"], "response": reports["response"]}),
     ]
     for filename, template, page, title, description, extra in pages:
         context = {k: v for k, v in corpus.items() if k != "flows"}
@@ -671,7 +671,7 @@ def build_pages(corpus: dict, out: Path) -> None:
         (out / filename).write_text(html_text, encoding="utf-8")
     for report in reports["items"]:
         html_text = env.get_template("report.html.j2").render(
-            **base, page="Reports", title=f"{report['title']} - Limen", description=report["description"],
+            **base, page="Reports", title=f"Limen - {report['title']}", description=report["description"],
             canonical=f"{BASE_URL}/{report['out']}", report=report,
         )
         (out / report["out"]).write_text(html_text, encoding="utf-8")
@@ -683,7 +683,7 @@ def build_pages(corpus: dict, out: Path) -> None:
         sitemap.append(f"<url><loc>{url}</loc><lastmod>{GENERATED}</lastmod></url>")
     sitemap.append("</urlset>")
     (out / "sitemap.xml").write_text("\n".join(sitemap), encoding="utf-8")
-    (out / "404.html").write_text(env.get_template("404.html.j2").render(**base, page="", title="Not found - Limen", description="The page is not part of the Limen observatory.", canonical=f"{BASE_URL}/404.html"), encoding="utf-8")
+    (out / "404.html").write_text(env.get_template("404.html.j2").render(**base, page="", title="Limen - Not found", description="The page is not part of the Limen workbench.", canonical=f"{BASE_URL}/404.html"), encoding="utf-8")
 
 
 def build(out: Path = SITE) -> None:

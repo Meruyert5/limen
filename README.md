@@ -4,20 +4,21 @@
 
 [![CI](https://github.com/Meruyert5/limen/actions/workflows/ci.yml/badge.svg)](https://github.com/Meruyert5/limen/actions/workflows/ci.yml)
 [![Pages](https://github.com/Meruyert5/limen/actions/workflows/pages.yml/badge.svg)](https://github.com/Meruyert5/limen/actions/workflows/pages.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Captures 35](https://img.shields.io/badge/captures-35-57e0d0)](capture/sources.json)
-[![Events 493,620](https://img.shields.io/badge/events-493%2C620-57e0d0)](data/manifest.json)
-[![Detections 12](https://img.shields.io/badge/detections-12-f0a63a)](rules/detections.yml)
-[![Tests 188](https://img.shields.io/badge/tests-188-79d493)](tests)
-[![Lighthouse 100/100/100](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-79d493)](docs/DESIGN.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-1f6feb)](https://www.python.org/)
+[![Captures 35](https://img.shields.io/badge/captures-35-6f42c1)](capture/sources.json)
+[![Events 493,620](https://img.shields.io/badge/events-493%2C620-6f42c1)](data/manifest.json)
+[![Detections 12](https://img.shields.io/badge/detections-12-6f42c1)](rules/detections.yml)
+[![Tests 188](https://img.shields.io/badge/tests-188-2ea043)](tests)
+[![Lighthouse 100/100/100](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-2ea043)](docs/DESIGN.md)
 
-[![Limen analyst dashboard: a radial threat-hunting console with nine modes, orbital gates, a live wormhole figure, and an in-console evidence readout](docs/assets/dashboard-overview.png)](https://meruyert5.github.io/limen/)
+[![Limen workbench: the analyst rail with nine modes, orbital gates, a live wormhole figure, and an in-workbench evidence readout](docs/assets/dashboard-overview.png)](https://meruyert5.github.io/limen/)
 
-Limen is a network threat-hunting lab built from approved public packet captures. It parses the captures with Zeek and Suricata, normalizes 493,620 events, runs five hypotheses and twelve detections, and turns the result into two hunt reports, a PCAP-to-detection walkthrough, a validated Penumbra handoff, and the Limen analyst dashboard.
+Limen is a network threat workbench built from approved public packet captures. It parses the captures with Zeek and Suricata, normalizes 493,620 events, runs five hypotheses and twelve detections, and turns the result into two hunt reports, a PCAP-to-detection walkthrough, a validated Penumbra handoff, and a nine-mode analyst workbench.
 
-The thesis: **find the signal in the noise, then prove why the traffic is benign or malicious.** Every number in the dashboard traces to a normalized event; every finding cites event ids that exist in the committed manifest.
+The thesis: **find the signal in the noise, then prove why the traffic is benign or malicious.** Every number in the workbench traces to a normalized event; every finding cites event ids that exist in the committed manifest.
 
-> **Project status: portfolio lab, not a production detector.** The corpus is public and small, the CTU captures carry a relative clock, and some behaviours are represented by a single trace. The repository demonstrates capture-to-evidence engineering. It does not claim production precision, recall, actor attribution, or complete coverage.
+> **Project status: portfolio workbench, not a production network detector.** The corpus is public and small, the CTU captures carry a relative clock, and some behaviours are represented by a single trace. The repository demonstrates capture-to-evidence engineering. It does not claim production precision, recall, actor attribution, or complete coverage.
 
 > **Delivered to Penumbra** at commit [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b), in [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen). Penumbra ingested the handoff; Limen remains the source of the capture, evidence, and verdict.
 
@@ -25,7 +26,7 @@ The thesis: **find the signal in the noise, then prove why the traffic is benign
 
 | Time | Open | Why it matters |
 | --- | --- | --- |
-| 2 minutes | [The live dashboard](https://meruyert5.github.io/limen/) | See the corpus, the five hunts, the findings, and the handoff |
+| 2 minutes | [The live workbench](https://meruyert5.github.io/limen/) | See the corpus, the five hunts, the findings, and the handoff |
 | 5 minutes | [`reports/01-c2-and-tls.md`](reports/01-c2-and-tls.md) | Follow the 9-second beacon from capture to verdict, with benign controls |
 | 5 minutes | [`reports/02-dns-and-lateral.md`](reports/02-dns-and-lateral.md) | See DNS tunneling, DNS exfiltration, SMB `atsvc`, and the rejected probe |
 | 3 minutes | [`reports/03-walkthrough.md`](reports/03-walkthrough.md) | Replay a DNSCat2 PCAP through parsing, normalization, DNS-001, and EXFIL-001 |
@@ -69,7 +70,7 @@ each project actually proves.
 | Project | Primary scale | Depth |
 | --- | --- | --- |
 | [Penumbra](https://meruyert5.github.io/penumbra/) | 494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases, 80 tests |
-| [Apsis](https://meruyert5.github.io/apsis/) | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, nine-view console, CloudTrail overlay, drift, 117 + 18 tests |
+| [Apsis](https://meruyert5.github.io/apsis/) | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, eight-view workbench, full-screen case file, 118 + 19 tests |
 | **Limen** | 35 captures / 493,620 normalized events / 12 rules / 188 tests | 5 hunts, 29 findings, nine views, capture provenance |
 
 The full comparison is the [Penumbra scale table](https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md#scale-is-not-one-number). Penumbra's 494,254 events are the total run behind 50 rules and three cases; Apsis's scale is graph reachability; Limen's count is high because packet captures are high-volume.
@@ -115,9 +116,9 @@ The corpus is attack-heavy by event count (448,324 malicious vs 45,296 benign). 
 
 Every rule has a query, matched events, a false-positive note, and a control status. The control table is in [`data/detections.json`](data/detections.json). The thresholds were measured against the corpus, not guessed.
 
-## The dashboard
+## The workbench
 
-The live site is one analyst console with nine modes:
+The live workbench has nine analyst modes:
 
 | Mode | Question |
 | --- | --- |
@@ -177,7 +178,7 @@ python -m limen.site.build
 python -m http.server 8765 --directory site
 ```
 
-Open `http://127.0.0.1:8765/`. The dashboard works from `site/` without a build step or a network request.
+Open `http://127.0.0.1:8765/`. The workbench works from `site/` without a build step or a network request.
 
 ### Rebuild the capture corpus
 
@@ -215,7 +216,7 @@ python -m pytest
 | `python -m limen.site.build` | Build the static dashboard into `site/` |
 | `python -m pytest` | Run the test suite |
 
-## Evaluation and limits
+## Evidence and limits
 
 This is a small, public, labelled lab corpus. The evidence is structural and behavioural, not statistical.
 
@@ -228,7 +229,7 @@ This is a small, public, labelled lab corpus. The evidence is structural and beh
 
 See [`docs/EVALUATION.md`](docs/EVALUATION.md) for the full boundary.
 
-## Repository layout
+## Repository map
 
 ```text
 capture/          source manifest, fetch, sensors, sensor config, Zeek JA3 scripts
@@ -237,7 +238,7 @@ rules/            twelve detections in YAML
 limen/            parsers, detection engine, reports, handoff, validation, site builder
 handoff/          alert, evidence, capture, case, response, copied schemas
 reports/          two hunt reports and the walkthrough
-dashboard/        console source, templates, CSS, vanilla JS, self-hosted fonts
+dashboard/        workbench source, templates, CSS, vanilla JS, self-hosted fonts
 docs/             method, capture, normalization, contract, design, evaluation, runbook
 tests/            188 tests
 site/             generated public site (gitignored; Pages builds it)
@@ -258,14 +259,16 @@ The 188 tests cover:
 - alert, evidence, capture, event schemas, and the Apsis v1 regression;
 - handoff consistency, case/response citations, and the validate command;
 - report numbers, event citations, and generated-report drift;
-- dashboard data and static pages.
+- workbench data and static pages.
 
 CI runs the lint-free test suite, the corpus check, the detection check, the handoff validation, the report check, and the site build. Pages publishes `site/` on every push to `main`.
 
-## Licence and credits
+## Author
+
+Designed and built by **Meruyert Oshayeva**.
+
+## License and credits
 
 The pipeline, rules, parsers, tests, and documentation are MIT-licensed. The captured data keeps its own licences: CC BY 4.0, MIT, BSD-3-Clause, GPL-2.0, and citation-only. See [`NOTICE.md`](NOTICE.md) for the source, dataset, font, and JA3 attributions.
 
 The Limen name, wordmark, visual identity, and screenshots are brand identifiers; the MIT licence does not grant trademark rights. This is an independent portfolio project.
-
-Designed and built by **Meruyert Oshayeva**.
