@@ -10,6 +10,11 @@
 - Added a mode-specific spectrum trace and a typographic stage watermark.
 - Added per-mode inner signatures, mode-tinted aperture aura, and a reduced title
   scale.
+- Cut tunnel draw cost (lower particle/ring counts, 30 fps canvas cap, removed
+  full-screen blend/filter compositing) and shortened transitions so the
+  instrument no longer trails the interface.
+- Added lightweight per-mode motion: capture scan, noise sweep, rule orbit, flow
+  orbit, time hand, and animated argument/contract loops.
 - Added the 29-finding triage queue with severity filters, search, and
   severity/newest/capture sorting.
 - Added corpus rhythm, family coverage, evidence spread, finding spread, and

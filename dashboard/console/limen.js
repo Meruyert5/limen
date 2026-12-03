@@ -72,7 +72,7 @@
   const tunnel = (() => {
     const canvas = $("#tunnel");
     const ctx = canvas.getContext("2d");
-    const N = 150;
+    const N = 60;
     let W = 0;
     let H = 0;
     let dpr = 1;
@@ -96,7 +96,7 @@
     };
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = 1;
       W = window.innerWidth;
       H = window.innerHeight;
       canvas.width = Math.floor(W * dpr);
@@ -113,20 +113,13 @@
       const cy = cur.cy + pointer.y * cur.R * 0.018;
       const R = cur.R;
 
-      const glow = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 1.4);
-      glow.addColorStop(0, rgb(cur.acc2, 0.08));
-      glow.addColorStop(0.42, rgb(cur.acc, 0.05));
-      glow.addColorStop(1, "rgba(4,3,8,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(cx - R * 1.5, cy - R * 1.5, R * 3, R * 3);
-
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(1, 0.96);
       ctx.lineCap = "butt";
 
-      for (let i = 0; i < 28; i++) {
-        const z = (i / 28 + phase) % 1;
+      for (let i = 0; i < 18; i++) {
+        const z = (i / 18 + phase) % 1;
         const r = R * (0.05 + z * 1.12);
         const a = Math.pow(1 - z, 1.7) * 0.52;
         if (a < 0.012) continue;
@@ -138,8 +131,8 @@
         ctx.stroke();
       }
 
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * TAU + phase * 1.4;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU + phase * 1.4;
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2);
         ctx.lineTo(Math.cos(a) * R * 1.04, Math.sin(a) * R * 1.04);
@@ -184,24 +177,13 @@
       ctx.fill();
 
       ctx.globalCompositeOperation = "lighter";
-      ctx.shadowBlur = 26;
-      ctx.shadowColor = rgb(cur.acc, 0.95);
-      ctx.beginPath();
-      ctx.arc(0, 0, R * 0.235, 0, TAU);
-      ctx.strokeStyle = rgb(cur.acc, 0.82);
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = rgb(cur.acc2, 0.9);
-      ctx.beginPath();
-      ctx.arc(-2.2, 0, R * 0.239, 0, TAU);
-      ctx.strokeStyle = rgb(cur.acc2, 0.5);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(2.2, 0, R * 0.231, 0, TAU);
-      ctx.strokeStyle = rgb([77, 232, 255], 0.32);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
+      [0, 1, 2].forEach((pass) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, R * (0.235 + pass * 0.004), 0, TAU);
+        ctx.strokeStyle = rgb(pass === 0 ? cur.acc : pass === 1 ? cur.acc2 : [77, 232, 255], pass === 0 ? 0.55 : 0.22);
+        ctx.lineWidth = pass === 0 ? 3.4 : 1.2;
+        ctx.stroke();
+      });
       ctx.beginPath();
       ctx.ellipse(0, 0, R * 0.33, R * 0.18, -0.35, 0, TAU);
       ctx.strokeStyle = rgb(cur.acc2, 0.25);
@@ -214,8 +196,8 @@
       ctx.stroke();
       ctx.globalCompositeOperation = "source-over";
 
-      for (let i = 0; i < 36; i++) {
-        const a = (i / 36) * TAU;
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * TAU;
         const r1 = R * (i % 6 === 0 ? 0.91 : 0.94);
         const r2 = R * 0.975;
         ctx.beginPath();
@@ -242,9 +224,13 @@
 
     const frameLoop = (t) => {
       raf = 0;
+      if (last && t - last < 31) {
+        raf = requestAnimationFrame(frameLoop);
+        return;
+      }
       const dt = Math.min(48, t - last || 16);
       last = t;
-      const ease = 0.045;
+      const ease = 0.14;
       cur.cx += (tgt.cx - cur.cx) * ease;
       cur.cy += (tgt.cy - cur.cy) * ease;
       cur.R += (tgt.R - cur.R) * ease;
@@ -353,8 +339,7 @@
       s += `<path d="${arcPath(438, acc, acc + sweep)}" fill="none" stroke="${KIND_COLORS[kind]}" stroke-width="3" opacity=".7"/>`;
       acc += sweep;
     });
-    s += `<path class="sig-signature" d="${ringPath(132, 16, 9, 0.4, 180, 4)}" fill="none" stroke="${PAL.mag}" stroke-width="1.4" opacity=".5"/>`;
-    s += `<path class="sig-signature alt" d="${ringPath(116, 8, 21, 1.2, 160, 2)}" fill="none" stroke="${PAL.cyan}" stroke-width=".9" opacity=".35"/>`;
+    s += `<g class="sig-signature-set"><path d="${ringPath(132, 16, 9, 0.4, 180, 4)}" fill="none" stroke="${PAL.mag}" stroke-width="1.4" opacity=".5"/><path d="${ringPath(116, 8, 21, 1.2, 160, 2)}" fill="none" stroke="${PAL.cyan}" stroke-width=".9" opacity=".35"/></g>`;
     s += `</g>`;
     return s;
   };
@@ -371,12 +356,15 @@
       s += `<line class="bar" data-bar="${esc(cap.id)}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${cap.label === "malicious" ? PAL.mag : PAL.cyan}" stroke-width="4" opacity=".82"/>`;
       s += `<circle class="hit" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="12" fill="transparent" data-capture="${esc(cap.id)}" data-tip="${esc(cap.id)}" data-tip2="${cap.label} · ${fmt(cap.events)} events"/>`;
     });
+    s += `<g class="cap-strata-set">`;
     D.captures.forEach((cap, i) => {
       const r = 128 + i * 1.15;
       const start = -Math.PI / 2 + i * 0.21;
       const span = 0.5 + (cap.events / max) * 1.3;
       s += `<path class="cap-strata" d="${arcPath(r, start, start + span)}" fill="none" stroke="${cap.label === "malicious" ? PAL.mag : PAL.cyan}" stroke-width="1.2" opacity="${0.18 + (i % 5) * 0.035}"/>`;
     });
+    s += `</g>`;
+    s += `<g class="cap-scan"><path d="${arcPath(166, -0.1, 0.1)}" fill="none" stroke="${PAL.cyan}" stroke-width="2" opacity=".55"/></g>`;
     s += `</g>`;
     return s;
   };
@@ -402,6 +390,7 @@
       s += `<line x1="${pol(176 + len, mid)[0].toFixed(1)}" y1="${pol(176 + len, mid)[1].toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="1" opacity=".38"/>`;
       s += `<text x="${lx.toFixed(1)}" y="${(ly - 6).toFixed(1)}" fill="${PAL.bone}" text-anchor="middle" paint-order="stroke" stroke="#040308" stroke-width="4" stroke-linejoin="round"><tspan x="${lx.toFixed(1)}" font-size="15">${esc(kind)}</tspan><tspan x="${lx.toFixed(1)}" dy="17" font-size="13" fill="#c6bed1">${((n / total) * 100).toFixed(1)}%</tspan></text>`;
     });
+    s += `<g class="noise-jitter-set">`;
     for (let i = 0; i < 108; i++) {
       const a = -Math.PI / 2 + (i / 108) * TAU;
       const r = 118 + ((i * 37) % 19);
@@ -410,6 +399,7 @@
       const [x2, y2] = pol(r + len, a);
       s += `<line class="noise-jitter" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i % 3 ? PAL.amb : PAL.vio}" stroke-width=".8" opacity=".28"/>`;
     }
+    s += `</g>`;
     s += `<line class="radar-sweep" x1="500" y1="180" x2="500" y2="440" stroke="${PAL.amb}" stroke-width="1" opacity=".2"/>`;
     s += `</g>`;
     return s;
@@ -456,12 +446,14 @@
       const [lx, ly] = pol(414, mid);
       s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${PAL.mute}" font-size="15" text-anchor="middle">${esc(f.family).toUpperCase()}</text>`;
     });
+    s += `<g class="rules-inner-set">`;
     for (let i = 0; i < 12; i++) {
       const a = -Math.PI / 2 + (i / 12) * TAU;
       const r = 132 + (i % 3) * 9;
       const [x, y] = pol(r, a);
       s += `<circle class="rules-inner" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${2 + (i % 2)}" fill="${i % 3 ? PAL.vio : PAL.bone}" opacity=".55"/>`;
     }
+    s += `</g>`;
     s += `</g>`;
     return s;
   };
@@ -480,12 +472,15 @@
       const alarm = p.label === "malicious";
       s += `<g data-verdict="${p.label}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${alarm ? PAL.mag : PAL.cyan}" opacity="${alarm ? 0.8 : 0.65}"/><circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="transparent" data-flow="${esc(p.id)}" data-tip="${esc(p.id)}" data-tip2="${esc(p.capture)} · ${esc(p.label)} · ${fmtBytes(p.bytes)}"/></g>`;
     }
+    s += `<g class="flow-inner-set">`;
     for (let i = 0; i < 170; i++) {
       const a = i * 2.39996;
       const r = 62 + (i % 72);
       const [x, y] = pol(r, a);
       s += `<circle class="flow-inner" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i % 7 === 0 ? 1.8 : 0.8}" fill="${i % 4 ? PAL.cyan : PAL.mag}" opacity="${0.12 + (i % 5) * 0.04}"/>`;
     }
+    s += `</g>`;
+    s += `<g class="flow-orbit"><circle cx="${C}" cy="${C - 148}" r="2.6" fill="${PAL.cyan}" opacity=".7"/><circle cx="${C}" cy="${C + 122}" r="1.6" fill="${PAL.mag}" opacity=".45"/></g>`;
     s += `<circle id="flow-pin" cx="0" cy="0" r="11" fill="none" stroke="${PAL.bone}" stroke-width="1.4" opacity="0"/>`;
     s += `</g>`;
     return s;
@@ -514,12 +509,15 @@
         s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="${PAL.amb}"><title>${esc(f.rule)} · ${esc(f.target)}</title></circle>`;
       });
     });
+    s += `<g class="time-inner-set">`;
     for (let i = 0; i < 24; i++) {
       const a = -Math.PI / 2 + (i / 24) * TAU;
       const [x1, y1] = pol(i % 6 === 0 ? 120 : 128, a);
       const [x2, y2] = pol(142, a);
       s += `<line class="time-inner-tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i % 6 === 0 ? PAL.bone : PAL.amb}" stroke-width="${i % 6 === 0 ? 1.4 : 0.8}" opacity="${i % 6 === 0 ? 0.55 : 0.25}"/>`;
     }
+    s += `</g>`;
+    s += `<g class="time-orbit"><circle cx="${C}" cy="${C - 150}" r="2.2" fill="${PAL.amb}" opacity=".65"/></g>`;
     const [x1, y1] = pol(160, -Math.PI / 2);
     const [x2, y2] = pol(438, -Math.PI / 2);
     s += `<line id="time-cursor" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${PAL.bone}" stroke-width="1.4" opacity=".85"/>`;
@@ -552,9 +550,11 @@
       s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${PAL.bone}" font-size="14" text-anchor="start" dominant-baseline="middle" paint-order="stroke" stroke="#040308" stroke-width="4" stroke-linejoin="round">CH 0${i + 1} · ${shortName}</text>`;
       s += `<path class="hit" d="${arcPath(r, start, start + len)}" fill="none" stroke="transparent" stroke-width="24" data-report="${esc(rep.out)}"/>`;
     });
+    s += `<g class="arg-inner-set">`;
     [0, 1, 2].forEach((i) => {
       s += `<path class="arg-inner" d="${ringPath(112 + i * 10, 4 + i * 2, 5 + i, i * 1.7, 120, 1.5)}" fill="none" stroke="${i === 0 ? PAL.mag : i === 1 ? PAL.vio : PAL.bone}" stroke-width="1" opacity=".35"/>`;
     });
+    s += `</g>`;
     s += `</g>`;
     return s;
   };
@@ -594,6 +594,7 @@
       s += `<line class="event-tick" data-event="${esc(e.id)}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="2" opacity=".82"/>`;
       s += `<circle class="hit" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="8" fill="transparent" data-event="${esc(e.id)}" data-tip="${esc(e.id)}" data-tip2="${esc(e.group)} · ${esc(e.kind)}"/>`;
     });
+    s += `<g class="contract-inner-set">`;
     s += `<path class="contract-inner" d="${arcPath(132, -Math.PI * 0.9, -Math.PI * 0.15)}" fill="none" stroke="${PAL.mag}" stroke-width="1.2" opacity=".4" stroke-dasharray="4 6"/>`;
     s += `<path class="contract-inner" d="${arcPath(148, -Math.PI * 0.05, Math.PI * 0.7)}" fill="none" stroke="${PAL.amb}" stroke-width="1.2" opacity=".4" stroke-dasharray="4 6"/>`;
     [0, 1, 2].forEach((i) => {
@@ -601,6 +602,7 @@
       const [x, y] = pol(140, a);
       s += `<circle class="contract-inner" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${PAL.bone}" opacity=".65"/>`;
     });
+    s += `</g>`;
     s += `</g>`;
     return s;
   };

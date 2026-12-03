@@ -144,9 +144,9 @@ img, svg { max-width: 100%; }
   inset: 0;
   z-index: 70;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.035;
   background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0, rgba(255, 255, 255, 0.5) 1px, transparent 1px, transparent 4px);
-  mix-blend-mode: overlay;
+  mix-blend-mode: normal;
 }
 
 .grain {
@@ -154,10 +154,10 @@ img, svg { max-width: 100%; }
   inset: 0;
   z-index: 71;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
   background-size: 180px 180px;
-  mix-blend-mode: overlay;
+  mix-blend-mode: normal;
 }
 
 /* ---------- hud ---------- */
@@ -249,8 +249,7 @@ img, svg { max-width: 100%; }
   background:
     radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--acc) 17%, transparent), transparent 58%),
     radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--acc2) 12%, transparent), transparent 70%);
-  filter: blur(28px);
-  opacity: 0.55;
+  opacity: 0.5;
   pointer-events: none;
 }
 .stage-ghost {
@@ -344,19 +343,18 @@ body[data-mode="contract"] .stage-ghost { -webkit-text-stroke-color: rgba(255, 4
 #radial text { pointer-events: none; }
 #radial .bar { transition: stroke-width 0.2s, opacity 0.2s; }
 #radial .bar.sel { stroke: var(--bone) !important; stroke-width: 7 !important; }
-#radial .sig-signature { transform-origin: 500px 500px; animation: sig-breathe 7s ease-in-out infinite; }
-#radial .sig-signature.alt { animation-duration: 11s; animation-direction: reverse; }
-#radial .noise-jitter { animation: jitter 2.4s steps(2) infinite; }
+#radial .sig-signature-set { animation: sig-breathe 7s ease-in-out infinite; }
+#radial .cap-scan { transform-origin: 500px 500px; animation: sig-drift 13s linear infinite; }
+
 #radial .hunt-chevron { animation: chevron-pulse 3.2s ease-in-out infinite; }
-#radial .rules-inner { animation: node-pulse 4s ease-in-out infinite; }
-#radial .time-inner-tick { animation: tick-fade 3.6s ease-in-out infinite; }
+#radial .rules-inner-set { transform-origin: 500px 500px; animation: sig-drift 38s linear infinite reverse; }
+#radial .flow-orbit { transform-origin: 500px 500px; animation: sig-drift 9s linear infinite reverse; }
+#radial .time-orbit { transform-origin: 500px 500px; animation: sig-drift 26s linear infinite; }
 #radial .arg-inner { stroke-dasharray: 3 6; animation: dash 9s linear infinite; }
 #radial .contract-inner { animation: dash 7s linear infinite; }
-@keyframes sig-breathe { 50% { opacity: 0.9; transform: scale(1.025); } }
-@keyframes jitter { 50% { opacity: 0.08; } }
+@keyframes sig-drift { to { transform: rotate(360deg); } }
+@keyframes sig-breathe { 50% { opacity: 0.85; } }
 @keyframes chevron-pulse { 50% { opacity: 0.95; } }
-@keyframes node-pulse { 50% { opacity: 0.95; } }
-@keyframes tick-fade { 50% { opacity: 0.6; } }
 @keyframes dash { to { stroke-dashoffset: -60; } }
 #radial .spoke { transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s; }
 #radial .spoke.sel { stroke: var(--bone) !important; stroke-width: 3.5 !important; opacity: 1 !important; }
@@ -448,10 +446,10 @@ body[data-mode="contract"] .stage-ghost { -webkit-text-stroke-color: rgba(255, 4
   color: var(--bone);
   text-shadow: 0 0 48px var(--void), 0 0 24px var(--void), 0 0 8px var(--void);
 }
-.core-value.is-changing { animation: core-swap 0.38s var(--ease) both; }
+.core-value.is-changing { animation: core-swap 0.26s var(--ease) both; }
 @keyframes core-swap {
-  from { opacity: 0.15; transform: translateY(8px); filter: blur(4px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0.15; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 .core-label {
   display: block;
@@ -481,7 +479,7 @@ body[data-mode="contract"] .stage-ghost { -webkit-text-stroke-color: rgba(255, 4
   display: none;
   pointer-events: none;
 }
-.scene.is-active { display: block; animation: scene-in 0.65s var(--ease) both; }
+.scene.is-active { display: block; animation: scene-in 0.34s var(--ease) both; }
 
 .scene-copy {
   position: absolute;
@@ -1405,7 +1403,7 @@ button.intel-card:focus-visible { background: rgba(255, 46, 136, 0.08); outline:
 }
 .probe-scan i {
   position: absolute;
-  left: -30%;
+  left: 0;
   top: 0;
   width: 30%;
   height: 1px;
@@ -1414,7 +1412,8 @@ button.intel-card:focus-visible { background: rgba(255, 46, 136, 0.08); outline:
   animation: probe 3.6s linear infinite;
 }
 @keyframes probe {
-  to { left: 100%; }
+  from { transform: translateX(-100%); }
+  to { transform: translateX(340%); }
 }
 .intel-card.probe .intel-kicker { color: var(--acc); }
 
@@ -1519,8 +1518,8 @@ button.intel-card:focus-visible { background: rgba(255, 46, 136, 0.08); outline:
 /* ---------- motion ---------- */
 
 @keyframes scene-in {
-  from { opacity: 0; transform: scale(0.99); filter: blur(2px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes blink {
   0%, 100% { opacity: 1; }
