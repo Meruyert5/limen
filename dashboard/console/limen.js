@@ -1,5 +1,5 @@
-/* Limen — Event Horizon
-   v5 prototype. Wormhole console, radial instruments, dependency-free. */
+/* Limen
+   Project dashboard. Wormhole console, radial instruments, dependency-free. */
 (() => {
   "use strict";
 
@@ -580,9 +580,11 @@
   const renderSignalDetail = () => {
     const labelTotal = D.totals.labels.malicious + D.totals.labels.benign;
     const maxKind = Math.max(...kinds.map(([, n]) => n), 1);
+    const rhythm = Array.from({ length: 24 }, (_, b) => D.captures.reduce((sum, c) => sum + ((c.bins[b] || {}).n || 0), 0));
     detailSignal.innerHTML = `<p class="accent">CORPUS COMPOSITION</p>
       <div class="fig"><div class="fig-head"><span>EVENT KINDS</span><span>${fmt(kindsTotal)} EVENTS</span></div>${kinds.map(([kind, n]) => barRow(kind, n, maxKind, KIND_COLORS[kind], `${pct(n, kindsTotal).toFixed(1)}%`)).join("")}</div>
       <div class="fig"><div class="fig-head"><span>VERDICT SPLIT</span><span>${fmt(D.totals.events)} TOTAL</span></div><span class="fig-bar" style="height:9px"><i style="width:${pct(D.totals.labels.malicious, labelTotal).toFixed(1)}%;background:${PAL.mag}"></i></span><div class="fig-legend"><span><i style="background:${PAL.mag}"></i>MALICIOUS ${fmt(D.totals.labels.malicious)}</span><span><i style="background:${PAL.cyan}"></i>BENIGN ${fmt(D.totals.labels.benign)}</span></div></div>
+      <div class="fig"><div class="fig-head"><span>CORPUS RHYTHM</span><span>24 NORMALIZED BINS</span></div>${sparkSvg(rhythm, PAL.amb, "Total corpus events across 24 normalized time bins")}</div>
       <p>${D.totals.captures} CAPTURES · ${D.totals.scenarios} SCENARIOS · ${D.totals.techniques} TECHNIQUES</p>
       <p>${D.totals.findings} FINDINGS · ${D.totals.families} HUNT FAMILIES · 840 NORMALIZED BINS</p>`;
   };
@@ -612,7 +614,7 @@
       <div class="fig"><div class="fig-head"><span>EVENT VOLUME</span><span>24 NORMALIZED BINS</span></div>${sparkSvg(bins, c.label === "malicious" ? PAL.mag : PAL.cyan, `Event volume for ${c.id} across 24 bins`)}</div>
       <p class="prov">${provBits}</p>
       <details><summary>HASH / PARSER / NOTES</summary><p class="prov"><b>SHA256</b> ${esc(c.sha256 || "—")}<br><b>PARSER</b> ${esc(parser.name || "—")} ${esc(parser.version || "")}${parser.config_sha256 ? `<br><b>CONFIG</b> ${esc(parser.config_sha256)}` : ""}${c.notes ? `<br><b>NOTES</b> ${esc(c.notes)}` : ""}</p></details>
-      <div class="fig"><div class="fig-head"><span>FINDINGS ON THIS CAPTURE</span><span>${findings.length}</span></div>${findings.length ? `<ul class="finding-list">${findings.slice(0, 4).map((f) => `<li><b>${esc(f.rule)}</b> · ${esc(f.target)}<br><span>${esc(f.verdict)} · ${esc(f.confidence)} · ${esc(shortTime((f.window || {}).from))}</span></li>`).join("")}</ul>` : `<p class="prov">No rule fired here. This is the benign side of the control.</p>`}</div>`;
+      <div class="fig"><div class="fig-head"><span>FINDINGS ON THIS CAPTURE</span><span>${findings.length}</span></div>${findings.length ? `<ul class="finding-list">${findings.slice(0, 4).map((f) => `<li><button class="pivot" type="button" data-pivot-rule="${esc(f.rule)}" title="Open ${esc(f.rule)}"><b>${esc(f.rule)}</b> · ${esc(f.target)}<br><span>${esc(f.verdict)} · ${esc(f.confidence)} · ${esc(shortTime((f.window || {}).from))}</span></button></li>`).join("")}</ul>` : `<p class="prov">No rule fired here. This is the benign side of the control.</p>`}</div>`;
     $$("[data-bar]", radial).forEach((bar) => bar.classList.toggle("sel", bar.dataset.bar === id));
   };
   const selectCapture = (id) => {
@@ -628,8 +630,10 @@
     const maxKind = Math.max(...kinds.map(([, v]) => v), 1);
     const maxTalker = Math.max(...D.survey.talkers.map(([, v]) => v), 1);
     const maxPort = Math.max(...D.survey.ports.map(([, v]) => v), 1);
+    const labelTotal = D.totals.labels.malicious + D.totals.labels.benign;
     detailNoise.innerHTML = `<p class="accent">${esc(activeKind.toUpperCase())} · ${fmt(n)} EVENTS · ${pct(n, total).toFixed(1)}%</p>
       <div class="fig"><div class="fig-head"><span>KIND SHARE</span><span>${fmt(total)} EVENTS</span></div>${kinds.map(([k, v]) => barRow(k, v, maxKind, KIND_COLORS[k], `${pct(v, total).toFixed(1)}%`)).join("")}</div>
+      <div class="fig"><div class="fig-head"><span>VERDICT SPLIT</span><span>${fmt(labelTotal)} EVENTS</span></div>${barRow("malicious", D.totals.labels.malicious, labelTotal, PAL.mag, `${pct(D.totals.labels.malicious, labelTotal).toFixed(1)}%`)}${barRow("benign", D.totals.labels.benign, labelTotal, PAL.cyan, `${pct(D.totals.labels.benign, labelTotal).toFixed(1)}%`)}</div>
       <div class="fig"><div class="fig-head"><span>TOP TALKERS</span><span>EVENTS</span></div>${D.survey.talkers.slice(0, 3).map(([addr, v]) => barRow(addr, v, maxTalker, PAL.amb, fmt(v))).join("")}</div>
       <div class="fig"><div class="fig-head"><span>TOP PORTS</span><span>FLOWS</span></div>${D.survey.ports.slice(0, 4).map(([port, v]) => barRow(String(port), v, maxPort, PAL.vio, fmt(v))).join("")}</div>
       <p>6 KINDS · ${fmt(total)} EVENTS · ${D.survey.talkers.length} TALKERS · ${D.survey.ports.length} PORTS</p>`;
@@ -644,6 +648,12 @@
     const metrics = c2 && c2.metrics
       ? `MEDIAN ${c2.metrics.median_interval}s · CV ${c2.metrics.cv} · ${fmt(c2.metrics.flows || 0)} FLOWS`
       : `${f.rules.length} RULES · ${f.findings} FINDINGS`;
+    const captureCounts = Object.entries(joined.reduce((acc, x) => {
+      acc[x.capture] = (acc[x.capture] || 0) + 1;
+      return acc;
+    }, {})).sort((a, b) => b[1] - a[1]);
+    const spreadMax = Math.max(1, ...captureCounts.map(([, n]) => n));
+    const spread = `<div class="fig"><div class="fig-head"><span>EVIDENCE SPREAD</span><span>${captureCounts.length} CAPTURES</span></div>${captureCounts.slice(0, 5).map(([capture, n]) => barRow(capture, n, spreadMax, PAL.mag, String(n))).join("") || `<p class="prov">No findings survived the controls.</p>`}</div>`;
     const figure = c2 && c2.metrics
       ? `<div class="fig"><div class="fig-head"><span>PERIODICITY / CV GATE</span><span>${fmt(c2.metrics.flows)} FLOWS</span></div>
           ${barRow("CV", Number(c2.metrics.cv), 0.35, PAL.amb, `${c2.metrics.cv} / 0.35`)}
@@ -654,7 +664,8 @@
       <div class="fig"><div class="fig-head"><span>HUNT QUERY</span><span>${f.rules.length} RULES</span></div><pre class="query">${esc(f.query || "")}</pre></div>
       <p class="accent">${metrics}</p>
       ${figure}
-      <div class="fig"><div class="fig-head"><span>FINDINGS</span><span>${joined.length} TOTAL</span></div>${joined.length ? `<ul class="finding-list">${joined.slice(0, 4).map((x) => `<li><b>${esc(x.rule)}</b> · ${esc(x.target)}<br><span>${esc(x.summary)}</span></li>`).join("")}</ul>` : `<p class="prov">No finding survived the controls in this family.</p>`}</div>
+      ${spread}
+      <div class="fig"><div class="fig-head"><span>FINDINGS</span><span>${joined.length} TOTAL</span></div>${joined.length ? `<ul class="finding-list">${joined.slice(0, 4).map((x) => `<li><button class="pivot" type="button" data-pivot-capture="${esc(x.capture)}" title="Open ${esc(x.capture)}"><b>${esc(x.rule)}</b> · ${esc(x.target)}<br><span>${esc(x.summary)}</span></button></li>`).join("")}</ul>` : `<p class="prov">No finding survived the controls in this family.</p>`}</div>
       <p>${esc(f.rules.join(" · "))} · BENIGN CONTROL INCLUDED</p>`;
     $$("[data-family]", radial).forEach((el) => el.classList.toggle("sel", el.dataset.family === familyId));
   };
@@ -668,12 +679,18 @@
     const r = D.rules.find((x) => x.id === id);
     if (!r) return;
     const joined = D.findings.filter((x) => x.rule === id);
+    const captureCounts = Object.entries(joined.reduce((acc, x) => {
+      acc[x.capture] = (acc[x.capture] || 0) + 1;
+      return acc;
+    }, {})).sort((a, b) => b[1] - a[1]);
+    const spreadMax = Math.max(1, ...captureCounts.map(([, n]) => n));
     detailRules.innerHTML = `<p class="code">${esc(r.id)}</p><h3>${esc(r.title)}</h3>
       <p><span class="tag">${esc(r.technique)}</span><span class="tag">${esc(r.severity)}</span><span class="tag">${esc(r.family)}</span></p>
       <p>${esc(r.description)}</p>
       <dl class="kv"><dt>logic</dt><dd>${esc(r.logic)}</dd><dt>params</dt><dd>${esc(r.params || "—")}</dd><dt>control</dt><dd>${esc(r.control || "—")}</dd></dl>
       <div class="fig"><div class="fig-head"><span>HAVING</span><span>SQL</span></div><pre class="query">${esc(r.having || "")}</pre></div>
-      <div class="fig"><div class="fig-head"><span>MATCHED EVENTS</span><span>${joined.length} FINDINGS</span></div>${joined.length ? `<ul class="finding-list">${joined.slice(0, 4).map((x) => `<li><b>${esc(x.capture)}</b> · ${esc(x.target)}<br><span>${esc(x.summary)}</span></li>`).join("")}</ul>` : `<p class="prov">No finding on this rule in the current corpus.</p>`}</div>`;
+      <div class="fig"><div class="fig-head"><span>FINDING SPREAD</span><span>${joined.length} FINDINGS</span></div>${captureCounts.slice(0, 4).map(([capture, n]) => barRow(capture, n, spreadMax, PAL.vio, String(n))).join("") || `<p class="prov">No finding on this rule in the current corpus.</p>`}</div>
+      <div class="fig"><div class="fig-head"><span>MATCHED EVENTS</span><span>${joined.length} FINDINGS</span></div>${joined.length ? `<ul class="finding-list">${joined.slice(0, 4).map((x) => `<li><button class="pivot" type="button" data-pivot-capture="${esc(x.capture)}" title="Open ${esc(x.capture)}"><b>${esc(x.capture)}</b> · ${esc(x.target)}<br><span>${esc(x.summary)}</span></button></li>`).join("")}</ul>` : `<p class="prov">No finding on this rule in the current corpus.</p>`}</div>`;
     $$("[data-rule]", radial).forEach((el) => el.classList.toggle("sel", el.dataset.rule === id));
   };
   const setRule = (id) => {
@@ -686,8 +703,20 @@
   const renderFlowDetail = () => {
     const mal = D.flows.filter((p) => p.label === "malicious").length;
     const ben = D.flows.length - mal;
+    const durations = D.flows.map((p) => Number(p.duration) || 0).sort((a, b) => a - b);
+    const volumes = D.flows.map((p) => Number(p.bytes) || 0).sort((a, b) => a - b);
+    const q = (arr, p) => arr[Math.min(arr.length - 1, Math.floor(arr.length * p))] || 0;
+    const maxDur = Math.max(1, ...durations);
+    const maxVol = Math.max(1, ...volumes);
+    const captureCount = new Set(D.flows.map((p) => p.capture)).size;
     detailFlow.innerHTML = `<div class="filters"><button class="textbtn" type="button" data-flow-filter="all">ALL</button><button class="textbtn" type="button" data-flow-filter="malicious">MALICIOUS</button><button class="textbtn" type="button" data-flow-filter="benign">BENIGN</button><button class="textbtn export" type="button" id="flow-export">EXPORT CSV</button></div><p><span class="accent" id="flow-count">${D.flows.length}</span> sampled particles · 1,906 review rows</p>
       <div class="fig"><div class="fig-head"><span>VERDICT MIX</span><span>${D.flows.length} SAMPLED</span></div>${barRow("malicious", mal, Math.max(mal, ben), PAL.mag, fmt(mal))}${barRow("benign", ben, Math.max(mal, ben), PAL.cyan, fmt(ben))}</div>
+      <div class="fig"><div class="fig-head"><span>SAMPLE PROFILE</span><span>${captureCount} CAPTURES</span></div>
+        ${barRow("p50 duration", q(durations, 0.5), maxDur, PAL.cyan, `${q(durations, 0.5).toFixed(2)} s`)}
+        ${barRow("p90 duration", q(durations, 0.9), maxDur, PAL.vio, `${q(durations, 0.9).toFixed(2)} s`)}
+        ${barRow("p50 bytes", q(volumes, 0.5), maxVol, PAL.amb, fmtBytes(q(volumes, 0.5)))}
+        ${barRow("p90 bytes", q(volumes, 0.9), maxVol, PAL.mag, fmtBytes(q(volumes, 0.9)))}
+      </div>
       <div id="flow-inspector"></div>`;
     $$("[data-flow-filter]", detailFlow).forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.flowFilter === flowFilter);
@@ -737,7 +766,7 @@
     const p = flowPinned;
     const related = D.findings.filter((f) => f.capture === p.capture);
     box.innerHTML = `<p class="code">${esc(p.id)}</p><dl class="kv"><dt>capture</dt><dd>${esc(p.capture)}</dd><dt>verdict</dt><dd>${esc(p.label)}</dd><dt>duration</dt><dd>${Number(p.duration).toFixed(3)} s</dd><dt>bytes</dt><dd>${fmtBytes(Number(p.bytes))}</dd><dt>pair</dt><dd>${esc(p.actor)} → ${esc(p.target)}</dd><dt>proto</dt><dd>${esc(p.proto || "—")}</dd></dl>
-      <div class="fig"><div class="fig-head"><span>RELATED FINDINGS</span><span>${related.length}</span></div>${related.length ? `<ul class="finding-list">${related.slice(0, 4).map((f) => `<li><b>${esc(f.rule)}</b> · ${esc(f.target)}<br><span>${esc(f.confidence)} confidence · ${esc(shortTime((f.window || {}).from))}</span></li>`).join("")}</ul>` : `<p class="prov">No rule fired on this capture. The flow sits in the benign control set.</p>`}</div>`;
+      <div class="fig"><div class="fig-head"><span>RELATED FINDINGS</span><span>${related.length}</span></div>${related.length ? `<ul class="finding-list">${related.slice(0, 4).map((f) => `<li><button class="pivot" type="button" data-pivot-rule="${esc(f.rule)}" title="Open ${esc(f.rule)}"><b>${esc(f.rule)}</b> · ${esc(f.target)}<br><span>${esc(f.confidence)} confidence · ${esc(shortTime((f.window || {}).from))}</span></button></li>`).join("")}</ul>` : `<p class="prov">No rule fired on this capture. The flow sits in the benign control set.</p>`}</div>`;
   };
   const pinFlow = (id) => {
     const p = D.flows.find((x) => x.id === id);
@@ -794,7 +823,7 @@
       .sort((x, y) => y.n - x.n)
       .slice(0, 3);
     const topEl = $("#time-top", detailTime);
-    if (topEl) topEl.innerHTML = ranked.map((c) => `<li><b>${esc(c.id)}</b><span>${fmt(c.n)} · ${esc(c.label)}</span></li>`).join("");
+    if (topEl) topEl.innerHTML = ranked.map((c) => `<li><button class="pivot pivot-row" type="button" data-pivot-capture="${esc(c.id)}" title="Open ${esc(c.id)}"><b>${esc(c.id)}</b><span>${fmt(c.n)} · ${esc(c.label)}</span></button></li>`).join("");
     const active = [];
     D.captures.forEach((c) => {
       const from = Date.parse(c.first);
@@ -809,7 +838,7 @@
     });
     const findEl = $("#time-findings", detailTime);
     if (findEl) findEl.innerHTML = active.length
-      ? active.slice(0, 3).map((f) => `<li><b>${esc(f.rule)}</b> · ${esc(f.target)}<br><span>${esc(f.capture)}</span></li>`).join("")
+      ? active.slice(0, 3).map((f) => `<li><button class="pivot" type="button" data-pivot-rule="${esc(f.rule)}" title="Open ${esc(f.rule)}"><b>${esc(f.rule)}</b> · ${esc(f.target)}<br><span>${esc(f.capture)}</span></button></li>`).join("")
       : `<li class="is-empty"><span>No finding marker in this bin.</span></li>`;
   };
   const stopTime = () => {
@@ -1030,7 +1059,10 @@
   });
 
   const renderArgumentDetail = () => {
-    detailArgument.innerHTML = `${D.reports.map((r, i) => `<button class="report" type="button" data-report-open="${esc(r.out)}" data-report-row="${esc(r.out)}"><span class="idx">0${i + 1}</span><span><span class="report-title">${esc(r.title.replace(" - ", " – "))}</span><span class="toc">${(r.toc || []).map((t) => esc(unescape(t.text))).join(" / ")}</span></span><span class="cta">READ</span></button>`).join("")}<p>03 TRANSMISSIONS · FULL TEXT IN CONSOLE</p>`;
+    detailArgument.innerHTML = `${D.reports.map((r, i) => {
+      const words = String(r.html || "").replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
+      return `<button class="report" type="button" data-report-open="${esc(r.out)}" data-report-row="${esc(r.out)}"><span class="idx">0${i + 1}</span><span><span class="report-title">${esc(r.title.replace(" - ", " – "))}</span><span class="toc">${(r.toc || []).map((t) => esc(unescape(t.text))).join(" / ")}</span><span class="report-meta">${(r.toc || []).length} SECTIONS · ${fmt(words)} WORDS</span></span><span class="cta">READ</span></button>`;
+    }).join("")}<p>03 TRANSMISSIONS · FULL TEXT IN CONSOLE</p>`;
   };
 
   const renderContractDetail = () => {
@@ -1092,6 +1124,22 @@
   detailContract.addEventListener("click", (e) => {
     const ev = e.target.closest("[data-ev]");
     if (ev) selectContractEvent(ev.dataset.ev);
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#reader, #palette")) return;
+    const capture = e.target.closest("[data-pivot-capture]");
+    if (capture) {
+      e.preventDefault();
+      setMode(1, { focus: true });
+      selectCapture(capture.dataset.pivotCapture);
+      return;
+    }
+    const rule = e.target.closest("[data-pivot-rule]");
+    if (rule) {
+      e.preventDefault();
+      setMode(4, { focus: true });
+      setRule(rule.dataset.pivotRule);
+    }
   });
 
   /* ---------- navigation ---------- */

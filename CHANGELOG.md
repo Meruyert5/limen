@@ -2,11 +2,11 @@
 
 ## Unreleased
 
-- Added the Event Horizon analyst console: command deck (`Ctrl K`), clickable
+- Added the Limen analyst dashboard: command deck (`Ctrl K`), clickable
   stage telemetry, 36-tick instrument ring, mode transition, and Flow CSV export.
 - Restored the orbital gate ring and 1–9 controls at short desktop heights.
-- Replaced the dashboard screenshots and OG image with the current Event Horizon
-  console.
+- Replaced the dashboard screenshots and OG image with the current Limen dashboard.
+- Pointed the delivered handoff at integrations/limen at 68cad2b.
 - Increased readout type and secondary-text contrast; reworked figure rows so long
   addresses never sit under a bar.
 

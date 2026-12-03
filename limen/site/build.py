@@ -27,6 +27,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 DASH = ROOT / "dashboard"
+CONSOLE = DASH / "console"
 TEMPLATES = DASH / "templates"
 ASSETS = DASH / "assets"
 DATA = ROOT / "data"
@@ -692,6 +693,10 @@ def build(out: Path = SITE) -> None:
     corpus = collect_corpus()
     build_pages(corpus, out)
     shutil.copytree(ASSETS, out / "assets", dirs_exist_ok=True)
+    shutil.copytree(CONSOLE / "assets", out / "assets", dirs_exist_ok=True)
+    for name in ("limen.css", "limen.js", "limen-data.js", "favicon.svg"):
+        shutil.copyfile(CONSOLE / name, out / name)
+    shutil.copyfile(CONSOLE / "limen.html", out / "index.html")
     (out / "schema").mkdir(parents=True, exist_ok=True)
     for name in ("alert.schema.json", "evidence.schema.json", "capture.schema.json"):
         shutil.copyfile(HANDOFF / "schema" / name, out / "schema" / name)

@@ -11,9 +11,9 @@
 [![Tests 188](https://img.shields.io/badge/tests-188-79d493)](tests)
 [![Lighthouse 100/100/100](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-79d493)](docs/DESIGN.md)
 
-[![Limen Event Horizon: a radial analyst console with nine modes, orbital gates, a live wormhole figure, and an in-console evidence readout](docs/assets/dashboard-overview.png)](https://meruyert5.github.io/limen/prototype/event-horizon.html)
+[![Limen analyst dashboard: a radial threat-hunting console with nine modes, orbital gates, a live wormhole figure, and an in-console evidence readout](docs/assets/dashboard-overview.png)](https://meruyert5.github.io/limen/)
 
-Limen is a network threat-hunting lab built from approved public packet captures. It parses the captures with Zeek and Suricata, normalizes 493,620 events, runs five hypotheses and twelve detections, and turns the result into two hunt reports, a PCAP-to-detection walkthrough, a validated Penumbra handoff, and a nine-view static dashboard.
+Limen is a network threat-hunting lab built from approved public packet captures. It parses the captures with Zeek and Suricata, normalizes 493,620 events, runs five hypotheses and twelve detections, and turns the result into two hunt reports, a PCAP-to-detection walkthrough, a validated Penumbra handoff, and the Limen analyst dashboard.
 
 The thesis: **find the signal in the noise, then prove why the traffic is benign or malicious.** Every number in the dashboard traces to a normalized event; every finding cites event ids that exist in the committed manifest.
 
@@ -84,7 +84,7 @@ The full comparison is the [Penumbra scale table](https://github.com/Meruyert5/p
 | [Apsis](https://meruyert5.github.io/apsis/) | Geometry and path | Which route is real, and how do we sever it? |
 | **Limen** | Time and periodicity | Which repeating signal crosses the threshold, and which stays noise? |
 
-The visual language is a signals observatory: dark RF-lab surfaces, a capture waterfall, a periodicity dial, a packet constellation, waveform lanes, and measured typography. It does not reuse Penumbra's eclipse language or Apsis's orbital console.
+The visual language is a radial security instrument: a wormhole aperture, nine orbital modes, a spectrum rail, callout figures, and measured typography. It does not reuse Penumbra's eclipse language or Apsis's orbital page structure.
 
 ## The corpus
 
@@ -117,21 +117,24 @@ Every rule has a query, matched events, a false-positive note, and a control sta
 
 ## The dashboard
 
-The live site is a static export of the committed data. It has nine views:
+The live site is one analyst console with nine modes:
 
-| View | Question |
+| Mode | Question |
 | --- | --- |
-| Overview | What is in the corpus, and what did the hunts conclude? |
+| Signal | What is in the corpus, and what did the hunts conclude? |
 | Captures | Which public captures, under which licence, with which hash and window? |
-| Survey | What does normal look like? |
-| Hunts | Which hypotheses survived contact with the data? |
-| Detections | Which rule fired, on what, and why not more? |
-| Flow Explorer | Can I inspect a finding event and its provenance? |
-| Timeline | When did the signal appear, per capture? |
-| Reports | What is the full argument, with citations? |
-| Handoff | Does the Penumbra contract validate, and what does it receive? |
+| Noise | What does normal look like? |
+| Hunt | Which hypotheses survived contact with the data? |
+| Rules | Which rule fired, on what, and why not more? |
+| Flow | Can I inspect a finding event and its provenance? |
+| Time | When did the signal appear, per capture? |
+| Argument | What is the full argument, with citations? |
+| Contract | Does the Penumbra contract validate, and what does it receive? |
 
-The Flow Explorer carries a 1,906-event review sample; every event cited by a finding is included, the rest is stratified. The full corpus is in `data/events/*.ndjson.gz`. The site has no analytics, no third-party scripts, and no runtime data fetching outside its own JSON.
+Flow mode carries a 1,906-event review sample; every event cited by a finding is
+included, the rest is stratified. The full corpus is in `data/events/*.ndjson.gz`.
+The site has no analytics, no third-party scripts, and no runtime data fetching
+outside its own JSON.
 
 ## Penumbra handoff
 
@@ -149,9 +152,9 @@ The delivered handoff is [`handoff/`](handoff/):
 | `schema/` | The alert, evidence, and capture contracts copied into the handoff |
 | `README.md` | How to consume it and what changed in v1.1 |
 
-The handoff page renders the convergence instrument: capture → host → C2 + DNS, with clickable event ids, the validation checklist, and capture provenance. The JSON remains available as a collapsed raw contract.
+The Contract mode renders the convergence instrument: capture → host → C2 + DNS, with clickable event ids, the validation checklist, and capture provenance. The JSON remains available as a collapsed raw contract.
 
-[![Handoff convergence: capture, host, C2, DNS heartbeat, IDS corroboration, and clickable event ids](docs/assets/handoff-convergence.png)](https://meruyert5.github.io/limen/handoff.html)
+[![Handoff convergence: capture, host, C2, DNS heartbeat, IDS corroboration, and clickable event ids](docs/assets/handoff-convergence.png)](https://meruyert5.github.io/limen/#contract)
 
 The v1.1 revision is additive. It keeps `penumbra.alert/v1` and `penumbra.evidence/v1`, adds `revision: "1.1"`, adds the `flow.suspicious` kind, makes `account` optional for flow findings, and adds the capture block, event ids, parser, and retention. The Apsis v1 alert and evidence are a regression fixture and still validate.
 
@@ -234,7 +237,7 @@ rules/            twelve detections in YAML
 limen/            parsers, detection engine, reports, handoff, validation, site builder
 handoff/          alert, evidence, capture, case, response, copied schemas
 reports/          two hunt reports and the walkthrough
-dashboard/        templates, CSS, vanilla JS, self-hosted fonts
+dashboard/        console source, templates, CSS, vanilla JS, self-hosted fonts
 docs/             method, capture, normalization, contract, design, evaluation, runbook
 tests/            188 tests
 site/             generated public site (gitignored; Pages builds it)

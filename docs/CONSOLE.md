@@ -1,8 +1,7 @@
-# Limen v5 — Event Horizon
+# Limen dashboard
 
-**Status:** design research and direction for `docs/prototype/event-horizon.html`.
-Production templates, data, rules, hunts, reports, and the delivered handoff are
-unchanged.
+**Status:** design research and direction for `dashboard/console/limen.html`.
+The console is the project dashboard and deploys at the site root.
 
 ## Why v4 was rejected
 
@@ -27,7 +26,7 @@ panel rows, and KPI cards. v5 removes all of those:
 
 ## The concept
 
-**A wormhole sonar for packet evidence.** The event horizon is both the subject and
+**A wormhole sonar for packet evidence.** The aperture is both the subject and
 the navigation. A canvas tunnel of elliptical rings, spiralling particles, a black
 core, and a photon ring sits at the center of the screen. Nine gates orbit it. Each
 gate retunes the tunnel and materialises a radial data field: capture signatures,

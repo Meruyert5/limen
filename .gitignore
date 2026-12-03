@@ -21,5 +21,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Local prototype screenshots
-docs/prototype/shots/
+# Local dashboard screenshots
+dashboard/console/shots/

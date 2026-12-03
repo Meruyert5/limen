@@ -1,5 +1,5 @@
-/* Limen — Event Horizon
-   v5 prototype. A radial wormhole console, not a dashboard or a field guide. */
+/* Limen
+   Project dashboard. A radial wormhole console, not a generic dashboard or editorial guide. */
 
 @font-face {
   font-family: "Martian Mono";
@@ -306,7 +306,8 @@ img, svg { max-width: 100%; }
 #radial .contract-node.sel circle:first-child { fill: var(--bone); r: 13; }
 #radial .contract-node.sel text { fill: var(--bone); }
 #radial .edge { transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s; }
-#radial .edge.sel { stroke: var(--bone) !important; stroke-width: 2.4 !important; opacity: 1 !important; }
+#radial .edge.sel { stroke: var(--bone) !important; stroke-width: 2.4 !important; opacity: 1 !important; stroke-dasharray: 7 5; animation: edge-flow 0.8s linear infinite; }
+@keyframes edge-flow { to { stroke-dashoffset: -12; } }
 #radial .event-tick { transition: stroke 0.2s, stroke-width 0.2s; }
 #radial .event-tick.sel { stroke: var(--bone) !important; stroke-width: 4 !important; }
 #radial [data-verdict].is-dim { opacity: 0.05; pointer-events: none; }
@@ -560,6 +561,7 @@ img, svg { max-width: 100%; }
 }
 .detail .list li b { color: var(--bone); font-weight: 400; overflow-wrap: anywhere; }
 .detail .list li span { color: #b8b0c4; }
+.detail .list li > .pivot { grid-column: 1 / -1; }
 .detail .comp {
   margin: 0;
   padding: 0;
@@ -715,7 +717,11 @@ img, svg { max-width: 100%; }
   background: var(--soft);
   overflow: hidden;
 }
-.fig-bar i { display: block; height: 100%; }
+.fig-bar i { display: block; height: 100%; transform-origin: left center; animation: bar-in 0.55s var(--ease) both; }
+@keyframes bar-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 .fig-row span:last-child {
   grid-area: value;
   font-size: 12.5px;
@@ -733,6 +739,43 @@ img, svg { max-width: 100%; }
 }
 .finding-list b { color: var(--bone); font-weight: 400; }
 .finding-list span { font-size: 12px; color: #b8b0c4; }
+.pivot {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.pivot:hover b,
+.pivot:focus-visible b { color: var(--acc); }
+.pivot:focus-visible { outline: 1px solid var(--acc); outline-offset: 2px; }
+.pivot-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  text-align: left;
+}
+.report-meta {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #8f879f;
+}
+.finding-list li { animation: find-in 0.35s var(--ease) both; }
+.finding-list li:nth-child(2) { animation-delay: 0.04s; }
+.finding-list li:nth-child(3) { animation-delay: 0.08s; }
+.finding-list li:nth-child(4) { animation-delay: 0.12s; }
+@keyframes find-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
 .bin-list {
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));

@@ -46,7 +46,11 @@ def test_no_third_party_scripts(site):
     for name in PAGES:
         text = (site / name).read_text(encoding="utf-8")
         scripts = re.findall(r"<script[^>]*>", text)
-        assert scripts == ['<script src="assets/app.js" defer>']
+        if name == "index.html":
+            assert any('src="limen-data.js' in script for script in scripts)
+            assert any('src="limen.js' in script for script in scripts)
+        else:
+            assert scripts == ['<script src="assets/app.js" defer>']
         assert "fonts.googleapis" not in text
         assert "googletagmanager" not in text
         assert not re.search(r'<script[^>]+src="https?://', text)

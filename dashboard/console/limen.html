@@ -1,20 +1,43 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#040308">
-  <meta http-equiv="Cache-Control" content="no-store">
-  <title>Limen — Event Horizon</title>
-  <meta name="description" content="Limen: an event-horizon console for network threat hunting. Thirty-five public captures, 493,620 events, twelve rules, and one delivered Penumbra handoff.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="event-horizon.css?v=13">
-  <script>document.documentElement.className = "js";</script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Limen — Network Threat Hunting Dashboard</title>
+  <meta name="description" content="Limen: a network threat-hunting workspace. Thirty-five public captures, 493,620 events, twelve rules, and one delivered Penumbra handoff.">
+  <meta name="author" content="Meruyert Oshayeva">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://meruyert5.github.io/limen/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Limen — Network Threat Hunting Dashboard">
+  <meta property="og:description" content="A radial network threat-hunting workstation: 35 captures, 493,620 events, 12 rules, 5 hunts, and a delivered Penumbra handoff.">
+  <meta property="og:url" content="https://meruyert5.github.io/limen/">
+  <meta property="og:site_name" content="Limen">
+  <meta property="og:image" content="https://meruyert5.github.io/limen/assets/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Limen: a radial analyst dashboard with nine modes, orbital gates, and a live wormhole figure.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Limen — Network Threat Hunting Dashboard">
+  <meta name="twitter:description" content="A radial network threat-hunting workstation: 35 captures, 493,620 events, 12 rules, 5 hunts, and a delivered Penumbra handoff.">
+  <meta name="twitter:image" content="https://meruyert5.github.io/limen/assets/og.png">
+  <meta name="twitter:image:alt" content="Limen: a radial analyst dashboard with nine modes, orbital gates, and a live wormhole figure.">
+  <meta name="application-name" content="Limen">
+  <meta name="apple-mobile-web-app-title" content="Limen">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="assets/site.webmanifest">
+  <link rel="stylesheet" href="limen.css?v=15">
 </head>
 <body data-mode="signal">
   <a class="skip" href="#signal">Skip to the console</a>
-  <h1 class="sr-only">Limen — event horizon, network threat hunting</h1>
+  <h1 class="sr-only">Limen — network threat hunting dashboard</h1>
 
   <canvas id="tunnel" aria-hidden="true"></canvas>
   <div class="aura" aria-hidden="true"></div>
@@ -24,7 +47,7 @@
   <header class="hud-top">
     <a class="brand" href="#signal">LIMEN</a>
     <span class="hud-div">//</span>
-    <span class="hud-sub">EVENT HORIZON</span>
+    <span class="hud-sub">ANALYST DASHBOARD</span>
     <span class="hud-live"><i></i>LIVE</span>
     <span id="utc">--:--:-- UTC</span>
     <span id="mode-code">MODE 01 / 09</span>
@@ -171,7 +194,7 @@
     </section>
   </div>
 
-  <script src="horizon-data.js?v=13"></script>
-  <script src="event-horizon.js?v=13"></script>
+  <script src="limen-data.js?v=15"></script>
+  <script src="limen.js?v=15"></script>
 </body>
 </html>
