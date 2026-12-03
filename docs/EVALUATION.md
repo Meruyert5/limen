@@ -24,7 +24,7 @@ Limen is a portfolio lab, not a production detector. This page states what the c
 | Malicious findings | 27 |
 | Benign-policy findings | 2 |
 | ATT&CK techniques | 12 |
-| Tests | 188 |
+| Tests | 185 |
 
 The event counts come from `data/manifest.json`. The finding counts come from `data/detections.json`. Both are generated from the committed event files and checked by `python -m limen.build --check` and `python -m limen.detect.engine --check`.
 
@@ -54,7 +54,7 @@ The "validated" status means at least one malicious capture fired and no benign 
 3. **Detection behaviour.** Every rule fires on at least one malicious capture. Every rule is tested against the benign captures. The controls table is generated from the same run.
 4. **Evidence consistency.** Every finding cites event ids that exist in the committed corpus. The handoff cites 26 events, two observed edges, and the same capture hash as the source manifest.
 5. **Contract validation.** The alert, evidence, and capture payloads validate against the copied schemas. The Apsis v1 alert and evidence still validate against the v1.1 copies.
-6. **Report and dashboard consistency.** The reports are generated from the findings; every cited event id exists. The dashboard is generated from the same data.
+6. **Report and workbench consistency.** The reports are generated from the findings; every cited event id exists. The workbench is generated from the same data.
 
 ## What is not measured
 
@@ -75,7 +75,7 @@ The "validated" status means at least one malicious capture fired and no benign 
 - **Raw PCAPs.** The raw files are not committed. A reviewer who wants to replay must run `capture.fetch` and `capture.sensors`, or use the committed event files.
 - **Name collision.** Limen is also a word in other contexts. The repository uses the name as a working portfolio identity, not a trademark claim.
 
-## Why 188 tests
+## Why 185 tests
 
 The suite is not a coverage percentage. It is a set of checks that the evidence pipeline still means what it says:
 

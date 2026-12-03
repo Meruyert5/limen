@@ -13,7 +13,6 @@ authors = [{ name = "Meruyert Oshayeva" }]
 dependencies = [
   "jsonschema==4.26.0",
   "PyYAML==6.0.4",
-  "Jinja2==3.1.6",
   "markdown==3.11.4",
 ]
 

@@ -106,7 +106,7 @@ Suricata is used for IDS alerts, not to duplicate the Zeek flow/DNS/HTTP/TLS tab
 evt_<sha256(capture | sensor | log | seq | uid | ts | src | sport | dst | dport)[:16]>
 ```
 
-The capture id, sensor, log name, row sequence, uid, timestamp, and five-tuple are included. Re-running the same parser on the same log produces the same ids. The ids are the join key between a finding, the dashboard, the evidence manifest, and the case.
+The capture id, sensor, log name, row sequence, uid, timestamp, and five-tuple are included. Re-running the same parser on the same log produces the same ids. The ids are the join key between a finding, the workbench, the evidence manifest, and the case.
 
 ## Determinism and checks
 

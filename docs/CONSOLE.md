@@ -1,7 +1,7 @@
-# Limen dashboard
+# Limen workbench console
 
 **Status:** design research and direction for `dashboard/console/limen.html`.
-The console is the project dashboard and deploys at the site root.
+The console is the project workbench and deploys at the site root.
 
 ## Why v4 was rejected
 

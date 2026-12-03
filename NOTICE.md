@@ -30,17 +30,17 @@ The CTU-IDSEVAL-6 PCAPs carry a relative clock starting at 1970-01-01. Limen reb
 
 ## Fonts
 
-The dashboard self-hosts the following fonts, all under the SIL Open Font License 1.1:
+The workbench self-hosts the following fonts, all under the SIL Open Font License 1.1:
 
 - **Archivo**, Omnibus-Type.
 - **Source Serif 4**, Adobe.
 - **IBM Plex Mono**, IBM.
 
-The WOFF2 files are in `dashboard/assets/fonts/`. The site makes no request to a font CDN.
+The WOFF2 files are in `dashboard/console/assets/v5/`. The site makes no request to a font CDN.
 
 ## Visual identity
 
-The Limen name, wordmark, dashboard design, and screenshots are brand identifiers of the project. The MIT licence covers the code, rules, tests, configuration, and documentation; it does not grant trademark rights to the visual identity. If you plan to reuse the identity in a product, please ask first.
+The Limen name, wordmark, workbench design, and screenshots are brand identifiers of the project. The MIT licence covers the code, rules, tests, configuration, and documentation; it does not grant trademark rights to the visual identity. If you plan to reuse the identity in a product, please ask first.
 
 Limen is an independent portfolio project. It is not affiliated with, endorsed by, or sponsored by any dataset publisher, sensor vendor, or company using the Limen name.
 

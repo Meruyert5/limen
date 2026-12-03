@@ -18,7 +18,7 @@ python -m limen.site.build
 python -m http.server 8765 --directory site
 ```
 
-Open `http://127.0.0.1:8765/`. The committed `data/` is enough to inspect, test, and build the dashboard.
+Open `http://127.0.0.1:8765/`. The committed `data/` is enough to inspect, test, and build the workbench.
 
 ## Full replay
 
@@ -39,7 +39,7 @@ Expected counts:
 - 493,620 events.
 - 29 findings: 27 malicious, 2 benign-policy.
 - 12 rules, 5 families, 12 techniques.
-- 188 tests.
+- 185 tests.
 
 The committed `data/manifest.json`, `data/detections.json`, reports, and handoff are generated from these commands.
 
@@ -68,8 +68,8 @@ The first two read every committed event and re-run the engine. The reports chec
 | `limen.detect.engine --check` says stale | The event corpus changed after the last detection run | Re-run `limen.detect.engine` |
 | `limen.handoff --check` fails | The detections or events changed | Re-run `limen.handoff --write` |
 | The site shows a blank flow table | The JSON fetch failed, or the page is open from `file://` | Serve `site/` over HTTP; check the console |
-| A page is missing styles or fonts | The build did not copy `dashboard/assets` | Re-run `limen.site.build` |
-| Lighthouse is below 100 | A heading order, name, contrast, or label regression | Run the Lighthouse check on the changed view; inspect the failing audit |
+| The workbench is missing styles or fonts | The build did not copy `dashboard/console/assets` | Re-run `limen.site.build` |
+| Lighthouse is below 100 | A heading order, name, contrast, or label regression | Run the Lighthouse check on the workbench; inspect the failing audit |
 
 ## Relative clock
 
@@ -91,7 +91,7 @@ python -m limen.site.build
 2. `python -m pytest -q` passes.
 3. `python -m limen.validate` prints three ok lines.
 4. `python -m limen.site.build` succeeds.
-5. Lighthouse is 100 accessibility / 100 best practices / 100 SEO on the nine views.
+5. Lighthouse is 100 accessibility / 100 best practices / 100 SEO on the workbench.
 6. `git ls-files` has no `.pcap`, `.pcapng`, `.zip` capture, or secret.
 7. The README and handoff README point to the public repository and the live site.
 8. The final commit SHA is recorded in the release message.

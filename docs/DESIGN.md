@@ -35,7 +35,7 @@ Chips use dark field text on the signal, amber, alarm, and verified fills. The d
 | Report prose | Source Serif 4 | 400, 600 | long-form reading at 1.7 line-height |
 | Telemetry | IBM Plex Mono | 400, 500 | events, hashes, metrics, queries, axes |
 
-The WOFF2 files are self-hosted in `dashboard/assets/fonts/`. The site uses `font-display: swap` and preloads the two most important faces. All three families are OFL; see `NOTICE.md`.
+The WOFF2 files are self-hosted in `dashboard/console/assets/v5/`. The site uses `font-display: swap` and preloads the two most important faces. All three families are OFL; see `NOTICE.md`.
 
 ## Layout
 
@@ -75,16 +75,16 @@ There is no parallax, no starfield, no orbiting body, no auto-playing video, and
 - Skip link, one `<main>`, one `<h1>` per page, ordered headings, labelled navigation, `aria-current="page"`, visible focus, and `aria-live` on the flow inspector.
 - All decorative SVG is labelled with `<title>`; charts with data have a table alternative.
 - The site has no third-party scripts and a restrictive Content-Security-Policy meta tag.
-- Lighthouse on the nine views plus a report page: **100 accessibility, 100 best practices, 100 SEO**.
+- Lighthouse on the workbench: **100 accessibility, 100 best practices, 100 SEO**.
 - Reduced-motion, 200% zoom, keyboard-only navigation, and narrow viewports were checked manually.
 
-The screenshots in `docs/assets/dashboard-*.png` mirror the Limen dashboard at
-1440 px wide. Regenerate them from `dashboard/console/shots/` after changing the
-dashboard.
+The screenshots in `docs/assets/limen-*.png` mirror the Limen workbench at
+1440 px wide. Regenerate them from the running workbench after changing the
+workbench.
 
 ## What is deliberately absent
 
 - No eclipse, corona, planet, orbit, or starfield imagery.
 - No generic dashboard cards with gradients and drop shadows.
 - No third-party analytics, fonts, or JavaScript.
-- No live data; the dashboard is a static export of the committed run.
+- No live data; the workbench is a static export of the committed run.

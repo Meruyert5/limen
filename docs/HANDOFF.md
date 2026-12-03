@@ -16,7 +16,7 @@ This is the fast path for a new session or a reviewer. It records the current st
 | Events | 493,620 normalized events |
 | Findings | 29: 27 malicious, 2 benign-policy |
 | Rules | 12 in 5 families |
-| Tests | 188 passing |
+| Tests | 185 passing |
 | Lighthouse | 100 accessibility / 100 best practices / 100 SEO |
 | Handoff | `penumbra.alert/v1` + revision 1.1, `penumbra.evidence/v1` + revision 1.1 |
 | Penumbra delivery | **Delivered** at [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b) in [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen) |
@@ -34,7 +34,7 @@ Penumbra owns intake, triage, response, and casework. Apsis owns the cloud-ident
 ## Rebuild and verify
 
 ```powershell
-node --check dashboard\assets\app.js
+node --check dashboard\console\limen.js
 python -m limen.build --check
 python -m limen.detect.engine --check
 python -m limen.reports --check

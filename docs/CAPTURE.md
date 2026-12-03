@@ -34,7 +34,7 @@ Every entry in `capture/sources.json` has:
 | [Zeek test traces](https://github.com/zeek/zeek) | BSD-3-Clause | 10 | SMB `atsvc`, SMB baselines, real TLS handshakes |
 | [Wireshark test captures](https://github.com/wireshark/wireshark) | GPL-2.0 | 1 | mDNS |
 
-The full per-capture table, including hashes and windows, is in `capture/sources.json` and in the Captures view of the dashboard.
+The full per-capture table, including hashes and windows, is in `capture/sources.json` and in the Captures mode of the workbench.
 
 ## Redistribution
 

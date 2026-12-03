@@ -1,6 +1,6 @@
 # Contributing
 
-Limen is a portfolio lab, but it is maintained like software. Keep changes test-first, keep the evidence reproducible, and never add material you do not have the right to redistribute.
+Limen is a portfolio lab, but it is maintained like software. Keep changes test-first, keep the evidence reproducible, and never add material you do not have the right to redistribute. Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Before a change
 
@@ -21,7 +21,7 @@ python -m limen.validate
 - **Every schema change needs:** a copied schema, a revision note, a regression test for the previous version, and a validator update.
 - **Every finding needs:** a stable id, a window, metrics, event ids, a query, and a control.
 - **Every report needs:** a hypothesis, a method, the benign controls, the verdict, the limits, and event citations.
-- **Every dashboard change needs:** a Lighthouse check on the changed view and a reduced-motion check.
+- **Every workbench change needs:** a Lighthouse check and a reduced-motion check.
 
 ## Adding a capture
 

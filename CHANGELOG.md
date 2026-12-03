@@ -20,8 +20,12 @@
 - Added corpus rhythm, family coverage, evidence spread, finding spread, and
   p50/p90 flow profile figures; finding rows pivot to their capture or rule.
 - Restored the orbital gate ring and 1–9 controls at short desktop heights.
-- Replaced the dashboard screenshots and OG image with the current Limen dashboard.
+- Replaced the outdated dashboard screenshots and OG image with current Limen workbench captures.
 - Pointed the delivered handoff at integrations/limen at 68cad2b.
+- Consolidated the public site into one Limen workbench; removed the legacy nine-page
+  dashboard, its templates, stylesheet, and the old design prototype.
+- Replaced the README gallery with 13 reduced-motion captures under `docs/assets/limen-*.png`.
+- Rewrote the site build, tests, and CI around the single workbench. The suite is 185 tests.
 - Increased readout type and secondary-text contrast; reworked figure rows so long
   addresses never sit under a bar.
 

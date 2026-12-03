@@ -10,7 +10,7 @@ This is a portfolio lab. It has no production service, no credentials, and no cu
 
 - a parser or normalizer bug that changes an event's meaning, timestamp, or id;
 - a schema or validator bug that lets an invalid handoff pass;
-- a dashboard script or template that introduces a third-party request, a script injection, or a privacy leak;
+- a workbench script or template that introduces a third-party request, a script injection, or a privacy leak;
 - a capture or derived artifact that contains personal data, credentials, or material that should not be redistributed.
 
 ## Out of scope
@@ -24,7 +24,7 @@ This is a portfolio lab. It has no production service, no credentials, and no cu
 
 - Do not submit real logs, credentials, personal data, or customer traffic.
 - Do not submit a raw PCAP without a clear redistribution licence.
-- Do not add a third-party script to the dashboard.
+- Do not add a third-party script to the workbench.
 - Do not weaken the Content-Security-Policy, the no-third-party rule, or the schema validation to make a test pass.
 
 ## Supported versions

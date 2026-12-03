@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Limen: packet-to-evidence threat hunting and the Limen workbench"
+abstract: >-
+  Limen parses approved public packet captures with Zeek and Suricata,
+  normalizes the traffic into a cited event corpus, runs five hunts and twelve
+  detections, and publishes the result as hunt reports, a validated Penumbra
+  handoff, and a static analyst workbench. Every finding traces to event ids in
+  the committed manifest.
+authors:
+  - family-names: Oshayeva
+    given-names: Meruyert
+version: 0.1.1
+date-released: "2026-11-30"
+url: "https://github.com/Meruyert5/limen"
+license: MIT
+repository-code: "https://github.com/Meruyert5/limen"
+keywords:
+  - threat hunting
+  - network security
+  - packet capture
+  - zeek
+  - suricata
+  - detection engineering
+  - mitre attck

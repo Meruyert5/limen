@@ -48,7 +48,7 @@ jobs:
           fi
       - name: No high-confidence secrets
         run: |
-          if git grep -nE 'AKIA[0-9A-Z]{16}|gho_[A-Za-z0-9]{20,}|-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----' -- . ':!docs/assets' ':!dashboard/assets/fonts'; then
+          if git grep -nE 'AKIA[0-9A-Z]{16}|gho_[A-Za-z0-9]{20,}|-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----' -- . ':!docs/assets' ':!dashboard/console/assets/v5'; then
             echo "A possible secret was found."
             exit 1
           fi
@@ -60,10 +60,10 @@ jobs:
         run: python -m limen.reports --check
       - name: Handoff contracts
         run: python -m limen.validate
-      - name: Build the dashboard
+      - name: Build the workbench
         run: python -m limen.site.build
       - name: JavaScript syntax
-        run: node --check dashboard/assets/app.js
+        run: node --check dashboard/console/limen.js
       - name: Build is reproducible
         run: git diff --exit-code
 
@@ -82,30 +82,24 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m limen.site.build
       - run: npm install --global lighthouse@13.6.0
-      - name: Audit nine views and one report
+      - name: Audit the workbench
         run: |
           python -m http.server 8765 --bind 127.0.0.1 --directory site &
           SERVER=$!
           sleep 3
-          for page in index captures survey hunts detections flows timeline reports handoff report-01; do
-            lighthouse "http://127.0.0.1:8765/${page}.html" \
-              --only-categories=accessibility,best-practices,seo \
-              --chrome-flags="--headless --no-sandbox --disable-gpu" \
-              --output=json --output-path="./lh-${page}.json" --quiet
-          done
+          lighthouse "http://127.0.0.1:8765/" \
+            --only-categories=accessibility,best-practices,seo \
+            --chrome-flags="--headless --no-sandbox --disable-gpu" \
+            --output=json --output-path="./lh-index.json" --quiet
           node - <<'NODE'
           const fs = require('fs');
-          const pages = ['index', 'captures', 'survey', 'hunts', 'detections', 'flows', 'timeline', 'reports', 'handoff', 'report-01'];
+          const report = JSON.parse(fs.readFileSync('lh-index.json', 'utf8'));
           const want = ['accessibility', 'best-practices', 'seo'];
           let ok = true;
-          for (const page of pages) {
-            const report = JSON.parse(fs.readFileSync(`lh-${page}.json`, 'utf8'));
-            const scores = {};
-            for (const key of want) {
-              scores[key] = report.categories[key].score;
-              if (scores[key] < 1) ok = false;
-            }
-            console.log(page, scores);
+          for (const key of want) {
+            const score = report.categories[key].score;
+            console.log(key, score);
+            if (score < 1) ok = false;
           }
           if (!ok) process.exit(1);
           NODE

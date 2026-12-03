@@ -1,7 +1,7 @@
 """Build the static Limen workbench from the committed corpus.
 
-Nine views, one CSS file, one small vanilla JS file, self-hosted fonts, no
-third-party scripts. Charts are generated as inline SVG with table fallbacks.
+Single static workbench, one CSS file, one vanilla JS file, self-hosted fonts,
+no third-party scripts. Charts are generated as inline SVG with table fallbacks.
 """
 
 from __future__ import annotations
@@ -22,14 +22,11 @@ from datetime import datetime
 from pathlib import Path
 
 import markdown
-from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 DASH = ROOT / "dashboard"
 CONSOLE = DASH / "console"
-TEMPLATES = DASH / "templates"
-ASSETS = DASH / "assets"
 DATA = ROOT / "data"
 EVENTS = DATA / "events"
 SOURCES = ROOT / "capture" / "sources.json"
@@ -610,97 +607,30 @@ def build_handoff() -> dict:
     }
 
 
-def build_pages(corpus: dict, out: Path) -> None:
-    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "xml"]))
-    env.filters["short"] = lambda v, n=16: str(v)[:n]
-    env.filters["pretty"] = lambda v: json.dumps(v, sort_keys=True) if isinstance(v, (dict, list)) else v
-
-    def metric_value(value):
-        if isinstance(value, dict):
-            items = list(value.items())[:3]
-            text = ", ".join(f"{key}: {val}" for key, val in items)
-            return text + (" ..." if len(value) > 3 else "")
-        if isinstance(value, list):
-            text = ", ".join(str(item) for item in value[:5])
-            return text + (" ..." if len(value) > 5 else "")
-        return value
-
-    env.filters["metric"] = metric_value
-    reports = build_reports()
-    hunts = build_hunts(corpus)
-    handoff = build_handoff()
-    data_dir = out / "assets" / "data"
-    data_dir.mkdir(parents=True, exist_ok=True)
-    (data_dir / "flows.json").write_text(json.dumps(corpus["flows"], separators=(",", ":")), encoding="utf-8")
-    (data_dir / "overview.json").write_text(json.dumps(corpus["overview"], separators=(",", ":")), encoding="utf-8")
-    (data_dir / "survey.json").write_text(json.dumps(corpus["survey"], separators=(",", ":")), encoding="utf-8")
-    (data_dir / "timeline.json").write_text(json.dumps(corpus["timeline"], separators=(",", ":")), encoding="utf-8")
-    (data_dir / "detections.json").write_text(json.dumps(corpus["detections"], separators=(",", ":")), encoding="utf-8")
-
-    base = {
-        "generated": GENERATED,
-        "totals": corpus["overview"],
-        "repo": "https://github.com/Meruyert5/limen",
-        "penumbra": "https://meruyert5.github.io/penumbra/",
-        "apsis": "https://meruyert5.github.io/apsis/",
-        "base_url": BASE_URL,
-        "delivery_commit": "68cad2b",
-        "delivery_url": "https://github.com/Meruyert5/penumbra/tree/main/integrations/limen",
-        "delivery_commit_url": "https://github.com/Meruyert5/penumbra/commit/68cad2b",
-        "scale_url": "https://github.com/Meruyert5/penumbra/blob/main/docs/roadmap.md#scale-is-not-one-number",
-    }
-
-    pages = [
-        ("index.html", "overview.html.j2", "Overview", "Limen - Network Threat Workbench", "A network threat workbench: 35 public captures, 493,620 events, five hunts, twelve detections.", {"waterfall": waterfall_svg(corpus["overview"]["waterfall"])}),
-        ("captures.html", "captures.html.j2", "Captures", "Limen - Captures", "The capture ledger: source, licence, SHA-256, window, sensor, parser, and event counts.", {}),
-        ("survey.html", "survey.html.j2", "Survey", "Limen - Survey", "What normal looks like: protocol mix, channel occupancy, talkers, and flow constellations.", {"constellation": constellation_svg(corpus["survey"]["scatter"])}),
-        ("hunts.html", "hunts.html.j2", "Hunts", "Limen - Hunts", "Five hypotheses, five detection families, and the benign controls that keep them honest.", {"hunts": hunts, "dial": periodicity_svg(hunts["periodicity"]), "dns_chart": dns_svg(hunts["dns"]["tunnel"], hunts["dns"]["benign"]), "lateral_chart": lateral_svg(hunts["lateral"])}),
-        ("detections.html", "detections.html.j2", "Detections", "Limen - Detections", "Twelve rules across five families, with matched events, false-positive notes, and benign controls.", {}),
-        ("flows.html", "flows.html.j2", "Flows", "Limen - Flow explorer", "Inspect the review sample, every finding event, and the provenance behind each row.", {"flows": corpus["flows"][:50], "flow_count": len(corpus["flows"])}),
-        ("timeline.html", "timeline.html.j2", "Timeline", "Limen - Timeline", "Capture lanes and finding markers across the corpus.", {}),
-        ("reports.html", "reports.html.j2", "Reports", "Limen - Reports", "Two hunt reports and a PCAP-to-detection walkthrough.", {"reports": reports}),
-        ("handoff.html", "handoff.html.j2", "Handoff", "Limen - Handoff", "The Penumbra handoff: alert, evidence, capture, case, response, and the v1.1 contract.", {"handoff": handoff, "case": reports["case"], "response": reports["response"]}),
-    ]
-    for filename, template, page, title, description, extra in pages:
-        context = {k: v for k, v in corpus.items() if k != "flows"}
-        html_text = env.get_template(template).render(
-            **base, **context, **extra,
-            page=page, title=title, description=description,
-            canonical=f"{BASE_URL}/{filename}",
-        )
-        (out / filename).write_text(html_text, encoding="utf-8")
-    for report in reports["items"]:
-        html_text = env.get_template("report.html.j2").render(
-            **base, page="Reports", title=f"Limen - {report['title']}", description=report["description"],
-            canonical=f"{BASE_URL}/{report['out']}", report=report,
-        )
-        (out / report["out"]).write_text(html_text, encoding="utf-8")
-
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n", encoding="utf-8")
-    urls = [f"{BASE_URL}/{p[0]}" for p in pages] + [f"{BASE_URL}/{r['out']}" for r in reports["items"]]
-    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for url in urls:
-        sitemap.append(f"<url><loc>{url}</loc><lastmod>{GENERATED}</lastmod></url>")
-    sitemap.append("</urlset>")
-    (out / "sitemap.xml").write_text("\n".join(sitemap), encoding="utf-8")
-    (out / "404.html").write_text(env.get_template("404.html.j2").render(**base, page="", title="Limen - Not found", description="The page is not part of the Limen workbench.", canonical=f"{BASE_URL}/404.html"), encoding="utf-8")
-
-
 def build(out: Path = SITE) -> None:
+    """Publish the single Limen workbench and its static assets."""
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    corpus = collect_corpus()
-    build_pages(corpus, out)
-    shutil.copytree(ASSETS, out / "assets", dirs_exist_ok=True)
-    shutil.copytree(CONSOLE / "assets", out / "assets", dirs_exist_ok=True)
+    shutil.copytree(CONSOLE / "assets", out / "assets")
     for name in ("limen.css", "limen.js", "limen-data.js", "favicon.svg"):
         shutil.copyfile(CONSOLE / name, out / name)
     shutil.copyfile(CONSOLE / "limen.html", out / "index.html")
     (out / "schema").mkdir(parents=True, exist_ok=True)
     for name in ("alert.schema.json", "evidence.schema.json", "capture.schema.json"):
         shutil.copyfile(HANDOFF / "schema" / name, out / "schema" / name)
-    print(f"wrote {out} ({corpus['overview']['events']:,} events, {len(corpus['flows'])} flow sample rows)")
+    (out / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n",
+        encoding="utf-8",
+    )
+    sitemap = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        f"<url><loc>{BASE_URL}/</loc><lastmod>{GENERATED}</lastmod></url>",
+        "</urlset>",
+    ]
+    (out / "sitemap.xml").write_text("\n".join(sitemap), encoding="utf-8")
+    print(f"wrote {out} (workbench + assets)")
 
 
 def main() -> int:
