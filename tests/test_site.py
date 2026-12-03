@@ -154,8 +154,8 @@ def test_handoff_figure(site):
     assert 'id="handoff-readout"' in text
     assert 'data-handoff-tab="evidence"' in text
     assert "Delivered to Penumbra" in text
-    assert "8066029" in text
-    assert "integrations/network" in text
+    assert "68cad2b" in text
+    assert "integrations/limen" in text
     assert "PCAP volume, not a ranking" in text
 
 
@@ -163,6 +163,6 @@ def test_delivery_status(root):
     readme = (root / "README.md").read_text(encoding="utf-8")
     handoff = (root / "handoff" / "README.md").read_text(encoding="utf-8")
     for text in (readme, handoff):
-        assert "8066029" in text
-        assert "integrations/network" in text
+        assert "68cad2b" in text
+        assert "integrations/limen" in text
         assert "Delivered to Penumbra" in text
