@@ -97,16 +97,16 @@ def render_case(alert: dict, evidence: dict, capture: dict, flow_finding: dict, 
         f"| `{e['id']}` | {e['time']} | {e['actor']} | {e['target']} | {e['bytes_out']}/{e['bytes_in']} |"
         for e in dns[:3]
     )
-    return f"""# Case 01 — the 9-second carrier
+    return f"""# Case 01 - the 9-second carrier
 
-**Capture:** `{capture['id']}` — {capture['title']}
+**Capture:** `{capture['id']}` - {capture['title']}
 **Source:** {capture['source']}
 **Licence:** {capture['license']['name']} ({capture['license']['spdx']}), {capture['url']}
 **SHA-256:** `{capture['sha256']}`
 **Capture window:** {capture['window']['from']} to {capture['window']['to']} (lab-rebased; source clock {capture['source_window']['from']} to {capture['source_window']['to']})
 **Finding window:** {alert['window']['from']} to {alert['window']['to']}
 **Sensors:** Zeek {capture['sensor']['zeek']} with JA3, Suricata {capture['sensor']['suricata']} with ET Open
-**Finding:** `flow.suspicious` — periodic TCP beacon
+**Finding:** `flow.suspicious` - periodic TCP beacon
 **Verdict:** malicious, high confidence
 
 ## Summary
@@ -207,10 +207,10 @@ The alert and evidence validate against the copied schemas in `schema/`. The Aps
 
 
 def render_response(alert: dict, capture: dict) -> str:
-    return f"""# Response — case 01
+    return f"""# Response - case 01
 
 **Host:** `192.168.1.115`
-**Finding:** `flow.suspicious` — periodic TCP beacon
+**Finding:** `flow.suspicious` - periodic TCP beacon
 **Severity:** high
 **Capture:** `{capture['id']}` (`{capture['sha256'][:16]}…`)
 
@@ -279,9 +279,9 @@ This is the delivered network handoff. It is data, not code: one alert, the evid
 | Penumbra integration | [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen) |
 | Source repository | `https://github.com/Meruyert5/limen` |
 | Contract | `penumbra.alert/v1` + revision `1.1`; `penumbra.evidence/v1` + revision `1.1` |
-| Finding | `flow.suspicious` — periodic TCP beacon, three destinations |
+| Finding | `flow.suspicious` - periodic TCP beacon, three destinations |
 | Verdict | Malicious, high confidence |
-| Capture | `{capture['id']}` — {capture['title']} |
+| Capture | `{capture['id']}` - {capture['title']} |
 | Licence | {capture['license']['name']} ({capture['license']['spdx']}) |
 | SHA-256 | `{capture['sha256']}` |
 | Window | {capture['window']['from']} to {capture['window']['to']} |

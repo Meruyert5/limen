@@ -11,9 +11,9 @@ This is the delivered network handoff. It is data, not code: one alert, the evid
 | Penumbra integration | [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen) |
 | Source repository | `https://github.com/Meruyert5/limen` |
 | Contract | `penumbra.alert/v1` + revision `1.1`; `penumbra.evidence/v1` + revision `1.1` |
-| Finding | `flow.suspicious` — periodic TCP beacon, three destinations |
+| Finding | `flow.suspicious` - periodic TCP beacon, three destinations |
 | Verdict | Malicious, high confidence |
-| Capture | `ctu6-malware-1` — CTU-IDSEVAL-6 malware capture 1 (Botnet-230-1) |
+| Capture | `ctu6-malware-1` - CTU-IDSEVAL-6 malware capture 1 (Botnet-230-1) |
 | Licence | Creative Commons Attribution 4.0 International (CC-BY-4.0) |
 | SHA-256 | `ef51a29f19923e57ebb30cbe072e097c1136d940cf263a8e3ccb2deaf632f682` |
 | Window | 2026-11-02T00:00:00.000Z to 2026-11-07T22:06:44.769Z |

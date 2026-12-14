@@ -1,5 +1,5 @@
 {
-  "name": "Limen — Network Threat Workbench",
+  "name": "Limen - Network Threat Workbench",
   "short_name": "Limen",
   "description": "A reproducible network threat workbench: 35 public captures, 493,620 normalized events, 12 rules, 5 hunts, and a validated Penumbra handoff.",
   "start_url": "/limen/",

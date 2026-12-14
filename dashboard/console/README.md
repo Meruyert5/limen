@@ -41,7 +41,7 @@ there is no server, CDN, or network request.
   and corpus rhythm; each card is a control, not decoration.
 - **Mode-specific scope:** the spectrum trace changes shape by mode (steps, pulses,
   noise, sawtooth, node spikes) instead of redrawing the same sine wave.
-- **Inner signatures:** each radial field has its own inner instrument — oscillating
+- **Inner signatures:** each radial field has its own inner instrument - oscillating
   wave rings, capture strata, noise jitter, hunt chevrons, rule dots, flow vortex,
   clock ticks, broadcast rings, or contract loops.
 - **Instrument motion:** 36-tick outer scale, slow frame sweep, mode transition,
@@ -68,7 +68,7 @@ there is no server, CDN, or network request.
 - No horizontal overflow from 320 px upward.
 - No text/diagram overlap across 21 checked viewports from 320×640 to 2560×1440.
 - The mobile report panel is viewport-bounded; the report scrolls internally.
-- Keyboard: `1`–`9`, command deck, in-mode arrows, focus-visible controls.
+- Keyboard: `1`-`9`, command deck, in-mode arrows, focus-visible controls.
 - Reduced motion: static wormhole, no sweep, no scope animation.
 - All counts, captures, rules, findings, reports, event ids, checks, and provenance
   fields come from the corpus and the delivered handoff.

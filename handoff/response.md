@@ -1,7 +1,7 @@
-# Response — case 01
+# Response - case 01
 
 **Host:** `192.168.1.115`
-**Finding:** `flow.suspicious` — periodic TCP beacon
+**Finding:** `flow.suspicious` - periodic TCP beacon
 **Severity:** high
 **Capture:** `ctu6-malware-1` (`ef51a29f19923e57…`)
 

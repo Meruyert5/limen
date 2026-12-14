@@ -20,7 +20,7 @@ panel rows, and KPI cards. v5 removes all of those:
 | Persistent left sidebar | Nine orbital gates on the wormhole rim |
 | Rectangular panels/cards | Radial instruments with hairline frames |
 | Teal-dominant palette | Magenta / amber / violet on void, cyan only for benign |
-| Top search bar | No search; `1`–`9`, gates, and the spectrum rail |
+| Top search bar | No search; `1`-`9`, gates, and the spectrum rail |
 | Page-like scroll | One full-screen console with mode layers |
 | KPI tile row | Giant mono metrics embedded in the scene copy |
 
@@ -99,7 +99,7 @@ Penumbra and Apsis without copying their page structures:
    grid, no panel row.
 3. **The type is terminal-scale, not editorial.** The mode figure is the largest
    object on screen and sits at the wormhole centre; the title is secondary; the
-   context is 14px mono with 12.5–13px secondary text. No serif, no paper. The
+   context is 14px mono with 12.5-13px secondary text. No serif, no paper. The
    screen reads as a console.
 
 ## What we will not do

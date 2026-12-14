@@ -5,11 +5,11 @@
 [![CI](https://github.com/Meruyert5/limen/actions/workflows/ci.yml/badge.svg)](https://github.com/Meruyert5/limen/actions/workflows/ci.yml)
 [![Pages](https://github.com/Meruyert5/limen/actions/workflows/pages.yml/badge.svg)](https://github.com/Meruyert5/limen/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-1f6feb)](https://www.python.org/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Captures 35](https://img.shields.io/badge/captures-35-6f42c1)](capture/sources.json)
 [![Events 493,620](https://img.shields.io/badge/events-493%2C620-6f42c1)](data/manifest.json)
 [![Detections 12](https://img.shields.io/badge/detections-12-6f42c1)](rules/detections.yml)
-[![Tests 185](https://img.shields.io/badge/tests-185-2ea043)](tests)
+[![Tests 185 passing](https://img.shields.io/badge/tests-185%20passing-2ea043)](tests)
 [![Lighthouse 100/100/100](https://img.shields.io/badge/Lighthouse-100%2F100%2F100-2ea043)](docs/DESIGN.md)
 
 [![Limen workbench: the analyst rail with nine modes, orbital gates, a live wormhole figure, and an in-workbench evidence readout](docs/assets/limen-signal.png)](https://meruyert5.github.io/limen/)
@@ -21,6 +21,8 @@ The thesis: **find the signal in the noise, then prove why the traffic is benign
 > **Project status: portfolio workbench, not a production network detector.** The corpus is public and small, the CTU captures carry a relative clock, and some behaviours are represented by a single trace. The repository demonstrates capture-to-evidence engineering. It does not claim production precision, recall, actor attribution, or complete coverage.
 
 > **Delivered to Penumbra** at commit [`68cad2b`](https://github.com/Meruyert5/penumbra/commit/68cad2b), in [`integrations/limen`](https://github.com/Meruyert5/penumbra/tree/main/integrations/limen). Penumbra ingested the handoff; Limen remains the source of the capture, evidence, and verdict.
+
+**Repository status:** public. The workbench is live at <https://meruyert5.github.io/limen/>. Run the site locally from `site/` after `python -m limen.site.build`.
 
 ## Contents
 

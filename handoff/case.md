@@ -1,13 +1,13 @@
-# Case 01 — the 9-second carrier
+# Case 01 - the 9-second carrier
 
-**Capture:** `ctu6-malware-1` — CTU-IDSEVAL-6 malware capture 1 (Botnet-230-1)
+**Capture:** `ctu6-malware-1` - CTU-IDSEVAL-6 malware capture 1 (Botnet-230-1)
 **Source:** CTU-IDSEVAL-6 / Stratosphere Laboratory, Czech Technical University
 **Licence:** Creative Commons Attribution 4.0 International (CC-BY-4.0), https://zenodo.org/records/21027042
 **SHA-256:** `ef51a29f19923e57ebb30cbe072e097c1136d940cf263a8e3ccb2deaf632f682`
 **Capture window:** 2026-11-02T00:00:00.000Z to 2026-11-07T22:06:44.769Z (lab-rebased; source clock 1970-01-01T00:00:00.000Z to 1970-01-06T22:06:44.769Z)
 **Finding window:** 2026-11-02T00:04:53.774Z to 2026-11-02T22:41:09.852Z
 **Sensors:** Zeek 9.0.1 with JA3, Suricata 8.0.8 with ET Open
-**Finding:** `flow.suspicious` — periodic TCP beacon
+**Finding:** `flow.suspicious` - periodic TCP beacon
 **Verdict:** malicious, high confidence
 
 ## Summary

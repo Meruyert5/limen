@@ -19,7 +19,7 @@
   severity/newest/capture sorting.
 - Added corpus rhythm, family coverage, evidence spread, finding spread, and
   p50/p90 flow profile figures; finding rows pivot to their capture or rule.
-- Restored the orbital gate ring and 1–9 controls at short desktop heights.
+- Restored the orbital gate ring and 1-9 controls at short desktop heights.
 - Replaced the outdated dashboard screenshots and OG image with current Limen workbench captures.
 - Pointed the delivered handoff at integrations/limen at 68cad2b.
 - Consolidated the public site into one Limen workbench; removed the legacy nine-page

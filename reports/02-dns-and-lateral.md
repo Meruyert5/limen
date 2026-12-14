@@ -25,7 +25,7 @@ SMB events are grouped by `(actor, target, pipe)` for remote-service pipes. The 
 
 ### DNS-001 / DNS-002 / DNS-003 - the tunnel shape
 
-The DNSCat2 file-transfer captures produce 4,545 and 4,434 queries, with 2,205 and 2,217 unique names under `example.attack`, a mean first-label length of 33–34 characters, a maximum of 60, and mean entropy above 3.5. The DNS2TCP captures use KEY records: 208 and 224 queries, 104 and 112 unique names, maximum label 63.
+The DNSCat2 file-transfer captures produce 4,545 and 4,434 queries, with 2,205 and 2,217 unique names under `example.attack`, a mean first-label length of 33-34 characters, a maximum of 60, and mean entropy above 3.5. The DNS2TCP captures use KEY records: 208 and 224 queries, 104 and 112 unique names, maximum label 63.
 
 | Rule | Capture | Target | Verdict | Events |
 | --- | --- | --- | --- | --- |

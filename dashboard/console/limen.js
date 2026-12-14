@@ -680,7 +680,7 @@
       <dl class="kv"><dt>events</dt><dd>${fmt(c.events)} · ${share}%</dd><dt>findings</dt><dd>${findings.length}</dd><dt>bytes</dt><dd>${fmtBytes(c.bytes)}</dd><dt>span</dt><dd>${esc(shortTime(c.first))}<br>${esc(shortTime(c.last))}</dd></dl>
       <div class="fig"><div class="fig-head"><span>EVENT VOLUME</span><span>24 NORMALIZED BINS</span></div>${sparkSvg(bins, c.label === "malicious" ? PAL.mag : PAL.cyan, `Event volume for ${c.id} across 24 bins`)}</div>
       <p class="prov">${provBits}</p>
-      <details><summary>HASH / PARSER / NOTES</summary><p class="prov"><b>SHA256</b> ${esc(c.sha256 || "—")}<br><b>PARSER</b> ${esc(parser.name || "—")} ${esc(parser.version || "")}${parser.config_sha256 ? `<br><b>CONFIG</b> ${esc(parser.config_sha256)}` : ""}${c.notes ? `<br><b>NOTES</b> ${esc(c.notes)}` : ""}</p></details>
+      <details><summary>HASH / PARSER / NOTES</summary><p class="prov"><b>SHA256</b> ${esc(c.sha256 || "-")}<br><b>PARSER</b> ${esc(parser.name || "-")} ${esc(parser.version || "")}${parser.config_sha256 ? `<br><b>CONFIG</b> ${esc(parser.config_sha256)}` : ""}${c.notes ? `<br><b>NOTES</b> ${esc(c.notes)}` : ""}</p></details>
       <div class="fig"><div class="fig-head"><span>FINDINGS ON THIS CAPTURE</span><span>${findings.length}</span></div>${findings.length ? `<ul class="finding-list">${findings.slice(0, 4).map((f) => `<li><button class="pivot" type="button" data-pivot-rule="${esc(f.rule)}" title="Open ${esc(f.rule)}"><b>${esc(f.rule)}</b> · ${esc(f.target)}<br><span>${esc(f.verdict)} · ${esc(f.confidence)} · ${esc(shortTime((f.window || {}).from))}</span></button></li>`).join("")}</ul>` : `<p class="prov">No rule fired here. This is the benign side of the control.</p>`}</div>`;
     $$("[data-bar]", radial).forEach((bar) => bar.classList.toggle("sel", bar.dataset.bar === id));
   };
@@ -725,7 +725,7 @@
       ? `<div class="fig"><div class="fig-head"><span>PERIODICITY / CV GATE</span><span>${fmt(c2.metrics.flows)} FLOWS</span></div>
           ${barRow("CV", Number(c2.metrics.cv), 0.35, PAL.amb, `${c2.metrics.cv} / 0.35`)}
           ${barRow("MEDIAN", Number(c2.metrics.median_interval), 600, PAL.mag, `${c2.metrics.median_interval}s`)}
-          <p class="prov">The beacon clears the 0.35 coefficient-of-variation gate and the 5–600 s interval band.</p></div>`
+          <p class="prov">The beacon clears the 0.35 coefficient-of-variation gate and the 5-600 s interval band.</p></div>`
       : `<div class="fig"><div class="fig-head"><span>FINDINGS BY RULE</span><span>${joined.length}</span></div>${f.rules.map((id) => { const n = joined.filter((x) => x.rule === id).length; return barRow(id, n, Math.max(1, ...f.rules.map((r) => joined.filter((x) => x.rule === r).length)), PAL.vio, String(n)); }).join("")}</div>`;
     detailHunt.innerHTML = `<p class="code">${esc(f.title)}</p><p>${esc(f.question)}</p>
       <div class="fig"><div class="fig-head"><span>HUNT QUERY</span><span>${f.rules.length} RULES</span></div><pre class="query">${esc(f.query || "")}</pre></div>
@@ -754,7 +754,7 @@
     detailRules.innerHTML = `<p class="code">${esc(r.id)}</p><h3>${esc(r.title)}</h3>
       <p><span class="tag">${esc(r.technique)}</span><span class="tag">${esc(r.severity)}</span><span class="tag">${esc(r.family)}</span></p>
       <p>${esc(r.description)}</p>
-      <dl class="kv"><dt>logic</dt><dd>${esc(r.logic)}</dd><dt>params</dt><dd>${esc(r.params || "—")}</dd><dt>control</dt><dd>${esc(r.control || "—")}</dd></dl>
+      <dl class="kv"><dt>logic</dt><dd>${esc(r.logic)}</dd><dt>params</dt><dd>${esc(r.params || "-")}</dd><dt>control</dt><dd>${esc(r.control || "-")}</dd></dl>
       <div class="fig"><div class="fig-head"><span>HAVING</span><span>SQL</span></div><pre class="query">${esc(r.having || "")}</pre></div>
       <div class="fig"><div class="fig-head"><span>FINDING SPREAD</span><span>${joined.length} FINDINGS</span></div>${captureCounts.slice(0, 4).map(([capture, n]) => barRow(capture, n, spreadMax, PAL.vio, String(n))).join("") || `<p class="prov">No finding on this rule in the current corpus.</p>`}</div>
       <div class="fig"><div class="fig-head"><span>MATCHED EVENTS</span><span>${joined.length} FINDINGS</span></div>${joined.length ? `<ul class="finding-list">${joined.slice(0, 4).map((x) => `<li><button class="pivot" type="button" data-pivot-capture="${esc(x.capture)}" title="Open ${esc(x.capture)}"><b>${esc(x.capture)}</b> · ${esc(x.target)}<br><span>${esc(x.summary)}</span></button></li>`).join("")}</ul>` : `<p class="prov">No finding on this rule in the current corpus.</p>`}</div>`;
@@ -832,7 +832,7 @@
     }
     const p = flowPinned;
     const related = D.findings.filter((f) => f.capture === p.capture);
-    box.innerHTML = `<p class="code">${esc(p.id)}</p><dl class="kv"><dt>capture</dt><dd>${esc(p.capture)}</dd><dt>verdict</dt><dd>${esc(p.label)}</dd><dt>duration</dt><dd>${Number(p.duration).toFixed(3)} s</dd><dt>bytes</dt><dd>${fmtBytes(Number(p.bytes))}</dd><dt>pair</dt><dd>${esc(p.actor)} → ${esc(p.target)}</dd><dt>proto</dt><dd>${esc(p.proto || "—")}</dd></dl>
+    box.innerHTML = `<p class="code">${esc(p.id)}</p><dl class="kv"><dt>capture</dt><dd>${esc(p.capture)}</dd><dt>verdict</dt><dd>${esc(p.label)}</dd><dt>duration</dt><dd>${Number(p.duration).toFixed(3)} s</dd><dt>bytes</dt><dd>${fmtBytes(Number(p.bytes))}</dd><dt>pair</dt><dd>${esc(p.actor)} → ${esc(p.target)}</dd><dt>proto</dt><dd>${esc(p.proto || "-")}</dd></dl>
       <div class="fig"><div class="fig-head"><span>RELATED FINDINGS</span><span>${related.length}</span></div>${related.length ? `<ul class="finding-list">${related.slice(0, 4).map((f) => `<li><button class="pivot" type="button" data-pivot-rule="${esc(f.rule)}" title="Open ${esc(f.rule)}"><b>${esc(f.rule)}</b> · ${esc(f.target)}<br><span>${esc(f.confidence)} confidence · ${esc(shortTime((f.window || {}).from))}</span></button></li>`).join("")}</ul>` : `<p class="prov">No rule fired on this capture. The flow sits in the benign control set.</p>`}</div>`;
   };
   const pinFlow = (id) => {
@@ -984,7 +984,7 @@
     const report = D.reports[index >= 0 ? index : 0];
     if (!report) return;
     readerFocus = document.activeElement;
-    readerTitle.textContent = report.title.replace(" - ", " – ");
+    readerTitle.textContent = report.title;
     readerKicker.textContent = `TRANSMISSION ${pad(index + 1)} / ${pad(D.reports.length)} · IN-CONSOLE EDITION`;
     readerToc.innerHTML = (report.toc || []).map((t) => `<a href="#" data-toc="${esc(t.id)}">${esc(unescape(t.text))}</a>`).join("");
     readerDoc.innerHTML = sanitizeReport(report.html);
@@ -1092,7 +1092,7 @@
     D.families.forEach((f) => commandItems.push({ kind: "Hunt", label: f.title, sub: `${f.rules.length} rules · ${f.findings} findings`, run: () => { setMode(3, { focus: true }); setHunt(f.family); } }));
     D.captures.forEach((c) => commandItems.push({ kind: "Capture", label: c.id, sub: `${c.label} · ${fmt(c.events)} events`, run: () => { setMode(1, { focus: true }); selectCapture(c.id); } }));
     D.rules.forEach((r) => commandItems.push({ kind: "Rule", label: `${r.id} · ${r.title}`, sub: `${r.technique} · ${r.family}`, run: () => { setMode(4, { focus: true }); setRule(r.id); } }));
-    D.reports.forEach((r) => commandItems.push({ kind: "Report", label: r.title.replace(" - ", " – "), sub: (r.toc || []).map((t) => unescape(t.text)).join(" / "), run: () => { setMode(7, { focus: true }); openReport(r.out); } }));
+    D.reports.forEach((r) => commandItems.push({ kind: "Report", label: r.title, sub: (r.toc || []).map((t) => unescape(t.text)).join(" / "), run: () => { setMode(7, { focus: true }); openReport(r.out); } }));
     D.handoff.events.forEach((e) => commandItems.push({ kind: "Event", label: e.id, sub: `${e.group_label} · ${e.kind} · ${e.target}`, run: () => { setMode(8, { focus: true }); selectContractEvent(e.id); } }));
   };
   paletteOpen.addEventListener("click", openPalette);
@@ -1152,7 +1152,7 @@
     });
     queueCount.textContent = `${rows.length} OF ${D.findings.length} FINDINGS`;
     queueList.innerHTML = rows.length
-      ? rows.map((f) => `<button class="queue-row" type="button" data-queue-finding="${esc(f.id)}"><span><span class="q-rule">${esc(f.rule)}</span> <span class="q-title">${esc(f.target)}</span></span><span class="q-sev ${esc(String(f.severity || "").toLowerCase())}">${esc(f.severity || "—")}</span><span class="q-meta">${esc(f.capture)} · ${esc(f.summary)}</span></button>`).join("")
+      ? rows.map((f) => `<button class="queue-row" type="button" data-queue-finding="${esc(f.id)}"><span><span class="q-rule">${esc(f.rule)}</span> <span class="q-title">${esc(f.target)}</span></span><span class="q-sev ${esc(String(f.severity || "").toLowerCase())}">${esc(f.severity || "-")}</span><span class="q-meta">${esc(f.capture)} · ${esc(f.summary)}</span></button>`).join("")
       : `<p class="queue-empty">No finding matches the current filter.</p>`;
   };
   const openQueue = () => {
@@ -1289,7 +1289,7 @@
   const renderArgumentDetail = () => {
     detailArgument.innerHTML = `${D.reports.map((r, i) => {
       const words = String(r.html || "").replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
-      return `<button class="report" type="button" data-report-open="${esc(r.out)}" data-report-row="${esc(r.out)}"><span class="idx">0${i + 1}</span><span><span class="report-title">${esc(r.title.replace(" - ", " – "))}</span><span class="toc">${(r.toc || []).map((t) => esc(unescape(t.text))).join(" / ")}</span><span class="report-meta">${(r.toc || []).length} SECTIONS · ${fmt(words)} WORDS</span></span><span class="cta">READ</span></button>`;
+      return `<button class="report" type="button" data-report-open="${esc(r.out)}" data-report-row="${esc(r.out)}"><span class="idx">0${i + 1}</span><span><span class="report-title">${esc(r.title)}</span><span class="toc">${(r.toc || []).map((t) => esc(unescape(t.text))).join(" / ")}</span><span class="report-meta">${(r.toc || []).length} SECTIONS · ${fmt(words)} WORDS</span></span><span class="cta">READ</span></button>`;
     }).join("")}<p>03 TRANSMISSIONS · FULL TEXT IN CONSOLE</p>`;
   };
 
@@ -1302,7 +1302,7 @@
         <p class="prov">${edges.map((e) => `<b>${esc(e.id)}</b> ${esc(e.source)} → ${esc(e.target)} · ${esc(e.technique)}<br>${esc(shortTime(e.firstSeen))} → ${esc(shortTime(e.lastSeen))}`).join("<br>")}</p></div>
       <details><summary>MANIFEST / ${D.handoff.event_count} EVENTS</summary><div class="events">${D.handoff.events.map((e) => `<button type="button" data-ev="${esc(e.id)}" aria-pressed="false">${esc(e.id.slice(4, 12))}</button>`).join("")}</div></details>
       <details><summary>VALIDATION CHECKLIST</summary><ul class="checks">${D.handoff.checks.map(([name, status, detail]) => `<li><span class="pass">${esc(status.toUpperCase())}</span><span><b>${esc(name)}.</b> ${esc(detail)}</span></li>`).join("")}</ul></details>
-      <details><summary>CAPTURE PROVENANCE / 8 FIELDS</summary><dl class="kv"><dt>capture</dt><dd>${esc(cap.id)}</dd><dt>source</dt><dd>${esc(cap.publisher)}</dd><dt>licence</dt><dd>${esc(cap.license.spdx)}</dd><dt>sha256</dt><dd>${esc(cap.sha256)}</dd><dt>window</dt><dd>${esc(shortTime(cap.window.from))}<br>${esc(shortTime(cap.window.to))}</dd><dt>sensors</dt><dd>Zeek ${esc(cap.sensor.zeek)} · Suricata ${esc(cap.sensor.suricata)}</dd><dt>parser</dt><dd>${esc(cap.parser.name)} ${esc(cap.parser.version)}</dd><dt>retention</dt><dd>${esc(cap.retention || "—")}</dd></dl></details>
+      <details><summary>CAPTURE PROVENANCE / 8 FIELDS</summary><dl class="kv"><dt>capture</dt><dd>${esc(cap.id)}</dd><dt>source</dt><dd>${esc(cap.publisher)}</dd><dt>licence</dt><dd>${esc(cap.license.spdx)}</dd><dt>sha256</dt><dd>${esc(cap.sha256)}</dd><dt>window</dt><dd>${esc(shortTime(cap.window.from))}<br>${esc(shortTime(cap.window.to))}</dd><dt>sensors</dt><dd>Zeek ${esc(cap.sensor.zeek)} · Suricata ${esc(cap.sensor.suricata)}</dd><dt>parser</dt><dd>${esc(cap.parser.name)} ${esc(cap.parser.version)}</dd><dt>retention</dt><dd>${esc(cap.retention || "-")}</dd></dl></details>
       <div id="contract-info"></div>`;
   };
 
