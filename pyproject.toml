@@ -12,7 +12,7 @@ license = { text = "MIT" }
 authors = [{ name = "Meruyert Oshayeva" }]
 dependencies = [
   "jsonschema==4.26.0",
-  "PyYAML==6.0.4",
+  "PyYAML==6.0.5",
   "markdown==3.11.4",
 ]
 
